@@ -1,11 +1,12 @@
 # Paris Propre !
 
-Prototype web v0.2.1. La partie démarre dans le secteur Convention, dans le 15e arrondissement.
+Prototype web v0.2.2. La partie démarre dans le secteur Convention, dans le 15e arrondissement.
 
 1. Ouvrir `index.html` dans le navigateur.
 2. Choisir un camion puis cliquer sur un point de collecte, ou activer **Collecte auto**. Le bouton **8×** accélère la partie.
 3. Chercher **Convention**, **Vaugirard** ou **Abbé Groult** pour retrouver ces rues, ou sélectionner **Quartier fictif** pour rejouer à la démo.
 4. Sur iPhone, écarter ou rapprocher deux doigts sur la carte pour zoomer ou dézoomer. Le trajet du camion sélectionné est vert et continu, les autres sont en pointillés.
+5. La carte s’ouvre en vue du dessus. Le bouton **Relief** bascule entre cette vue et la carte inclinée pendant la partie.
 
 L’ouverture par double-clic ne nécessite aucune installation. Pour tester la PWA sur PC, lancer `python -m http.server 8000` dans ce dossier puis ouvrir `http://localhost:8000`. Sur iPhone, utiliser une adresse de test HTTPS accessible depuis le téléphone, ouvrir dans Safari puis utiliser **Partager → Sur l’écran d’accueil**. Aucune adresse publique n’a été créée.
 

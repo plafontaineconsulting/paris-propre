@@ -28,6 +28,12 @@ La première partie sur iPhone via le Wi-Fi local a confirmé un affichage fluid
 
 L’essai automatisé sous Chrome à 500 px a vérifié le zoom centré, le passage à un doigt, l’annulation sans affectation, la sélection d’un camion, l’ordre d’affichage des trajets et la collecte. Le geste et la lisibilité de cette version restent à vérifier sur l’iPhone physique. Le cache PWA a reçu un nouveau numéro de version.
 
+## v0.2.2 — Vue du dessus
+
+Le propriétaire a confirmé sur iPhone que le pincement fonctionne et que les trajets sont plus visibles. Les rues restaient difficiles à lire avec la perspective inclinée. La carte s’ouvre désormais en vue du dessus, nord en haut, avec des emprises de bâtiments discrètes et des rues plus contrastées quelle que soit leur orientation. Le bouton Relief permet de comparer les vues pendant la même partie en gardant le point au centre de la carte.
+
+Un essai Chrome à 500 px a vérifié l’échelle dans les deux axes, les changements de vue, le zoom tactile simulé, la sélection, la collecte et l’affichage des trajets. Une capture a permis de contrôler la lecture du carrefour Convention–Vaugirard en fenêtre étroite. La lisibilité au doigt sur iPhone reste à valider par le propriétaire.
+
 ## Suite indicative
 
 V0.3 : vraie 3D légère, zoom et recherche de rue, premières mesures mobiles. V0.4 : trafic et optimisation de tournées. V0.5 : budget, flotte, personnel et dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
