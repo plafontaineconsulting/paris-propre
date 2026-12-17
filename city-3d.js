@@ -150,8 +150,8 @@ function createRenderer(gl, geometry) {
   extrude(truckMesh,box(1,3.8,-1.7,1.7),2.9,[.75,.8,.72],[.95,.98,.85]);
   const ground=upload(geometry.terrain), buildings=upload(geometry.solids);
   const truck=upload(new Float32Array(truckMesh));
-  const route=gl.createBuffer();
-  let routeCount=0;
+  const route=gl.createBuffer(), traffic=gl.createBuffer();
+  let routeCount=0, trafficCount=0;
   function render(pose, vehicles) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     for (const key of ['Eye','Right','Up','Forward']) gl.uniform3fv(uniforms[key],pose[key]);
@@ -167,6 +167,7 @@ function createRenderer(gl, geometry) {
     // Flat surfaces are composited in submission order, never by depth.
     gl.disable(gl.DEPTH_TEST);
     draw(ground,0,0,0);
+    if (trafficCount) draw({buffer:traffic,count:trafficCount},0,0,0);
     if (routeCount) draw({buffer:route,count:routeCount},0,0,0);
     gl.enable(gl.DEPTH_TEST);
     draw(buildings,0,0,0);
@@ -181,8 +182,15 @@ function createRenderer(gl, geometry) {
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
     routeCount=vertices.length/6;
   };
+  render.setTraffic=segments => {
+    const vertices=[];
+    for (const [a,b] of segments) road(vertices,a,b,12,0,[.76,.33,.14]);
+    gl.bindBuffer(gl.ARRAY_BUFFER,traffic);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
+    trafficCount=vertices.length/6;
+  };
   render.destroy=() => {
-    for (const buffer of [ground.buffer, buildings.buffer, truck.buffer, route]) gl.deleteBuffer(buffer);
+    for (const buffer of [ground.buffer, buildings.buffer, truck.buffer, route, traffic]) gl.deleteBuffer(buffer);
     gl.deleteProgram(program);
   };
   return render;

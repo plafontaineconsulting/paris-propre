@@ -13,13 +13,14 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
   street.className='drive-street';
   street.hidden=true;
   overlay.append(street);
-  let currentMap=null, render=null, routeKey=null, streetEdges=[];
+  let currentMap=null, render=null, routeKey=null, previousJam=null, streetEdges=[];
 
   canvas.addEventListener('webglcontextlost',event => {
     event.preventDefault();
     render=null;
     currentMap=null;
     routeKey=null;
+    previousJam=null;
     onLoss();
   });
 
@@ -32,6 +33,7 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
     render=createRenderer(gl,geometry);
     currentMap=map;
     routeKey=null;
+    previousJam=null;
     streetEdges=map.edges.filter(edge=>edge.name).map(edge=>{
       const a=map.nodes[edge.a], b=map.nodes[edge.b];
       return {a,b,name:edge.name,mid:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
@@ -72,6 +74,10 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
       const points=followed.route.length?[map.nodes[followed.node],...followed.route.map(id=>map.nodes[id])]:[];
       render.setRoute(points);
       routeKey=key;
+    }
+    if (game.jam!==previousJam) {
+      render.setTraffic(game.jam ? game.jam.segments.map(([a,b])=>[map.nodes[a],map.nodes[b]]) : []);
+      previousJam=game.jam;
     }
     render(pose,game.trucks.map(t=>({x:t.x,y:t.y,angle:t.heading})));
 

@@ -54,9 +54,17 @@ Le propriétaire a confirmé que la partie complète reste fluide sur son iPhone
 
 Sous Chrome avec WebGL logiciel, les couleurs des deux chaussées et du trajet ont été échantillonnées dans un carrefour de test au dézoom maximal sous cinq angles. Les tests de tournée, de bascule entre plan et 3D, de repli sans WebGL et de la scène de démonstration ont également réussi. Le comportement sur Safari iPhone reste à confirmer.
 
+## v0.4 — Bouchons simulés et détours
+
+Le propriétaire a confirmé sur iPhone que les rues ne scintillent plus au dézoom maximal. La v0.4 ajoute des incidents de circulation temporaires, signalés en orange sur le plan, dans le relief et en 3D. Le premier apparaît rue de la Convention au bout de 16 secondes de simulation. Le bouton **Voir le bouchon** centre le plan sur la rue concernée. Les incidents utilisent les vraies rues, avec une circulation entièrement simulée.
+
+Les camions roulent plus lentement sur les tronçons encombrés. Les itinéraires favorisent le temps de trajet et respectent les sens uniques. En cours de déplacement, un camion termine le tronçon engagé avant d’emprunter son nouveau trajet. Les bouchons peuvent modifier les tournées manuelles et automatiques, ainsi que les retours au dépôt. L’état du trafic est sauvegardé, et les sauvegardes de la v0.3 restent utilisables. Cette version ne représente pas de voitures individuelles et conserve le choix des points de collecte de la collecte automatique.
+
+Les essais Chrome ont vérifié l’apparition et la disparition du bouchon, les couleurs des tronçons, le centrage, le ralentissement, le détour sur le graphe réel et sur un carrefour de test, la continuité d’une tournée, la sauvegarde et la reprise de la v0.3. L’essai des nouvelles tournées sur iPhone physique reste à faire.
+
 ## Suite indicative
 
-V0.3 : essayer le suivi 3D pendant une tournée complète sur iPhone. V0.4 : trafic et optimisation de tournées. V0.5 : budget, flotte, personnel et dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.4 : valider la lisibilité et l’équilibre des bouchons sur iPhone. V0.5 : budget, flotte, personnel et dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 
