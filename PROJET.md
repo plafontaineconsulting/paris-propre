@@ -18,7 +18,7 @@ Convention s’ouvre par défaut et le quartier fictif reste sélectionnable. La
 
 Le projet dispose d’un dépôt Git local et d’un commit de référence v0.1. La carte est produite hors du navigateur. Le cache PWA inclut le fichier cartographique. Le rendu reste en 2,5D.
 
-Les essais automatisés sous Node.js avec interface simulée ont couvert le prototype d’origine et la v0.2. Ils ont vérifié la collecte et le retour au dépôt, les itinéraires et sens uniques, la recherche, la sauvegarde, le changement de carte et le repli si les données manquent. L’essai dans Edge en mode automatisé n’a pas donné de résultat exploitable. Le contrôle visuel, le cache PWA et Safari sur iPhone physique restent à valider.
+Les essais automatisés sous Node.js avec interface simulée ont couvert le prototype d’origine et la v0.2. Ils ont vérifié la collecte et le retour au dépôt, les itinéraires et sens uniques, la recherche, la sauvegarde, le changement de carte et le repli si les données manquent. L’essai dans Edge en mode automatisé n’a pas donné de résultat exploitable. Les tests automatisés sous Chrome sur Windows ont confirmé le rendu Canvas et les principales actions sur la v0.1 et sur Convention, en fenêtre de 1 264 px et en fenêtre étroite de 500 px pour Convention. Le repli sans fichier cartographique a aussi été vérifié sous Chrome. Le contrôle visuel de la carte, le cache PWA et Safari sur iPhone physique restent à valider.
 
 Prochaine étape après l’essai sur iPhone : mesurer le rendu 2,5D existant et tester une petite scène 3D légère dans le même secteur.
 
