@@ -3,110 +3,102 @@
 
 window.Crews = (() => {
   const SHIFTS=[
-    {label:'Matin · 06 h–14 h',start:0},
-    {label:'Après-midi · 14 h–22 h',start:240},
-    {label:'Nuit · 22 h–06 h',start:480}
+    {label:'Matin',start:0},
+    {label:'Après-midi',start:240},
+    {label:'Nuit',start:480}
   ];
   const DAY=720;
   const SHIFT_LENGTH=240;
   const WAGE_PER_HOUR=18;
   const HIRE_COST=120;
-  const MAX_CREWS=5;
-  const dayAt=time=>Math.floor(time/DAY);
-
-  function makeCrew(truck,workedDay=-1) {
-    return {truck,shift:0,planned:null,workedDay};
-  }
 
   function prepare(game) {
-    game.crews ??= game.trucks.map((t,i)=>makeCrew(i,t.target ? dayAt(game.time) : -1));
+    game.crews ??= game.trucks.map((_,truck)=>({truck,shift:0}));
+    // A planned slot from the earlier team editor is now a confirmed slot.
+    for (const crew of game.crews) {
+      if (crew.planned) crew.shift=crew.planned.shift;
+      delete crew.planned;
+      delete crew.workedDay;
+    }
+    game.trucks.forEach((truck,index)=>{
+      if (truck.driver!==undefined) return;
+      const crew=active(game,truck) || forSlot(game,index,0) || game.crews.find(team=>team.truck===index);
+      truck.driver=crew && (truck.target || truck.node!==game.depot) ? game.crews.indexOf(crew) : null;
+    });
   }
 
-  function forTruck(game,truck) {
-    const index=game.trucks.indexOf(truck);
-    return index<0 ? undefined : game.crews.find(crew=>crew.truck===index);
-  }
-
-  function shiftFor(crew,day) {
-    return crew.planned && day>=crew.planned.day ? crew.planned.shift : crew.shift;
+  function forSlot(game,truck,shift) {
+    return game.crews.find(crew=>crew.truck===truck && crew.shift===shift);
   }
 
   function onDuty(crew,time) {
-    if (!crew) return false;
-    const day=dayAt(time);
-    const start=SHIFTS[shiftFor(crew,day)].start;
-    const offset=time-day*DAY;
+    if (!crew || crew.truck===null) return false;
+    const start=SHIFTS[crew.shift].start;
+    const offset=time%DAY;
     return offset>=start && offset<start+SHIFT_LENGTH;
   }
 
-  function recordDeparture(game,crew) {
-    if (onDuty(crew,game.time)) crew.workedDay=dayAt(game.time);
+  function active(game,truck) {
+    const index=game.trucks.indexOf(truck);
+    const shift=Math.floor((game.time%DAY)/SHIFT_LENGTH);
+    return index<0 ? undefined : forSlot(game,index,shift);
   }
 
-  function applyPlans(game) {
-    const day=dayAt(game.time);
-    for (const crew of game.crews) {
-      if (!crew.planned || crew.planned.day>day) continue;
-      crew.shift=crew.planned.shift;
-      crew.planned=null;
-    }
+  function driver(game,truck) {
+    const crew=game.crews[truck.driver];
+    return crew && game.trucks[crew.truck]===truck ? crew : undefined;
   }
 
-  function planShift(game,crew,shift) {
-    if (!SHIFTS[shift]) return false;
-    const day=dayAt(game.time);
-    if (crew.workedDay===day && shift!==crew.shift) crew.planned={shift,day:day+1};
-    else {
-      crew.shift=shift;
-      crew.planned=null;
+  function needsReturn(game,truck) {
+    const current=driver(game,truck);
+    return truck.node!==game.depot && Boolean(current && current!==active(game,truck));
+  }
+
+  function available(game) {
+    return game.crews.some(crew=>crew.truck===null);
+  }
+
+  function cover(game,truck,shift) {
+    if (!game.trucks[truck] || !SHIFTS[shift] || forSlot(game,truck,shift) ||
+        game.happy<=0 || game.budget<=0) return null;
+    const reserve=game.crews.find(crew=>crew.truck===null);
+    if (reserve) {
+      reserve.truck=truck;
+      reserve.shift=shift;
+      return {cost:0};
     }
+    if (game.budget<HIRE_COST) return null;
+    game.crews.push({truck,shift});
+    return {cost:HIRE_COST};
+  }
+
+  function canRelease(game,crew) {
+    if (!crew || crew.truck===null) return false;
+    const truck=game.trucks[crew.truck];
+    const parked=truck.node===game.depot && !truck.target && !truck.route.length;
+    return parked || driver(game,truck)!==crew;
+  }
+
+  function release(game,crew) {
+    if (!canRelease(game,crew)) return false;
+    const truck=game.trucks[crew.truck];
+    if (driver(game,truck)===crew) truck.driver=null;
+    crew.truck=null;
     return true;
-  }
-
-  function atDepot(game,index) {
-    if (index===null) return true;
-    const truck=game.trucks[index];
-    return truck && truck.node===game.depot && !truck.target && !truck.route.length &&
-      game.breakdown?.truck!==index;
-  }
-
-  function canAssign(game,crew,index) {
-    if (crew.truck===index) return true;
-    if (!atDepot(game,crew.truck) || !atDepot(game,index)) return false;
-    return index===null || !game.crews.some(other=>other.truck===index);
-  }
-
-  function canHire(game) {
-    return game.happy>0 && game.budget>=HIRE_COST && game.crews.length<MAX_CREWS;
-  }
-
-  function hire(game) {
-    if (!canHire(game)) return null;
-    const crew=makeCrew(null);
-    game.crews.push(crew);
-    return crew;
-  }
-
-  function nextStart(crew,time) {
-    const today=dayAt(time);
-    for (const day of [today,today+1]) {
-      const start=day*DAY+SHIFTS[shiftFor(crew,day)].start;
-      if (start>time) return start;
-    }
-    return null;
   }
 
   function wagesBetween(game,start,end) {
     let staffed=0;
-    for (let day=dayAt(start);day<=dayAt(end);day++) {
+    for (let day=Math.floor(start/DAY);day<=Math.floor(end/DAY);day++) {
       for (const crew of game.crews) {
-        const shiftStart=day*DAY+SHIFTS[shiftFor(crew,day)].start;
+        if (crew.truck===null) continue;
+        const shiftStart=day*DAY+SHIFTS[crew.shift].start;
         staffed+=Math.max(0,Math.min(end,shiftStart+SHIFT_LENGTH)-Math.max(start,shiftStart));
       }
     }
     return staffed*WAGE_PER_HOUR/30;
   }
 
-  return {SHIFTS,SHIFT_LENGTH,DAY,WAGE_PER_HOUR,HIRE_COST,MAX_CREWS,prepare,forTruck,shiftFor,onDuty,
-    recordDeparture,applyPlans,planShift,canAssign,canHire,hire,nextStart,wagesBetween,dayAt};
+  return {SHIFTS,WAGE_PER_HOUR,HIRE_COST,prepare,forSlot,onDuty,active,driver,needsReturn,
+    available,cover,canRelease,release,wagesBetween};
 })();

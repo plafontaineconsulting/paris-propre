@@ -94,6 +94,12 @@ Un camion acheté attend qu’une équipe lui soit affectée. Le recrutement co�
 
 Les essais Chrome ont vérifié l’affectation et le recrutement, l’attente d’un créneau, la relève de 14 h, le créneau de nuit, le calcul du salaire et la sauvegarde des équipes et de leurs horaires. Les vérifications de collecte, de garage, de carburant et de 3D ont également été relancées. La lisibilité et l’équilibre en jouant sur iPhone restent à valider.
 
+## v0.5.4 — Planning simplifié et relève sur un même camion
+
+Le propriétaire a signalé qu’il ne pouvait pas couvrir un créneau libre comme prévu et que l’affectation était trop compliquée sur iPhone. Les trois menus sont remplacés par les créneaux du camion sélectionné. Une équipe libre est affectée en un geste, ou le recrutement à 120 € couvre immédiatement le créneau. Des équipes différentes peuvent couvrir le matin, l’après-midi et la nuit sur le même camion. L’équipage en tournée termine et ramène le camion au dépôt pour la relève. Une équipe libérée peut servir ailleurs sans nouveau recrutement et ne touche pas de salaire tant qu’elle reste en réserve.
+
+Un ancien changement de créneau déjà prévu est repris comme une affectation confirmée. Les essais Chrome ont vérifié le recrutement sur un créneau libre pendant une tournée, la relève au dépôt, l’affectation sans frais, le calcul des salaires, les affectations multiples et la reprise de la v0.5.3. Le nouveau parcours reste à essayer sur iPhone.
+
 ## Suite indicative
 
 V0.5 : valider la relève et les salaires des équipes sur iPhone. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
