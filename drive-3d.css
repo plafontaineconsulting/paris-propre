@@ -1,0 +1,8 @@
+.map-views{display:flex;gap:6px;margin:0 0 7px}
+.map-views button{min-height:44px}
+#drive-layer{position:absolute;inset:0;pointer-events:none}
+#drive-layer .drive-marker{position:absolute;top:0;left:0;min-height:0;width:24px;height:24px;padding:0;border:2px solid #fffdf5;border-radius:50%;box-shadow:0 0 0 1px #183e38;color:white;font-size:10px;pointer-events:auto}
+#drive-layer .drive-truck{z-index:2;width:27px;height:27px;font-size:13px;font-weight:800}
+#drive-layer .drive-truck[aria-pressed=true]{z-index:3;box-shadow:0 0 0 2px #183e38}
+#drive-layer .drive-street{position:absolute;bottom:57px;left:10px;max-width:80%;background:#fffcf0;padding:4px 8px;border-radius:5px;font-size:11px;color:#183e38}
+#map[hidden],#drive-map[hidden],#drive-layer[hidden],#drive-layer [hidden],#relief[hidden]{display:none}

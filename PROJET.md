@@ -42,9 +42,15 @@ La scène utilise WebGL sans bibliothèque supplémentaire. Le décor et le cami
 
 Chrome sous Windows avec WebGL logiciel a dessiné 9 984 triangles à 500 px. L’essai a vérifié que la tournée emprunte des arêtes autorisées, que le camion avance et se met en pause, que le zoom et la rotation réagissent aux gestes simulés, que le chronomètre fonctionne et qu’un message apparaît sans la carte. Une capture a permis de contrôler le rendu. Le test Chrome de la partie jouable a été relancé. La fluidité et la lisibilité de la 3D sur iPhone restent à mesurer avant de l’associer à la partie complète.
 
+## v0.3.1 — Suivi en 3D pendant la partie
+
+Le propriétaire a mesuré 60 images/s sur son iPhone dans la scène d’essai, et a confirmé qu’il pouvait reconnaître les rues et suivre le camion. Il a validé l’intégration à la partie. Les commandes **Plan** et **Suivre en 3D** changent la vue de la même simulation. La caméra suit le camion sélectionné. Les points de collecte, le dépôt, le nom de la rue et le trajet sélectionné restent disponibles. Le plan reste la vue initiale. En cas d’indisponibilité ou de perte de WebGL, le jeu continue sur le plan.
+
+L’essai Chrome sous Windows, à 500 px et avec WebGL logiciel, a rendu la partie en 3D et vérifié les bascules en cours de tournée, le suivi d’un autre camion, la collecte manuelle et automatique, le retour au dépôt, la sauvegarde, la recherche en revenant au plan et le repli sans WebGL. Une capture a permis de contrôler l’affichage. La scène de démonstration partage le même moteur de rendu. La fluidité de la partie complète reste à vérifier sur l’iPhone physique, qui n’a mesuré que la scène de démonstration à ce stade.
+
 ## Suite indicative
 
-V0.3 : comparer l’essai 3D et le plan sur iPhone, puis décider de la place de la 3D pendant le jeu. V0.4 : trafic et optimisation de tournées. V0.5 : budget, flotte, personnel et dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.3 : essayer le suivi 3D pendant une tournée complète sur iPhone. V0.4 : trafic et optimisation de tournées. V0.5 : budget, flotte, personnel et dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 
