@@ -1,7 +1,8 @@
-const CACHE = 'ppp-shell-v4';
+const CACHE = 'ppp-shell-v5';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './data/convention.js'
+  './icon-192.png', './icon-512.png', './data/convention.js',
+  './scene-3d.html', './scene-3d.css', './scene-3d.js'
 ];
 
 self.addEventListener('install', event => {

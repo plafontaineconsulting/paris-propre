@@ -34,9 +34,17 @@ Le propriétaire a confirmé sur iPhone que le pincement fonctionne et que les t
 
 Un essai Chrome à 500 px a vérifié l’échelle dans les deux axes, les changements de vue, le zoom tactile simulé, la sélection, la collecte et l’affichage des trajets. Une capture a permis de contrôler la lecture du carrefour Convention–Vaugirard en fenêtre étroite. La lisibilité au doigt sur iPhone reste à valider par le propriétaire.
 
+## v0.3 — Essai WebGL sur Convention
+
+**Essai 3D** ouvre une scène indépendante autour du carrefour Convention–Vaugirard. Le joueur peut tourner, zoomer et mettre en pause un camion de démonstration. La route suit les segments du graphe OpenStreetMap avec leur sens de circulation. Les 257 bâtiments rendus reprennent les contours et les hauteurs de l’extrait embarqué, avec estimation quand la hauteur manque. Le jeu complet reste accessible dans son onglet.
+
+La scène utilise WebGL sans bibliothèque supplémentaire. Le décor et le camion sont dessinés en deux appels, avec une densité d’écran plafonnée à 1,5. Le bouton de mesure indique la moyenne des images affichées sur cinq secondes, à tester séparément sur PC et Safari iPhone. Les données cartographiques locales déjà embarquées servent aux deux vues.
+
+Chrome sous Windows avec WebGL logiciel a dessiné 9 984 triangles à 500 px. L’essai a vérifié que la tournée emprunte des arêtes autorisées, que le camion avance et se met en pause, que le zoom et la rotation réagissent aux gestes simulés, que le chronomètre fonctionne et qu’un message apparaît sans la carte. Une capture a permis de contrôler le rendu. Le test Chrome de la partie jouable a été relancé. La fluidité et la lisibilité de la 3D sur iPhone restent à mesurer avant de l’associer à la partie complète.
+
 ## Suite indicative
 
-V0.3 : vraie 3D légère, zoom et recherche de rue, premières mesures mobiles. V0.4 : trafic et optimisation de tournées. V0.5 : budget, flotte, personnel et dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.3 : comparer l’essai 3D et le plan sur iPhone, puis décider de la place de la 3D pendant le jeu. V0.4 : trafic et optimisation de tournées. V0.5 : budget, flotte, personnel et dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 
