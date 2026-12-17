@@ -65,6 +65,164 @@ function extrude(mesh, outline, height, wall, roof) {
   return true;
 }
 
+function outlineArea(points) {
+  return points.reduce((area,p,i)=>{
+    const q=points[(i+1)%points.length];
+    return area+p.x*q.y-p.y*q.x;
+  },0)/2;
+}
+
+const mixPoint=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+
+function roofKernel(outline,winding) {
+  const x=outline.map(p=>p.x), y=outline.map(p=>p.y);
+  let region=[
+    {x:Math.min(...x),y:Math.min(...y)},{x:Math.max(...x),y:Math.min(...y)},
+    {x:Math.max(...x),y:Math.max(...y)},{x:Math.min(...x),y:Math.max(...y)}
+  ];
+  for (let i=0;i<outline.length && region.length;i++) {
+    const a=outline[i], b=outline[(i+1)%outline.length];
+    if (length(a,b)<.01) continue;
+    const clipped=[];
+    for (let j=0;j<region.length;j++) {
+      const p=region[j], q=region[(j+1)%region.length];
+      const dp=cross(a,b,p)*winding, dq=cross(a,b,q)*winding;
+      if (dp>=0) clipped.push(p);
+      if ((dp>=0)!==(dq>=0)) clipped.push(mixPoint(p,q,dp/(dp-dq)));
+    }
+    region=clipped;
+  }
+  if (region.length<3 || Math.abs(outlineArea(region))<.2) return null;
+  return region.reduce((center,p)=>({x:center.x+p.x/region.length,y:center.y+p.y/region.length}),{x:0,y:0});
+}
+
+function withinFootprint(point,outline) {
+  let inside=false;
+  for (let i=0;i<outline.length;i++) {
+    const a=outline[i], b=outline[(i+1)%outline.length];
+    if ((a.y>point.y)!==(b.y>point.y) && point.x<a.x+(b.x-a.x)*(point.y-a.y)/(b.y-a.y)) inside=!inside;
+  }
+  return inside;
+}
+
+function principalRoofWing(outline,winding) {
+  let best=null, bestArea=18;
+  for (let i=0;i<outline.length;i++) {
+    const a=outline[i], b=outline[(i+1)%outline.length], span=length(a,b);
+    if (span<6) continue;
+    const nx=-(b.y-a.y)/span*winding, ny=(b.x-a.x)/span*winding;
+    const point=(t,depth)=>({x:a.x+(b.x-a.x)*t+nx*depth,y:a.y+(b.y-a.y)*t+ny*depth});
+    for (let depth=4;depth<=12;depth+=1) {
+      const ring=[point(.08,.4),point(.92,.4),point(.92,depth),point(.08,depth)];
+      if (!ring.every(p=>withinFootprint(p,outline))) break;
+      // The inset cannot cross the facade outline, including an inward notch.
+      const cuts=ring.some((p,j)=>{
+        const q=ring[(j+1)%ring.length];
+        return outline.some((u,k)=>{
+          const v=outline[(k+1)%outline.length];
+          return cross(p,q,u)*cross(p,q,v)<0 && cross(u,v,p)*cross(u,v,q)<0;
+        });
+      });
+      if (cuts) break;
+      const area=Math.abs(outlineArea(ring));
+      if (area>bestArea) {
+        bestArea=area;
+        best=ring;
+      }
+    }
+  }
+  return best;
+}
+
+function townFacade(mesh,outline,height,wall) {
+  const window=[.26,.39,.49], cornice=[.98,.93,.84];
+  for (let i=0;i<outline.length;i++) {
+    const a=outline[i], b=outline[(i+1)%outline.length], span=length(a,b);
+    if (span<.01) continue;
+    const shade=.78+.21*Math.abs((b.y-a.y)/span);
+    const stone=wall.map(c=>c*shade), trim=cornice.map(c=>c*shade);
+    function band(t0,t1,low,high,color) {
+      const p=mixPoint(a,b,t0), q=mixPoint(a,b,t1);
+      quad(mesh,xyz(p,low),xyz(q,low),xyz(q,high),xyz(p,high),color);
+    }
+    const bays=Math.min(8,Math.floor(span/3.5));
+    const courses=Math.max(1,Math.min(6,Math.round((height-3.1)/3.2)));
+    const plinth=height<7?1.6:2.6, eaves=height-.42;
+    band(0,1,0,.4,stone.map(c=>c*.87));
+    if (!bays || height<7) band(0,1,.4,eaves,stone);
+    else {
+      const step=(eaves-plinth)/courses;
+      const inset=Math.max(.31,.5-.76*bays/span)/bays;
+      let bottom=.4;
+      for (let floor=0;floor<courses;floor++) {
+        const base=plinth+floor*step, sill=base+step*.23, lintel=base+step*.78;
+        band(0,1,bottom,sill,stone);
+        let start=0;
+        for (let bay=0;bay<bays;bay++) {
+          const left=bay/bays+inset, right=(bay+1)/bays-inset;
+          band(start,left,sill,lintel,stone);
+          band(left,right,sill,lintel,window);
+          start=right;
+        }
+        band(start,1,sill,lintel,stone);
+        bottom=lintel;
+      }
+      band(0,1,bottom,eaves,stone);
+    }
+    band(0,1,eaves,height,trim);
+  }
+}
+
+function mansard(mesh,outline,eaves,top,center,zinc) {
+  const shoulder=outline.map(p=>mixPoint(p,center,.18));
+  const crown=outline.map(p=>mixPoint(p,center,.47));
+  const roofTop=roofTriangles(crown);
+  if (!roofTop.length) return false;
+  const breakHeight=eaves+(top-eaves)*.71;
+  for (let i=0;i<outline.length;i++) {
+    const j=(i+1)%outline.length, a=outline[i], b=outline[j], span=length(a,b);
+    if (span<.01) continue;
+    const light=.8+.24*Math.abs((b.x-a.x)/span);
+    const lower=zinc.map(c=>c*light);
+    const upper=zinc.map(c=>Math.min(1,c*light+.09));
+    quad(mesh,xyz(a,eaves),xyz(b,eaves),xyz(shoulder[j],breakHeight),xyz(shoulder[i],breakHeight),lower);
+    quad(mesh,xyz(shoulder[i],breakHeight),xyz(shoulder[j],breakHeight),xyz(crown[j],top),xyz(crown[i],top),upper);
+  }
+  for (const [a,b,c] of roofTop) triangle(mesh,xyz(a,top),xyz(b,top),xyz(c,top),zinc.map(c=>Math.min(1,c+.13)));
+  return true;
+}
+
+function stylizeBuilding(mesh,footprint,height,variant) {
+  const outline=footprint.filter((p,i)=>length(p,footprint[(i+1)%footprint.length])>.01);
+  const area=outlineArea(outline);
+  if (outline.length<3 || Math.abs(area)<12 || height<7) return null;
+  const winding=Math.sign(area);
+  const stone=[[.99,.88,.72],[.97,.91,.79],[.96,.81,.72]][variant];
+  const zinc=[[.30,.42,.55],[.38,.49,.59],[.34,.40,.52]][variant];
+  const eaves=height-clamp(height*.2,2.1,5.2);
+  const center=roofKernel(outline,winding);
+  if (center && mansard(mesh,outline,eaves,height,center,zinc)) {
+    townFacade(mesh,outline,eaves,stone);
+    return 'mansard';
+  }
+  const cap=roofTriangles(outline);
+  if (!cap.length) return null;
+  const wing=principalRoofWing(outline,winding);
+  const wallTop=wing?eaves:height;
+  townFacade(mesh,outline,wallTop,stone);
+  for (const [a,b,c] of cap) triangle(mesh,xyz(a,wallTop),xyz(b,wallTop),xyz(c,wallTop),zinc);
+  if (!wing) return 'facade';
+  const wingCenter=mixPoint(wing[0],wing[2],.5);
+  return mansard(mesh,wing,wallTop,height,wingCenter,zinc) ? 'mansard' : 'facade';
+}
+
+function detailedConventionBuildings(map) {
+  const block=window.CONVENTION_BLOCK;
+  if (!block || block.mapId!==map.id || map.kind==='demo') return map.buildings;
+  const selected=new Set(block.buildings);
+  return map.buildings.map((building,i)=>selected.has(i)?{...building,detailed:true}:building);
+}
+
 function road(mesh, a, b, width, height, color) {
   const span = length(a,b);
   if (span < .01) return;
@@ -92,11 +250,16 @@ function buildCityGeometry(nodes,edges,buildings,extent) {
     }
   }
 
-  let buildingCount=0;
-  for (const {p,h,c} of buildings) {
-    if (extrude(solids,p,h,colors.facades[c],colors.roofs[c])) buildingCount++;
+  let buildingCount=0, detailedCount=0, mansardCount=0;
+  for (const {p,h,c,detailed} of buildings) {
+    const style=detailed ? stylizeBuilding(solids,p,h,c) : null;
+    if (style) {
+      detailedCount++;
+      if (style==='mansard') mansardCount++;
+    }
+    if (style || extrude(solids,p,h,colors.facades[c],colors.roofs[c])) buildingCount++;
   }
-  return {terrain:new Float32Array(terrain),solids:new Float32Array(solids),buildingCount};
+  return {terrain:new Float32Array(terrain),solids:new Float32Array(solids),buildingCount,detailedCount,mansardCount};
 }
 
 const vertexSource = [
@@ -173,6 +336,11 @@ function createRenderer(gl, geometry) {
     draw(buildings,0,0,0);
     for (const vehicle of vehicles) draw(truck,vehicle.x,vehicle.y,vehicle.angle);
   }
+  render.setBuildings=solids => {
+    gl.bindBuffer(gl.ARRAY_BUFFER,buildings.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER,solids,gl.STATIC_DRAW);
+    buildings.count=solids.length/6;
+  };
   render.setRoute=points => {
     const vertices=[];
     for (const [width,color] of [[4,colors.routeBorder],[2.4,colors.route]]) {
@@ -261,5 +429,5 @@ function orbitControls(canvas,camera) {
   return setDistance;
 }
 
-return {length,clamp,buildCityGeometry,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,defaultCamera};
+return {length,clamp,buildCityGeometry,detailedConventionBuildings,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,defaultCamera};
 })();

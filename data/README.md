@@ -7,3 +7,7 @@ L’extrait a été téléchargé le 17 décembre 2026 via [l’API OpenStreetMa
 Pour régénérer la carte depuis la racine du projet, enregistrer la réponse de l’API sous `convention.osm` puis lancer `python scripts/prepare_convention.py convention.osm AAAA-MM-JJ` avec la date réelle du téléchargement. L’API renvoie l’état de la carte au moment de la requête. Le fichier livré permet de conserver la version du jeu sans retélécharger de données.
 
 Le script projette les coordonnées en mètres, conserve des segments entre les nœuds routiers à l’intérieur du secteur, filtre certaines interdictions d’accès et préserve le sens unique. Les bâtiments proviennent des contours fermés OSM et leurs hauteurs sont estimées lorsqu’elles sont absentes. Le prototype omet les bâtiments représentés uniquement par des relations, les restrictions de virage et les règles de circulation conditionnelles. Les poubelles, le dépôt et les tournées relèvent de la simulation.
+
+## Îlot Convention–Vaugirard
+
+`convention-block.js` délimite l’îlot bordé par les rues de la Convention, de Vaugirard, Dombasle et Olivier-de-Serres. Les limites et indices d’emprises proviennent du même extrait et restent sous ODbL 1.0. Pour régénérer cet index après la carte principale, lancer `python scripts/prepare_convention_block.py` à la racine du projet. Les formes des toits, les fenêtres et les corniches ajoutées relèvent de la direction artistique du jeu.

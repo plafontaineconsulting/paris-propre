@@ -1,23 +1,25 @@
 * { box-sizing: border-box }
-body { margin: 0; background: #f4f1e7; color: #233b36; font: 15px system-ui, sans-serif }
-header { display: flex; justify-content: space-between; align-items: center; padding: 14px max(16px, env(safe-area-inset-left)); background: #183e38; color: white }
+body { margin: 0; background: #f4eefb; color: #30274d; font: 15px system-ui, sans-serif }
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px max(16px, env(safe-area-inset-left)); background: #201b41; color: white }
 header a { color: inherit; font-weight: 700 }
-header span { font-size: .86rem; color: #dcebe1 }
+header span { font-size: .86rem; color: #e7dafb }
 main { width: min(940px, 100%); margin: auto; padding: 14px }
 h1 { margin: 0; font-size: clamp(24px, 5vw, 36px) }
 p { margin: 6px 0 12px }
 .scene { position: relative; overflow: hidden; border-radius: 14px; border: 1px solid #b5c5b7; background: #d5e0d7 }
 canvas { display: block; width: 100%; height: clamp(320px, 55vh, 570px); touch-action: none }
 .street, .truck { position: absolute; top: 0; left: 0; pointer-events: none; visibility: hidden }
-.street { padding: 3px 6px; border-radius: 5px; background: #fffcf0; box-shadow: 0 1px 3px #183e3840; font-size: 11px; font-weight: 650; white-space: nowrap }
-.truck { display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid white; border-radius: 50%; background: #146756; box-shadow: 0 0 0 2px #183e38; color: white; font-weight: 800 }
+.street { padding: 3px 6px; border-radius: 5px; background: #fffcf0; box-shadow: 0 1px 3px #201b4140; font-size: 11px; font-weight: 650; white-space: nowrap }
+.truck { display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid white; border-radius: 50%; background: #146756; box-shadow: 0 0 0 2px #201b41; color: white; font-weight: 800 }
 .hint, footer { font-size: .82rem; color: #475f55 }
 .hint { margin-top: 9px }
 .controls { display: flex; flex-wrap: wrap; gap: 6px }
-button { min-height: 44px; min-width: 44px; padding: 0 12px; border: none; border-radius: 8px; background: #e2e8de; color: #183e38; font: 650 14px system-ui, sans-serif; cursor: pointer }
+button { min-height: 44px; min-width: 44px; padding: 0 12px; border: none; border-radius: 8px; background: #e4d9f4; color: #201b41; font: 650 14px system-ui, sans-serif; cursor: pointer }
 button:focus-visible, a:focus-visible { outline: 2px solid #2e8d70; outline-offset: 3px }
-button[aria-pressed=true], #measure { background: #183e38; color: white }
+button[aria-pressed=true], #measure { background: #201b41; color: white }
 button:disabled { opacity: .6 }
 #status { min-height: 1.4em; font-variant-numeric: tabular-nums }
 footer a { color: inherit }
 .scene.failed { display: none }
+.compare { position:absolute; top:8px; right:8px; display:flex; gap:3px; padding:3px; border-radius:14px; background:#fffaf6; box-shadow:0 3px 12px #29214940 }
+.compare button { min-height:44px; padding:5px 9px; font-size:12px; border-radius:11px }

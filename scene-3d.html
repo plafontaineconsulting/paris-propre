@@ -3,23 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#183e38">
+  <meta name="theme-color" content="#201b41">
   <title>Convention en 3D · Paris Propre !</title>
   <link rel="stylesheet" href="scene-3d.css">
   <script defer src="data/convention.js"></script>
+  <script defer src="data/convention-block.js"></script>
   <script defer src="city-3d.js"></script>
   <script defer src="scene-3d.js"></script>
 </head>
 <body>
-  <header><a href="index.html">← Paris Propre !</a><span>Essai v0.3.2</span></header>
+  <header><a href="index.html">← Paris Propre !</a><span>Essai v0.5.7</span></header>
   <main>
-    <h1>Convention en 3D</h1>
-    <p>Un camion de démonstration circule au carrefour Convention–Vaugirard.</p>
+    <h1>Convention–Vaugirard en 3D</h1>
+    <p>Compare les deux versions du même îlot pendant le passage du camion.</p>
     <div class="scene" id="scene">
       <canvas id="city" aria-label="Vue en trois dimensions des rues de Convention et de Vaugirard"></canvas>
       <div class="street" id="convention">Rue de la Convention</div>
       <div class="street" id="vaugirard">Rue de Vaugirard</div>
       <div class="truck" id="truck" aria-hidden="true">1</div>
+      <div class="compare" aria-label="Comparer les décors">
+        <button id="detailSimple" aria-pressed="false">Décor simple</button>
+        <button id="detailStyled" aria-pressed="true">Îlot stylisé</button>
+      </div>
     </div>
     <p class="hint">Glisse pour tourner autour du quartier. Pince ou écarte deux doigts pour zoomer.</p>
     <div class="controls">
@@ -30,7 +35,7 @@
       <button id="measure">Mesurer la fluidité</button>
     </div>
     <p id="status" role="status"></p>
-    <footer><a href="https://www.openstreetmap.org/copyright">© contributeurs OpenStreetMap · ODbL</a>. Hauteurs estimées si inconnues. Trajet simulé.</footer>
+    <footer><a href="https://www.openstreetmap.org/copyright">© contributeurs OpenStreetMap · ODbL</a>. Emprises réelles, façades et toitures stylisées. Hauteurs estimées si inconnues. Trajet simulé.</footer>
   </main>
 </body>
 </html>

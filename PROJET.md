@@ -116,9 +116,17 @@ Le camion sélectionné et le dernier camion utilisé disposent de raccourcis da
 
 Les essais Chrome à 320 × 568 et 390 × 640 ont vérifié le choix de camion en plein écran, la liste de cinq camions, le suivi du camion sélectionné, le retour au plan et les écrans de gestion sans défilement dans les scénarios testés. Un essai à 500 px a relancé la partie et le repli sans WebGL. La validation visuelle et tactile reste à faire sur Safari iPhone.
 
+## v0.5.7 — Îlot Convention–Vaugirard stylisé
+
+Le propriétaire a validé sur iPhone la lisibilité du plan P2 et la sélection directe des camions. La 3D stylisée est testée sur l’îlot bordé par Convention, Vaugirard, Dombasle et Olivier-de-Serres. Elle reprend ses 18 emprises OpenStreetMap. Dix-sept ont reçu des façades en pierre claire, des fenêtres, des corniches et des toits mansardés façon zinc. La plus petite emprise conserve son volume simple. Ces détails sont stylisés et ne décrivent pas chaque immeuble réel.
+
+Dans l’essai séparé, **Décor simple** et **Îlot stylisé** comparent le même point de vue et la même tournée. La 3D de la partie utilise aussi ces bâtiments lorsqu’ils entrent dans le champ. Le plan P2 demeure la vue initiale. La zone détaillée est déterminée hors du navigateur à partir de l’extrait embarqué et vérifiée contre son identifiant.
+
+Chrome a vérifié la bascule au même angle et à la même position du camion, les emprises et le sol identiques, la tournée sur le graphe réel et le chronomètre de fluidité. Les captures des deux états ont été examinées et les essais de la partie et du repli sans WebGL ont été relancés. Le décor de démonstration passe de 9 936 à 20 028 triangles hors camion et trajet. Les images par seconde sur Safari iPhone restent à mesurer avant d’étendre le style.
+
 ## Suite indicative
 
-V0.5 : valider le plan P2 sur iPhone avant l’essai d’un îlot stylisé en 3D. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.5 : comparer sur iPhone la lisibilité et la fluidité des deux rendus de l’îlot. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 

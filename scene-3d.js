@@ -3,9 +3,10 @@
 
 const $ = id => document.getElementById(id);
 const canvas = $('city');
-const {length, clamp, buildCityGeometry, createRenderer,
+const {length, clamp, buildCityGeometry, detailedConventionBuildings, createRenderer,
   cameraPose, projectPoint, resizeCanvas, orbitControls, defaultCamera} = window.City3D;
-const camera = {...defaultCamera};
+const showcaseCamera={...defaultCamera,yaw:-.58,tilt:.82,distance:225};
+const camera={...showcaseCamera};
 
 function explore(start, graph) {
   const previous = new Map([[start, null]]);
@@ -29,6 +30,9 @@ function buildDistrict(data) {
   const junction = convention.flatMap(e => [e.a,e.b]).find(id => crossings.has(id));
   if (junction === undefined) throw Error('Carrefour indisponible.');
   const center = data.nodes[junction];
+  const block=window.CONVENTION_BLOCK?.mapId===data.id ? window.CONVENTION_BLOCK : null;
+  const pointKey=p=>p.x+':'+p.y;
+  const perimeter=new Set((block?.perimeter || []).map(pointKey));
   const localPoint = p => ({x:p.x-center.x, y:p.y-center.y});
   const nodes = data.nodes.map(localPoint);
   const radius = p => Math.hypot(p.x,p.y);
@@ -45,8 +49,11 @@ function buildDistrict(data) {
     if (!e.one) connect(e.b,e.a);
   }
   const outward = explore(junction, outgoing), inward = explore(junction, incoming);
-  const turnaround = [...outward.keys()].filter(id => inward.has(id) && radius(nodes[id]) < 115)
-    .sort((a,b) => radius(nodes[b])-radius(nodes[a]))[0];
+  const turnaround=[...outward.keys()]
+    .filter(id=>id!==junction && inward.has(id) && radius(nodes[id])<140)
+    .sort((a,b)=>Number(perimeter.has(pointKey(data.nodes[b])))-
+      Number(perimeter.has(pointKey(data.nodes[a]))) || radius(nodes[b])-radius(nodes[a]))[0];
+  if (turnaround===undefined) throw Error('Tournée indisponible.');
   const routeNodes = [...trace(outward, turnaround), ...trace(inward, turnaround).reverse().slice(1)];
   const route = [];
   let distance = 0;
@@ -58,9 +65,11 @@ function buildDistrict(data) {
   }
   if (!route.length) throw Error('Tournée indisponible.');
 
-  const buildings=data.buildings.map(b=>({...b,p:b.p.map(localPoint)}))
+  const buildings=detailedConventionBuildings(data).map(b=>({...b,p:b.p.map(localPoint)}))
     .filter(b=>b.p.some(p=>radius(p)<200));
-  const geometry=buildCityGeometry(nodes,edges,buildings,250);
+  const geometry=buildCityGeometry(nodes,edges,buildings.map(b=>({...b,detailed:false})),250);
+  const detailed=block ? buildCityGeometry(nodes,edges,buildings,250) : null;
+  const focus=block ? localPoint(block.focus) : {x:0,y:0};
   function streetAnchor(street) {
     let candidate = null;
     for (const e of street) {
@@ -70,7 +79,7 @@ function buildDistrict(data) {
     }
     return candidate.point;
   }
-  return {geometry, nodes, route, distance, buildingCount:geometry.buildingCount,
+  return {geometry,detailed,focus,nodes,route,distance,buildingCount:geometry.buildingCount,
     labels:[[$('convention'),streetAnchor(convention)],[$('vaugirard'),streetAnchor(vaugirard)]]};
 }
 
@@ -80,7 +89,7 @@ function placeLabel(label,p,h,pose,width,height) {
   if (visible) label.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)';
 }
 
-let request=0, gl, district, render, last=0, progress=0, paused=false, sample=null;
+let request=0, gl, district, render, last=0, progress=0, paused=false, sample=null, detailedMode=true;
 function frame(now) {
   const delta=last ? clamp((now-last)/1000,0,.1) : 0;
   last=now;
@@ -92,7 +101,7 @@ function frame(now) {
   const size=resizeCanvas(canvas,gl);
   if (size) {
     const {width,height}=size;
-    const pose=cameraPose(camera,width,height);
+    const pose=cameraPose(camera,width,height,district.focus);
     render(pose,[vehicle]);
     for (const [label,p] of district.labels) placeLabel(label,p,.1,pose,width,height);
     placeLabel($('truck'),vehicle,9,pose,width,height);
@@ -101,7 +110,8 @@ function frame(now) {
     if (sample.start===null) sample.start=now;
     else if (now-sample.start>=5000) {
       const fps=Math.round(sample.frames*1000/(now-sample.start));
-      $('status').textContent=fps+' images/s en moyenne sur 5 s · '+district.buildingCount+' bâtiments';
+      $('status').textContent=fps+' images/s en moyenne sur 5 s · '+
+        (detailedMode && district.detailed ? 'îlot stylisé' : 'décor simple');
       $('measure').disabled=false;
       sample=null;
     } else sample.frames++;
@@ -113,6 +123,13 @@ function stopSample(message) {
   sample=null;
   $('measure').disabled=false;
   $('status').textContent=message;
+}
+function setDetail(enabled) {
+  detailedMode=Boolean(enabled && district.detailed?.detailedCount);
+  render.setBuildings(detailedMode?district.detailed.solids:district.geometry.solids);
+  $('detailSimple').setAttribute('aria-pressed',String(!detailedMode));
+  $('detailStyled').setAttribute('aria-pressed',String(detailedMode));
+  if (sample) stopSample('Décor changé. Relance la mesure pour comparer.');
 }
 function fail(message) {
   cancelAnimationFrame(request);
@@ -130,6 +147,8 @@ function start() {
     $('scene').classList.remove('failed');
     for (const button of document.querySelectorAll('button')) button.disabled=false;
     $('status').textContent='';
+    $('detailStyled').disabled=!district.detailed?.detailedCount;
+    setDetail(detailedMode);
     last=0;
     request=requestAnimationFrame(frame);
   } catch (error) {
@@ -153,12 +172,14 @@ document.addEventListener('visibilitychange',() => {
 const setDistance=orbitControls(canvas,camera);
 $('near').onclick=() => setDistance(camera.distance*.8);
 $('far').onclick=() => setDistance(camera.distance/.8);
-$('reset').onclick=() => Object.assign(camera,defaultCamera);
+$('reset').onclick=() => Object.assign(camera,showcaseCamera);
 $('pause').onclick=() => {
   paused=!paused;
   $('pause').setAttribute('aria-pressed',String(paused));
   $('pause').textContent=paused?'Relancer le camion':'Pause camion';
 };
+$('detailSimple').onclick=()=>setDetail(false);
+$('detailStyled').onclick=()=>setDetail(true);
 $('measure').onclick=() => {
   sample={start:null,frames:0};
   $('measure').disabled=true;
