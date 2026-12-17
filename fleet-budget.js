@@ -24,9 +24,8 @@ window.FleetBudget = (() => {
     return Boolean(game.breakdown && game.trucks[game.breakdown.truck]===truck);
   }
 
-  function runningCost(count) {
-    // The game clock advances two minutes per simulation second.
-    return .1*count + Math.max(0,count-2)*EXTRA_COST_PER_HOUR/30;
+  function maintenancePerHour(count) {
+    return Math.max(0,count-2)*EXTRA_COST_PER_HOUR;
   }
 
   function finishRepair(game) {
@@ -50,10 +49,9 @@ window.FleetBudget = (() => {
 
   function repairExpress(game) {
     if (!game.breakdown || game.budget<EXPRESS_COST || game.happy<=0) return null;
-    game.budget-=EXPRESS_COST;
     return finishRepair(game);
   }
 
   return {STARTING_BUDGET,TRUCK_COST,EXPRESS_COST,MAX_TRUCKS,EXTRA_COST_PER_HOUR,
-    prepare,canBuy,isStopped,runningCost,update,repairExpress};
+    prepare,canBuy,isStopped,maintenancePerHour,update,repairExpress};
 })();

@@ -9,8 +9,7 @@ window.Traffic = (() => {
     return jam?.links[keyOf(a,b)] ? JAM_FACTOR : 1;
   }
 
-  function findRoute(graph, start, destination, jam=null) {
-    if (start===destination) return [];
+  function search(graph, start, destination, jam) {
     const distance=new Float64Array(graph.length).fill(Infinity);
     const previous=new Int32Array(graph.length).fill(-1);
     const queue=[[0,start]];
@@ -19,11 +18,7 @@ window.Traffic = (() => {
       queue.sort((a,b)=>b[0]-a[0]);
       const [cost,node]=queue.pop();
       if (cost!==distance[node]) continue;
-      if (node===destination) {
-        const route=[];
-        for (let cursor=node;cursor!==start;cursor=previous[cursor]) route.push(cursor);
-        return route.reverse();
-      }
+      if (node===destination) break;
       for (const edge of graph[node]) {
         const estimate=cost+edge.d/speedFactor(jam,node,edge.to);
         if (estimate>=distance[edge.to]) continue;
@@ -32,7 +27,24 @@ window.Traffic = (() => {
         queue.push([estimate,edge.to]);
       }
     }
-    return null;
+    return {distance,previous};
+  }
+
+  function findRoute(graph,start,destination,jam=null) {
+    if (start===destination) return [];
+    const {distance,previous}=search(graph,start,destination,jam);
+    if (!Number.isFinite(distance[destination])) return null;
+    const route=[];
+    for (let cursor=destination;cursor!==start;cursor=previous[cursor]) route.push(cursor);
+    return route.reverse();
+  }
+
+  function distancesTo(graph,destination) {
+    const reverse=graph.map(()=>[]);
+    for (let from=0;from<graph.length;from++) {
+      for (const {to,d} of graph[from]) reverse[to].push({to:from,d});
+    }
+    return search(reverse,destination,null,null).distance;
   }
 
   function startJam(map, depot, sequence, now) {
@@ -56,12 +68,12 @@ window.Traffic = (() => {
   }
 
   // An edge already entered must be finished before using a new route.
-  function reroute(map, truck, destination, jam) {
+  function reroute(map, truck, destination, jam, planner=null) {
     if (!truck.route.length) return false;
     const node=map.nodes[truck.node];
     const moving=Math.hypot(truck.x-node.x,truck.y-node.y)>.01;
     const start=moving ? truck.route[0] : truck.node;
-    const rest=findRoute(map.adj,start,destination,jam);
+    const rest=planner ? planner(start,destination) : findRoute(map.adj,start,destination,jam);
     if (!rest) return false;
     const route=moving ? [start,...rest] : rest;
     if (route.length===truck.route.length && route.every((id,i)=>id===truck.route[i])) return false;
@@ -69,5 +81,5 @@ window.Traffic = (() => {
     return true;
   }
 
-  return {speedFactor,findRoute,startJam,reroute};
+  return {speedFactor,findRoute,distancesTo,startJam,reroute};
 })();

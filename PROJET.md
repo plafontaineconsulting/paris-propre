@@ -70,9 +70,17 @@ La première panne survient après 36 secondes de simulation, soit environ 12 se
 
 Les essais Chrome à 500 px ont comparé le maintien de la réserve et l’achat immédiat, vérifié l’entretien, le dépannage payant ou gratuit, l’immobilisation du seul camion concerné et la reprise de son trajet. Les essais ont couvert la sauvegarde de la panne, la reprise d’une ancienne partie et le fonctionnement du plan, de la 3D et des bouchons. L’équilibre des montants et du délai reste à valider en jouant sur iPhone.
 
+## v0.5.1 — Dépenses, échéances et carburant
+
+Le panneau **Caisse et échéances** distingue les salaires, le carburant, l’entretien courant, l’achat de camions et le dépannage express, ainsi que les recettes de collecte. Les salaires sont payés toutes les deux heures de jeu, au prorata du nombre de camions déjà en service. Le tarif de jeu est de 18 € par heure et par camion. Le carburant consommé est facturé toutes les 90 minutes de jeu. Sa prévision se met à jour d’après la consommation récente, et le registre distingue les montants déjà payés des prochaines factures. Le prix de jeu du carburant conserve le coût au mètre de la v0.5.
+
+Chaque camion a un réservoir de 20 L. La fiche du camion sélectionné affiche l’autonomie et le carburant prévu pour le trajet restant. Une collecte n’est proposée que si le camion peut aussi regagner le dépôt. Le plein se fait au dépôt existant et le carburant est débité une seule fois, à la facture. Les économies ou dépenses passées d’une sauvegarde v0.5 restent dans le solde d’ouverture du nouveau registre.
+
+Les essais Chrome à 500 px ont vérifié l’heure et le montant des débits, les jauges, le gel en pause, la baisse du carburant en roulant, la vérification d’autonomie, le plein sans double paiement, l’achat et le dépannage, la sauvegarde et la reprise de la v0.5. Sur une simulation prolongée, le solde correspond au total des recettes moins les dépenses enregistrées. La lisibilité et l’équilibre restent à essayer sur iPhone.
+
 ## Suite indicative
 
-V0.5 : valider le prix du camion et le délai de dépannage sur iPhone avant d’ajouter les équipes et les dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.5 : tester les échéances sur iPhone. Prochaine itération : usure des camions et révision au garage du dépôt. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 
