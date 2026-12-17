@@ -8,7 +8,14 @@
 .ledger dl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:12px;margin:4px 0 0}
 .ledger dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .tank{margin:8px 0}
-.budget-choice .event{margin-top:8px}.wide{width:100%}.log{font-size:12px;max-height:105px;overflow:auto;color:#60736a}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;padding:7px 3px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}.footer{font-size:11px;color:#60736a;line-height:1.5}.footer a{color:inherit}.status{font-size:11px;margin-top:6px;overflow-wrap:anywhere}input{width:100%;padding:9px;border:1px solid #d5ddd1;border-radius:8px;font:inherit;margin:5px 0}.searchrow{display:flex;gap:5px}.searchrow button{min-width:40px}.toast{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);background:#173f37;color:white;padding:8px 13px;border-radius:20px;font-size:12px;max-width:90%;text-align:center;pointer-events:none;opacity:0;transition:.2s}.toast.show{opacity:1}@media(max-width:760px){main{padding:8px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:7px}.panel{margin:0;padding:10px}.stats{gap:4px}.stat{padding:7px 6px}.stat span{font-size:10px}.scene{min-height:320px}canvas{height:clamp(320px,53vh,520px)}header{padding:9px 10px}h1{font-size:17px}.tag{font-size:10px}.tools button{padding:7px 10px}.bottom .tag{max-width:68%}}@media(max-width:390px){.side{grid-template-columns:1fr}.pill{display:none}} </style></head><body><header><div><h1>🚛 Paris Propre !</h1><small>La capitale compte sur vous.</small></div><div class="pill">PROTOTYPE · 0.5.1</div></header><main><div class="stats"><div class="stat"><span>Budget</span><strong id="budget"></strong></div><div class="stat"><span>Collecte</span><strong id="collected"></strong></div><div class="stat"><span>Satisfaction</span><strong id="happy"></strong></div><div class="stat"><span>Horloge</span><strong id="clock"></strong></div></div><div class="layout"><div><div class="map-views" aria-label="Vue de la carte">
+.condition{margin:8px 0}
+.condition p{margin:3px 0}
+.condition progress{display:block;width:100%;height:10px;accent-color:#217860}
+.condition progress[data-risk=moderate]{accent-color:#a86a29}
+.condition progress[data-risk=high]{accent-color:#a23c2c}
+.garage-status{min-height:1.4em}
+
+.budget-choice .event{margin-top:8px}.wide{width:100%}.log{font-size:12px;max-height:105px;overflow:auto;color:#60736a}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;padding:7px 3px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}.footer{font-size:11px;color:#60736a;line-height:1.5}.footer a{color:inherit}.status{font-size:11px;margin-top:6px;overflow-wrap:anywhere}input{width:100%;padding:9px;border:1px solid #d5ddd1;border-radius:8px;font:inherit;margin:5px 0}.searchrow{display:flex;gap:5px}.searchrow button{min-width:40px}.toast{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);background:#173f37;color:white;padding:8px 13px;border-radius:20px;font-size:12px;max-width:90%;text-align:center;pointer-events:none;opacity:0;transition:.2s}.toast.show{opacity:1}@media(max-width:760px){main{padding:8px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:7px}.panel{margin:0;padding:10px}.stats{gap:4px}.stat{padding:7px 6px}.stat span{font-size:10px}.scene{min-height:320px}canvas{height:clamp(320px,53vh,520px)}header{padding:9px 10px}h1{font-size:17px}.tag{font-size:10px}.tools button{padding:7px 10px}.bottom .tag{max-width:68%}}@media(max-width:390px){.side{grid-template-columns:1fr}.pill{display:none}} </style></head><body><header><div><h1>🚛 Paris Propre !</h1><small>La capitale compte sur vous.</small></div><div class="pill">PROTOTYPE · 0.5.2</div></header><main><div class="stats"><div class="stat"><span>Budget</span><strong id="budget"></strong></div><div class="stat"><span>Collecte</span><strong id="collected"></strong></div><div class="stat"><span>Satisfaction</span><strong id="happy"></strong></div><div class="stat"><span>Horloge</span><strong id="clock"></strong></div></div><div class="layout"><div><div class="map-views" aria-label="Vue de la carte">
 <button id="planView" class="selected" aria-pressed="true">Plan</button>
 <button id="driveView" aria-pressed="false">Suivre en 3D</button>
 </div><div class="scene"><canvas id="map" aria-label="Carte interactive du jeu"></canvas><canvas id="drive-map" hidden aria-label="Vue 3D de la tournée en cours"></canvas><div id="drive-layer" hidden></div><div class="overlay"><div class="tag" id="mode">Quartier fictif · démo</div><div class="tools"><button id="minus" aria-label="Dézoomer">−</button><button id="plus" aria-label="Zoomer">+</button><button id="rotate" aria-label="Tourner la carte">↻</button><button id="relief" aria-pressed="false">Relief</button></div></div><div class="bottom"><div class="tag" id="hint">Touche une poubelle pour lancer la collecte. Pince pour zoomer.</div><button id="center">Recentrer</button></div><div id="toast" class="toast"></div></div><div class="legend"><span><i class="dot" style="background:#2b9471"></i>Faible</span><span><i class="dot" style="background:#f3b347"></i>À collecter</span><span><i class="dot" style="background:#d75b45"></i>Urgent</span><span>🚛 Camion</span><span><i class="dot" style="background:#166a58"></i>Trajet sélectionné</span><span><i class="dot" style="background:#c25424"></i>Bouchon simulé</span><span>🏭 Dépôt fictif</span></div></div><aside class="side"><section class="panel"><h2>Votre service de collecte</h2><div class="fleet" id="fleet"></div><p class="muted" id="truckDetail"></p><div class="bar"><i id="loadBar"></i></div>
@@ -16,7 +23,12 @@
   <p id="tankLabel" class="muted">Carburant du camion</p>
   <progress id="tankGauge" aria-labelledby="tankLabel" max="20" value="20"></progress>
   <p id="routeFuel" class="muted"></p>
-</div><div class="actions"><button id="auto" class="primary">Collecte auto</button><button id="depot">Retour au dépôt</button></div></section>
+</div>
+<div class="condition">
+  <p id="conditionLabel" class="muted">État du camion</p>
+  <progress id="conditionGauge" aria-labelledby="conditionLabel" max="100" value="100"></progress>
+</div>
+<div class="actions"><button id="auto" class="primary">Collecte auto</button><button id="depot">Retour au dépôt</button></div></section>
 <section class="panel" aria-labelledby="fleetBudgetTitle">
   <h2 id="fleetBudgetTitle">Budget de la flotte</h2>
   <p id="reserveStatus" class="muted"></p>
@@ -34,6 +46,12 @@
     <button id="repairTruck" class="primary">Dépannage express · 650 €</button>
   </div>
 </section>
+<section class="panel" aria-labelledby="garageTitle">
+  <h2 id="garageTitle">Garage du dépôt</h2>
+  <p id="garageStatus" class="garage-status" role="status"></p>
+  <p id="revisionHelp" class="muted"></p>
+  <button id="bookRevision" class="primary">Réserver la révision · 180 €</button>
+</section>
 <section class="panel" aria-labelledby="financeTitle">
   <h2 id="financeTitle">Caisse et échéances</h2>
   <div class="finance-gauges">
@@ -50,6 +68,7 @@
       <dt>Entretien courant</dt><dd data-ledger="entretien"></dd>
       <dt>Achats de camions</dt><dd data-ledger="achats"></dd>
       <dt>Dépannages express</dt><dd data-ledger="depannages"></dd>
+      <dt>Révisions</dt><dd data-ledger="revisions"></dd>
     </dl>
   </details>
 </section>
@@ -111,7 +130,10 @@ function addTruck(pay) {
   if (pay && !fleetBudget.canBuy(game)) return notice('Budget insuffisant pour cet achat.');
   if (pay) finance.post(game,'achats',fleetBudget.TRUCK_COST);
   const position=map.nodes[game.depot];
-  game.trucks.push({node:game.depot,x:position.x,y:position.y,load:0,route:[],target:null,auto:false,heading:0,fuel:finance.TANK});
+  const truck={node:game.depot,x:position.x,y:position.y,load:0,route:[],target:null,auto:false,
+    heading:0,fuel:finance.TANK};
+  fleetBudget.prepareTruck(game,truck);
+  game.trucks.push(truck);
   if (pay) {
     purchaseReview=false;
     selected=game.trucks.length-1;
@@ -151,6 +173,8 @@ function assign(truck,kind,index,quiet=false) {
     return false;
   };
   if (fleetBudget.isStopped(game,truck)) return reject('Ce camion est immobilisé pour dépannage.');
+  if (fleetBudget.inGarage(game,truck)) return reject('Ce camion est en révision.');
+  if (kind==='bin' && fleetBudget.hasRevision(game,truck)) return reject('Ce camion doit rentrer pour sa révision.');
   if (truck.route.length || truck.target) return reject('Ce camion est déjà en tournée.');
   if (kind==='bin' && truck.load>=100) return reject('Camion plein : retour au dépôt.');
   const goal=kind==='depot' ? game.depot : game.bins[index].node;
@@ -170,6 +194,7 @@ function arrive(truck) {
     if (truck.fuel<finance.TANK-.01) log('Plein effectué au dépôt.');
     truck.load=0;
     finance.fill(truck);
+    if (fleetBudget.enterGarage(game,truck)) log('Camion '+(game.trucks.indexOf(truck)+1)+' entré au garage.');
   } else {
     const bin=game.bins[target.idx];
     const collected=Math.min(100-truck.load,bin.amount);
@@ -239,13 +264,21 @@ function advanceTruck(truck, remaining) {
       truck.x+=(position.x-truck.x)*movement/distance;
       truck.y+=(position.y-truck.y)*movement/distance;
     }
+    if (reached) {
+      remaining-=movement/velocity;
+      truck.node=truck.route.shift();
+      truck.x=position.x;
+      truck.y=position.y;
+    }
+    const broken=fleetBudget.recordMovement(game,truck,movement);
+    if (broken!==null) {
+      log('🔧 Camion '+(broken+1)+' en panne.');
+      notice('Camion '+(broken+1)+' en panne. Voir Budget de la flotte.');
+      break;
+    }
     if (!reached) break;
-    remaining-=movement/velocity;
-    truck.node=truck.route.shift();
-    truck.x=position.x;
-    truck.y=position.y;
   }
-  if (!truck.route.length && truck.target) arrive(truck);
+  if (!truck.route.length && truck.target && !fleetBudget.isStopped(game,truck)) arrive(truck);
   return metres;
 }
 
@@ -257,17 +290,19 @@ function tick(dt) {
   const full=game.bins.filter(bin=>bin.amount>90).length;
   game.happy=clamp(game.happy+dt*(.008-full*.004),0,100);
   updateTraffic();
-  const breakdownEvent=fleetBudget.update(game);
-  if (breakdownEvent) {
-    if (breakdownEvent.kind==='stopped') {
-      log('🔧 Camion '+(breakdownEvent.truck+1)+' en panne.');
-      notice('Camion '+(breakdownEvent.truck+1)+' en panne. Voir Budget de la flotte.');
-    } else log('Camion '+(breakdownEvent.truck+1)+' réparé par l’atelier.');
+  const repaired=fleetBudget.finishWaitingRepair(game);
+  if (repaired!==null) log('Camion '+(repaired+1)+' remis en route par le dépannage gratuit.');
+  const serviced=fleetBudget.finishRevision(game);
+  if (serviced!==null) {
+    log('Révision terminée · Camion '+(serviced+1)+' à 100 %.');
+    notice('Camion '+(serviced+1)+' révisé et prêt à repartir.');
   }
   let metres=0;
   for (const truck of game.trucks) {
-    if (fleetBudget.isStopped(game,truck)) continue;
-    auto(truck);
+    if (fleetBudget.isStopped(game,truck) || fleetBudget.inGarage(game,truck)) continue;
+    if (fleetBudget.hasRevision(game,truck)) {
+      if (!truck.target) assign(truck,'depot',0,true);
+    } else auto(truck);
     metres+=advanceTruck(truck,dt);
   }
   for (const {column,amount} of finance.advance(game,dt,metres,fleetBudget.maintenancePerHour(game.trucks.length))) {
@@ -294,16 +329,19 @@ function tick(dt) {
   }
 }
 function syncSpeed(){document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('selected',+b.dataset.speed===speed))}
-function updateUI(){if(!game)return;$('budget').textContent=money(game.budget);$('collected').textContent=(game.collected/1000).toFixed(1)+' t';$('happy').textContent=Math.round(game.happy)+' %';let mins=360+Math.floor(game.time*2),day=1+Math.floor(mins/1440);mins%=1440;$('clock').textContent='J'+day+' · '+String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');$('fleet').innerHTML='';game.trucks.forEach((t,i)=>{let b=document.createElement('button');b.className=i===selected?'selected':'';b.textContent='🚛 Camion '+(i+1)+' · '+(fleetBudget.isStopped(game,t)?'En panne':t.target?'En tournée':t.auto?'Auto':'Libre');b.onclick=()=>{selected=i;updateUI()};$('fleet').append(b)});let t=game.trucks[selected];$('truckDetail').textContent='Charge : '+Math.round(t.load)+' % · '+(t.auto?'automatique':'manuel')+
+function updateUI(){if(!game)return;$('budget').textContent=money(game.budget);$('collected').textContent=(game.collected/1000).toFixed(1)+' t';$('happy').textContent=Math.round(game.happy)+' %';let mins=360+Math.floor(game.time*2),day=1+Math.floor(mins/1440);mins%=1440;$('clock').textContent='J'+day+' · '+String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');$('fleet').innerHTML='';game.trucks.forEach((t,i)=>{let b=document.createElement('button');b.className=i===selected?'selected':'';b.textContent='🚛 Camion '+(i+1)+' · '+(fleetBudget.isStopped(game,t)?'En panne':
+  fleetBudget.inGarage(game,t)?'En révision':fleetBudget.hasRevision(game,t)?'Garage réservé':t.target?'En tournée':t.auto?'Auto':'Libre');b.onclick=()=>{selected=i;updateUI()};$('fleet').append(b)});let t=game.trucks[selected];$('truckDetail').textContent='Charge : '+Math.round(t.load)+' % · '+(t.auto?'automatique':'manuel')+
   (t.route.length && window.Traffic.speedFactor(game.jam,t.node,t.route[0])<1?' · ralenti':'');$('loadBar').style.width=t.load+'%';
-  $('auto').disabled=fleetBudget.isStopped(game,t);
-  $('depot').disabled=fleetBudget.isStopped(game,t);
+  const unavailable=fleetBudget.isStopped(game,t) || fleetBudget.inGarage(game,t);
+  $('auto').disabled=unavailable;
+  $('depot').disabled=unavailable;
   $('auto').textContent=t.auto?'Arrêter auto':'Collecte auto';$('auto').classList.toggle('selected',t.auto);$('event').textContent=game.event;$('log').textContent=game.logs.join(' • ');
   const traffic=game.jam?'🚧 Bouchon simulé · '+game.jam.name:'Trafic fluide';
   if ($('trafficStatus').textContent!==traffic) $('trafficStatus').textContent=traffic;
   $('focusTraffic').hidden=!game.jam;
   updateFleetBudget();
   updateFinances(t);
+  updateGarage(t);
 }
 function updateFleetBudget() {
   const {TRUCK_COST,EXPRESS_COST,EXTRA_COST_PER_HOUR,MAX_TRUCKS}=fleetBudget;
@@ -336,7 +374,7 @@ function updateFleetBudget() {
   const title='🔧 Camion '+(incident.truck+1)+' en panne';
   if ($('breakdownTitle').textContent!==title) $('breakdownTitle').textContent=title;
   const remaining=Math.max(1,Math.ceil((incident.readyAt-game.time)*2));
-  $('repairStatus').textContent='Réparation gratuite dans '+remaining+' min de jeu.'+
+  $('repairStatus').textContent='Dépannage gratuit dans '+remaining+' min de jeu.'+
     (shortfall?' Il manque '+money(shortfall)+' pour le dépannage express.':'');
   $('repairTruck').disabled=shortfall>0 || game.happy<=0;
 }
@@ -363,6 +401,33 @@ function updateFinances(truck) {
   $('routeFuel').textContent=truck.route.length
     ? 'Trajet restant : '+euro(finance.fuelMoney(routeDistance(truck,truck.route)))+' de carburant estimé.'
     : 'Plein automatique au retour au dépôt.';
+}
+
+function updateGarage(truck) {
+  const risk=fleetBudget.riskPerKm(truck);
+  const band=risk>=.1 ? 'high' : risk>=.03 ? 'moderate' : 'low';
+  const label={high:'élevé',moderate:'modéré',low:'faible'}[band];
+  const percent=(risk*100).toLocaleString('fr-FR',{maximumFractionDigits:1});
+  $('conditionLabel').textContent='État : '+Math.round(truck.condition)+' % · risque '+label+' ('+percent+' % par km)';
+  $('conditionGauge').value=truck.condition;
+  $('conditionGauge').dataset.risk=band;
+
+  const garage=game.garage;
+  let status='Une place disponible.';
+  if (garage) {
+    const number=garage.truck+1;
+    if (garage.readyAt!==null) status='Camion '+number+' en révision.';
+    else if (fleetBudget.isStopped(game,game.trucks[garage.truck])) status='Place réservée · Camion '+number+' en panne.';
+    else status='Place réservée · Camion '+number+' rentrera après sa tournée.';
+  }
+  if ($('garageStatus').textContent!==status) $('garageStatus').textContent=status;
+  const blocked=fleetBudget.revisionBlock(game,truck);
+  const since=(truck.sinceService/1000).toLocaleString('fr-FR',{maximumFractionDigits:1});
+  $('revisionHelp').textContent=garage?.readyAt!=null
+    ? 'Encore '+Math.max(1,Math.ceil((garage.readyAt-game.time)*2))+' min de jeu.'
+    : 'Camion '+(selected+1)+' · '+since+' km depuis sa dernière révision. '+
+      (blocked&&!garage?blocked:'Une révision remet le camion à 100 % en '+(2*fleetBudget.REVISION_TIME)+' min de jeu.');
+  $('bookRevision').disabled=Boolean(blocked);
 }
 
 let relief = false;
@@ -702,6 +767,13 @@ $('keepReserve').onclick=()=>{
   notice('Réserve conservée.');
 };
 $('confirmTruck').onclick=()=>{if(purchaseReview)addTruck(true);};
+$('bookRevision').onclick=()=>{
+  if (!fleetBudget.bookRevision(game,selected)) return;
+  finance.post(game,'revisions',fleetBudget.REVISION_COST);
+  log('Révision réservée · Camion '+(selected+1)+'.');
+  notice('Camion '+(selected+1)+' reviendra au garage après sa tournée.');
+  updateUI();
+};
 $('repairTruck').onclick=()=>{
   const repaired=fleetBudget.repairExpress(game);
   if (repaired===null) return;

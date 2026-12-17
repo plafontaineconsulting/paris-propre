@@ -8,7 +8,7 @@ window.Finance = (() => {
   const WAGE_PER_HOUR=18;
   const WAGE_CYCLE=60;  // 120 minutes on the game clock
   const FUEL_CYCLE=45;  // 90 minutes on the game clock
-  const columns=['collecte','salaires','carburant','entretien','achats','depannages'];
+  const columns=['collecte','salaires','carburant','entretien','achats','depannages','revisions'];
 
   function prepare(game) {
     game.finance ??= {
@@ -18,6 +18,7 @@ window.Finance = (() => {
       fuel:{due:game.time+FUEL_CYCLE,pending:0},
       fuelRate:0
     };
+    for (const name of columns) game.finance.totals[name] ??= 0;
     for (const truck of game.trucks) truck.fuel ??= TANK;
   }
 

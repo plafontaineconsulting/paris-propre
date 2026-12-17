@@ -78,9 +78,17 @@ Chaque camion a un réservoir de 20 L. La fiche du camion sélectionné affiche 
 
 Les essais Chrome à 500 px ont vérifié l’heure et le montant des débits, les jauges, le gel en pause, la baisse du carburant en roulant, la vérification d’autonomie, le plein sans double paiement, l’achat et le dépannage, la sauvegarde et la reprise de la v0.5. Sur une simulation prolongée, le solde correspond au total des recettes moins les dépenses enregistrées. La lisibilité et l’équilibre restent à essayer sur iPhone.
 
+## v0.5.2 — Usure des camions et garage au dépôt
+
+Le propriétaire a validé sur iPhone les échéances et les jauges de la v0.5.1. Les camions s’usent en roulant et la panne fixe est remplacée par un risque simulé qui augmente avec l’usure. La fiche du camion sélectionné affiche son état et le risque estimé par kilomètre. Le dépannage remet le camion en service, tandis que la révision rétablit son état à 100 %.
+
+Une place est réservable au garage du dépôt. La réservation coûte 180 € et laisse le camion terminer sa tournée. Après son retour, le camion passe 48 minutes de jeu au garage pendant que la flotte restante continue. L’état, le tirage du risque, la réservation et l’échéance restent dans la sauvegarde. Les anciens camions sans donnée d’usure démarrent à 100 %. Une seule panne est traitée simultanément dans cette version.
+
+Les essais Chrome à 500 px ont vérifié l’usure et le risque, le déclenchement contrôlé d’une panne, le paiement unique de la révision, le retour au dépôt, l’immobilisation du seul camion concerné, la restauration à 100 % et la reprise des sauvegardes. Les tests de caisse, de carburant, de circulation et de suivi 3D ont été relancés. Le rythme de l’usure, le prix et la durée de la révision restent à équilibrer sur iPhone.
+
 ## Suite indicative
 
-V0.5 : tester les échéances sur iPhone. Prochaine itération : usure des camions et révision au garage du dépôt. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.5 : valider le rythme de l’usure et le coût de la révision sur iPhone. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 
