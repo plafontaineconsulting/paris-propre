@@ -1,20 +1,19 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123544"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
   <div class="brand-row">
-    <div class="brand"><img src="icon-192.png" alt=""><h1>Paris Propre !</h1></div>
+    <div class="brand"><span class="p2-icon" aria-hidden="true"></span><h1>Paris Propre !</h1></div>
     <div class="header-actions">
       <button id="newsPageButton" type="button" data-open-page="news">Journal</button>
       <button type="button" data-open-page="menu">Menu</button>
     </div>
   </div>
   <div class="stats">
-    <div class="stat"><span>Budget</span><strong id="budget"></strong></div>
-    <div class="stat"><span>Collecte</span><strong id="collected"></strong></div>
-    <div class="stat"><span>Satisfaction</span><strong id="happy"></strong></div>
+    <div class="stat"><span class="p2-icon i-coins" aria-hidden="true"></span><div><span class="stat-label">Budget</span><strong id="budget"></strong></div></div>
+    <div class="stat"><span class="p2-icon i-leaf" aria-hidden="true"></span><div><span class="stat-label">Satisfaction</span><strong id="happy"></strong></div></div>
     <button class="stat" id="clockToggle" aria-expanded="false" aria-controls="speeds" aria-label="Horloge et vitesse">
-      <span id="clockSpeed">Horloge · 1×</span><strong id="clock"></strong>
+      <span class="p2-icon i-clock" aria-hidden="true"></span><span><span class="stat-label" id="clockSpeed">Horloge · 1×</span><strong id="clock"></strong></span>
     </button>
   </div>
   <div class="actions" id="speeds" hidden><button data-speed="0">Pause</button><button data-speed="1" class="selected">▶ 1×</button><button data-speed="3">3×</button><button data-speed="8">8×</button></div>
@@ -22,21 +21,30 @@
 
 <main class="app-main">
   <section id="mapPage" data-page="map" class="workspace map-workspace" aria-label="Carte et tournée">
-    <div class="map-toolbar">
-      <div class="map-views" aria-label="Vue de la carte">
-        <button id="planView" class="selected" aria-pressed="true">Plan</button>
-        <button id="driveView" aria-pressed="false">Suivre en 3D</button>
-      </div>
-      <button data-open-page="search">Chercher une rue</button>
-    </div>
     <div class="scene">
       <canvas id="map" aria-label="Carte interactive du jeu"></canvas>
       <canvas id="drive-map" hidden aria-label="Vue 3D de la tournée en cours"></canvas>
       <div id="drive-layer" hidden></div>
-      <div class="map-overlay"><div class="tag" id="mode">Quartier fictif · démo</div><div class="tools"><button id="minus" aria-label="Dézoomer">−</button><button id="plus" aria-label="Zoomer">+</button><button id="rotate" aria-label="Tourner la carte">↻</button><button id="relief" aria-pressed="false">Relief</button></div></div>
+      <div class="map-toolbar">
+        <button data-open-page="search" aria-label="Chercher une rue" title="Chercher une rue"><span class="p2-icon i-search" aria-hidden="true"></span></button>
+        <div class="map-views" aria-label="Vue de la carte">
+          <button id="planView" class="selected" aria-pressed="true">Plan</button>
+          <button id="driveView" aria-label="Suivre en 3D" aria-pressed="false">3D</button>
+        </div>
+      </div>
+      <div class="tag" id="mode">Quartier fictif · démo</div>
+      <div class="tools" aria-label="Commandes de la carte">
+        <button id="plus" aria-label="Zoomer">+</button>
+        <button id="minus" aria-label="Dézoomer">−</button>
+        <button id="center" aria-label="Recentrer" title="Recentrer">⌖</button>
+      </div>
       <div class="tag" id="hint">Touche une poubelle pour la collecter.</div>
       <a id="mapCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
-      <button id="center">Recentrer</button>
+      <button id="drawerBackdrop" tabindex="-1" aria-label="Fermer la liste des camions" hidden></button>
+      <div class="truck-drawer" id="truckDrawer" aria-labelledby="truckDrawerTitle" role="dialog" hidden>
+        <div class="drawer-head"><h3 id="truckDrawerTitle">Choisir un camion</h3><button id="closeTruckDrawer">Fermer</button></div>
+        <div id="truckList"></div>
+      </div>
       <div class="intro" id="intro" hidden>
         <span>06 h 00 · Convention</span>
         <strong>Prise de service</strong>
@@ -44,9 +52,13 @@
       </div>
     </div>
     <div class="map-quick">
-      <button id="quickFleet" data-open-page="fleet"><strong id="quickTruck">Camion 1</strong><span id="quickState"></span></button>
-      <button id="auto" class="primary">Collecte auto</button>
-      <button id="depot">Au dépôt</button>
+      <div class="dispatch-status"><span><strong id="quickTruck">Camion 1</strong> · <span id="quickState"></span></span><span><strong id="collected"></strong> collectées</span></div>
+      <div class="dispatch-controls">
+        <div id="tourTrucks" role="group" aria-label="Camions de la tournée"></div>
+        <button id="allTrucks" aria-label="Tous les camions" aria-controls="truckDrawer" aria-expanded="false" hidden>···</button>
+        <button id="auto" class="primary"><span class="icon-label"><span class="p2-icon i-play" aria-hidden="true"></span><span id="autoLabel">Collecte auto</span></span></button>
+        <button id="depot"><span class="icon-label"><span class="p2-icon i-depot" aria-hidden="true"></span><span>Au dépôt</span></span></button>
+      </div>
     </div>
   </section>
 
@@ -155,18 +167,20 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.5.5</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.5.6</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
-      <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai 3D</a></div><p id="dataStatus" class="status" role="status"></p></section>
+      <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
+        <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
+      </div></section>
       <p class="attribution"><a class="text-link" href="https://www.openstreetmap.org/copyright">© contributeurs OpenStreetMap · ODbL</a>. Jeu indépendant de la Ville de Paris. Collecte et trafic simulés.</p>
     </div>
   </section>
 </main>
 
 <nav class="app-nav" aria-label="Navigation du jeu">
-  <button data-open-page="map" aria-current="page"><span class="nav-icon" aria-hidden="true">↗</span>Tournées</button>
-  <button data-open-page="fleet"><span class="nav-icon" aria-hidden="true">●</span>Flotte</button>
-  <button data-open-page="cash"><span class="nav-icon" aria-hidden="true">€</span>Caisse</button>
+  <button data-open-page="map" aria-current="page"><span class="icon-label"><span class="p2-icon i-route" aria-hidden="true"></span><span>Tournées</span></span></button>
+  <button data-open-page="fleet"><span class="icon-label"><span class="p2-icon" aria-hidden="true"></span><span>Flotte</span></span></button>
+  <button data-open-page="cash"><span class="icon-label"><span class="p2-icon i-coins" aria-hidden="true"></span><span>Caisse</span></span></button>
 </nav>
 <div id="toast" class="toast" role="status"></div>
 <script src="data/convention.js"></script><script src="traffic.js"></script><script src="crews.js"></script><script src="finance.js"></script><script src="fleet-budget.js"></script><script src="city-3d.js"></script><script src="drive-3d.js"></script><script>
@@ -176,6 +190,7 @@ const fleetBudget=window.FleetBudget;
 const finance=window.Finance;
 const crews=window.Crews;
 const preciseMoney=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
+const tonnes=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
 let purchaseReview=false;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y); const money=n=>Math.round(n).toLocaleString('fr-FR')+' €';
 let map, mode='demo', game, selected=0, speed=1, angle=0, zoom=1, pan={x:0,y:0}, view={w:1,h:1,k:1}, hit=[], toastTimer, last=performance.now(), uiAt=0;
@@ -447,31 +462,84 @@ function truckState(truck) {
   return truck.auto ? 'Collecte auto' : 'Au repos';
 }
 
+let dispatchGame=null, dispatchSelected=0, previousTruck=null;
+
+function selectTruck(index) {
+  selected=index;
+  setTruckDrawer(false);
+  updateUI();
+}
+
+function updateTruckPicker(group,ids,detailed) {
+  const keys=ids.join(',');
+  if (group.dataset.trucks!==keys) {
+    group.dataset.trucks=keys;
+    group.replaceChildren(...ids.map(i=>{
+      const button=document.createElement('button');
+      button.type='button';
+      if (group.id==='tourTrucks') {
+        const glyph=document.createElement('span');
+        glyph.className='p2-icon';
+        glyph.setAttribute('aria-hidden','true');
+        button.append(glyph,' '+(i+1));
+      }
+      button.onclick=()=>{
+        selectTruck(i);
+        if (detailed) $('tourTrucks').querySelector('[aria-pressed=true]')?.focus();
+      };
+      return button;
+    }));
+  }
+  ids.forEach((i,j)=>{
+    const button=group.children[j];
+    const state=truckState(game.trucks[i]);
+    const name='Camion '+(i+1)+' · '+state;
+    if (detailed && button.textContent!==name) button.textContent=name;
+    else if (group.id==='fleet' && button.textContent!==String(i+1)) button.textContent=String(i+1);
+    button.setAttribute('aria-label',name);
+    button.setAttribute('aria-pressed',String(i===selected));
+  });
+}
+
+function updateDispatch(ids) {
+  if (dispatchGame!==game) {
+    dispatchGame=game;
+    dispatchSelected=selected;
+    previousTruck=null;
+  } else if (dispatchSelected!==selected) {
+    previousTruck=dispatchSelected;
+    dispatchSelected=selected;
+  }
+  const quick=ids.length<=2 ? ids : [selected,previousTruck ?? ids.find(i=>i!==selected)];
+  $('allTrucks').hidden=ids.length<=2;
+  updateTruckPicker($('tourTrucks'),quick,false);
+  if (!$('truckDrawer').hidden) updateTruckPicker($('truckList'),ids,true);
+}
+
+function setTruckDrawer(open,restoreFocus=false) {
+  $('truckDrawer').hidden=!open;
+  $('drawerBackdrop').hidden=!open;
+  $('allTrucks').setAttribute('aria-expanded',String(open));
+  if (open) {
+    updateTruckPicker($('truckList'),game.trucks.map((_,i)=>i),true);
+    $('closeTruckDrawer').focus();
+  } else if (restoreFocus && !$('allTrucks').hidden) $('allTrucks').focus();
+}
+
 function updateUI() {
   if (!game) return;
   $('budget').textContent=money(game.budget);
   $('cashHeading').textContent=money(game.budget)+' en caisse';
-  $('collected').textContent=(game.collected/1000).toFixed(1)+' t';
+  $('collected').textContent=tonnes.format(game.collected/1000)+' t';
   $('happy').textContent=Math.round(game.happy)+' %';
   let minutes=360+Math.floor(game.time*2);
   const day=1+Math.floor(minutes/1440);
   minutes%=1440;
   $('clock').textContent='J'+day+' · '+String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
 
-  const fleet=$('fleet');
-  if (fleet.children.length!==game.trucks.length) {
-    fleet.replaceChildren(...game.trucks.map((_,i)=>{
-      const button=document.createElement('button');
-      button.textContent=String(i+1);
-      button.onclick=()=>{selected=i;updateUI();};
-      return button;
-    }));
-  }
-  game.trucks.forEach((truck,i)=>{
-    const button=fleet.children[i];
-    button.setAttribute('aria-label','Camion '+(i+1)+' · '+truckState(truck));
-    button.setAttribute('aria-pressed',String(i===selected));
-  });
+  const ids=game.trucks.map((_,i)=>i);
+  updateTruckPicker($('fleet'),ids,false);
+  updateDispatch(ids);
   const truck=game.trucks[selected];
   const name='Camion '+(selected+1);
   $('quickTruck').textContent=name;
@@ -484,7 +552,7 @@ function updateUI() {
   const unavailable=fleetBudget.isStopped(game,truck) || fleetBudget.inGarage(game,truck);
   $('auto').disabled=unavailable;
   $('depot').disabled=unavailable;
-  $('auto').textContent=truck.auto?'Arrêter auto':'Collecte auto';
+  $('autoLabel').textContent=truck.auto?'Arrêter auto':'Collecte auto';
   $('auto').classList.toggle('selected',truck.auto);
 
   $('event').textContent=game.event;
@@ -666,14 +734,27 @@ function drawTruck(t, i) {
   const ground = project(t);
   if (relief) drawTruckBody(t, active);
   const badge = relief ? project(t, 13 * Math.max(1, 1.4 / view.k)) : {x:ground.x, y:ground.y - 14};
-  // Trucks at the same stop need separate, tappable badges.
-  const neighbors = game.trucks.filter(other => other.x === t.x && other.y === t.y);
-  badge.x += (neighbors.indexOf(t) - (neighbors.length - 1) / 2) * 29;
-  const radius = active ? 13 : 11;
-  line(ground, badge, '#fffdf5', 3);
-  circle(badge, radius + 2, '#183e38');
-  circle(badge, radius, active ? '#166a58' : '#3f5362', '#fffdf5');
-  label(String(i + 1), badge.x, badge.y + 4, 12, 'white');
+  // The number stays tappable even when two trucks share the same position.
+  const neighbors=game.trucks.filter(other=>other.x===t.x && other.y===t.y);
+  badge.x+=(neighbors.indexOf(t)-(neighbors.length-1)/2)*31;
+  const radius=active ? 14 : 11;
+  if (relief) {
+    line(ground,badge,'#fffdf5',3);
+    circle(badge,radius,active?'#166a58':'#3f5362','#fffdf5');
+    label(String(i+1),badge.x,badge.y+4,12,'white');
+  } else {
+    if (active) circle(badge,radius+4,'#7ae8c89c');
+    ctx.beginPath();
+    ctx.arc(badge.x,badge.y,radius,Math.PI*.78,Math.PI*2.22);
+    ctx.lineTo(badge.x,badge.y+radius+7);
+    ctx.closePath();
+    ctx.fillStyle=active?'#126952':'#3a305a';
+    ctx.fill();
+    ctx.strokeStyle='#fff';
+    ctx.lineWidth=2.4;
+    ctx.stroke();
+    label(String(i+1),badge.x,badge.y+3,active?15:12,'#fff');
+  }
   hit.push({kind:'truck', i, x:badge.x, y:badge.y, r:radius + 5});
 }
 
@@ -695,25 +776,46 @@ function drawTruckBody(t, active) {
 
 }
 
-function drawTruckRoute(truck, active) {
+function drawTruckRoute(truck,active) {
   if (!truck.route.length) return;
-  const start = project(truck);
+  const points=[project(truck),...truck.route.map(id=>project(map.nodes[id]))];
   ctx.beginPath();
-  ctx.moveTo(start.x, start.y);
-  for (const id of truck.route) {
-    const p = project(map.nodes[id]);
-    ctx.lineTo(p.x, p.y);
-  }
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  if (!active) ctx.setLineDash([6, 5]);
-  ctx.strokeStyle = '#fffdf5';
-  ctx.lineWidth = active ? 9 : 6;
+  ctx.moveTo(points[0].x,points[0].y);
+  for (const p of points.slice(1)) ctx.lineTo(p.x,p.y);
+  ctx.lineJoin='round';
+  ctx.lineCap='round';
+  if (!active) ctx.setLineDash([6,5]);
+  ctx.strokeStyle='#fffdf8';
+  ctx.lineWidth=active?10:6;
   ctx.stroke();
-  ctx.strokeStyle = active ? '#166a58' : '#52667d';
-  ctx.lineWidth = active ? 5 : 3;
+  ctx.strokeStyle=active?(relief?'#166a58':'#00a887'):'#786ba2';
+  ctx.lineWidth=active?6:3;
   ctx.stroke();
   ctx.setLineDash([]);
+  if (active && !relief) drawRouteArrows(points);
+}
+
+function drawRouteArrows(points) {
+  let next=30;
+  ctx.beginPath();
+  for (let i=1;i<points.length;i++) {
+    const a=points[i-1],b=points[i],span=dist(a,b);
+    if (span<.01) continue;
+    const dx=(b.x-a.x)/span,dy=(b.y-a.y)/span;
+    while (next<span) {
+      if (next>5 && span-next>5) {
+        const x=a.x+dx*next,y=a.y+dy*next;
+        ctx.moveTo(x-3*dx+2*dy,y-3*dy-2*dx);
+        ctx.lineTo(x,y);
+        ctx.lineTo(x-3*dx-2*dy,y-3*dy+2*dx);
+      }
+      next+=48;
+    }
+    next-=span;
+  }
+  ctx.strokeStyle='#fff';
+  ctx.lineWidth=1.5;
+  ctx.stroke();
 }
 function drawRoads() {
   // Stroke each class together so junctions have no seams between segments.
@@ -732,10 +834,10 @@ function drawRoads() {
     ctx.strokeStyle = color;
     ctx.stroke();
   }
-  stroke(false, 15, 5, '#a9ab8c');
-  stroke(true, 23, 8, '#a9ab8c');
-  stroke(false, 12, 3.5, '#fffdf2');
-  stroke(true, 20, 6, '#fff2c2');
+  stroke(false,15,5,relief?'#a9ab8c':'#d3c7e4');
+  stroke(true,23,8,relief?'#a9ab8c':'#c6b8db');
+  stroke(false,12,3.5,relief?'#fffdf2':'#fffdfd');
+  stroke(true,20,6,relief?'#fff2c2':'#fffdfd');
 }
 
 function drawBuildings(width, height) {
@@ -743,7 +845,7 @@ function drawBuildings(width, height) {
     for (const b of map.buildings) {
       const first = project(b.p[0]);
       if (first.x < -150 || first.y < -150 || first.x > width+150 || first.y > height+150) continue;
-      poly(b.p.map(p => project(p)), ['#f2d8be','#bfd1dc','#dfc8cc'][b.c], '#a9aaa9');
+      poly(b.p.map(p => project(p)), ['#daccf0','#cdbce6','#e1d4ef'][b.c], '#baaad5');
     }
     return;
   }
@@ -766,6 +868,35 @@ function drawTraffic() {
   }
 }
 
+function drawStreetLabels() {
+  const labels=new Map();
+  const featured=new Set(['Rue de la Convention','Rue de Vaugirard']);
+  ctx.font='650 11px system-ui';
+  for (const edge of map.edges) {
+    if (!edge.name || (!edge.major && zoom<1.6)) continue;
+    const a=project(map.nodes[edge.a]),b=project(map.nodes[edge.b]);
+    const span=dist(a,b),x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+    if (span<22 || x<40 || x>view.w-42 || y<70 || y>view.h-35) continue;
+    const score=span-Math.hypot(x-view.w/2,y-view.h/2)*.1;
+    if (score>(labels.get(edge.name)?.score ?? -Infinity)) labels.set(edge.name,{x,y,score});
+  }
+  const ranked=[...labels].sort((a,b)=>Number(featured.has(b[0]))-Number(featured.has(a[0])) || b[1].score-a[1].score);
+  const placed=[];
+  for (const [name,{x,y}] of ranked) {
+    const half=ctx.measureText(name).width/2;
+    if (x-half<4 || x+half>view.w-4 || placed.some(p=>Math.abs(p.y-y)<20 && Math.abs(p.x-x)<p.half+half+8)) continue;
+    ctx.textAlign='center';
+    ctx.lineJoin='round';
+    ctx.lineWidth=3.5;
+    ctx.strokeStyle='#fffdfc';
+    ctx.strokeText(name,x,y);
+    ctx.fillStyle='#43335f';
+    ctx.fillText(name,x,y);
+    placed.push({x,y,half});
+    if (placed.length>=(zoom>1.6?8:4)) break;
+  }
+}
+
 function draw() {
   const r = canvas.getBoundingClientRect();
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -776,7 +907,7 @@ function draw() {
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   view = {w: r.width, h: r.height, k: mapScale(r.width, r.height) * zoom};
-  ctx.fillStyle = relief ? '#cbdcb1' : '#d2e3bf';
+  ctx.fillStyle = relief ? '#cbdcb1' : '#fff1db';
   ctx.fillRect(0, 0, r.width, r.height);
   hit = [];
   if (!map) return;
@@ -790,7 +921,7 @@ function draw() {
   drawTraffic();
 game.trucks.forEach((truck, i) => { if (i !== selected) drawTruckRoute(truck, false); });
 drawTruckRoute(game.trucks[selected], true);
-if(zoom>=1||mode==='demo'){let done=new Set();for(let e of map.edges){if(!e.name||(!e.major&&zoom<1.7)||done.has(e.name))continue;let a=project(map.nodes[e.a]),b=project(map.nodes[e.b]);if(Math.hypot(a.x-b.x,a.y-b.y)>25){done.add(e.name);ctx.font='10px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#f9f4e4';ctx.strokeText(e.name,(a.x+b.x)/2,(a.y+b.y)/2+12);ctx.fillStyle='#57645b';ctx.fillText(e.name,(a.x+b.x)/2,(a.y+b.y)/2+12)}}}
+drawStreetLabels();
 let dp=project(map.nodes[game.depot]);circle(dp,12,'#405f69','#fff');label('D',dp.x,dp.y+4,12,'white');hit.push({kind:'depot',x:dp.x,y:dp.y,r:16});for(let i=0;i<game.bins.length;i++){let b=game.bins[i],p=project(map.nodes[b.node]);let c=b.amount>80?'#d75b45':b.amount>45?'#f3b347':'#2b9471';circle(p,9,c,'#fffdf5');label(Math.round(b.amount),p.x,p.y+3,8,b.amount>45&&b.amount<=80?'#40342c':'white');hit.push({kind:'bin',i,x:p.x,y:p.y,r:13})}
 game.trucks.forEach((truck, i) => { if (i !== selected) drawTruck(truck, i); });
 drawTruck(game.trucks[selected], selected);
@@ -926,7 +1057,8 @@ function setDriving(enabled) {
   $('hint').textContent=enabled
     ? 'Glisse pour tourner la vue.'
     : 'Touche une poubelle pour la collecter.';
-  $('center').textContent=enabled?'Recentrer 3D':'Recentrer';
+  $('center').setAttribute('aria-label',enabled?'Recentrer 3D':'Recentrer');
+  $('center').title=enabled?'Recentrer 3D':'Recentrer';
 }
 
 $('planView').onclick=()=>{
@@ -943,10 +1075,11 @@ $('minus').onclick=()=>{
   else zoom=clamp(zoom/1.25,.5,4);
 };
 $('rotate').onclick=()=>{
+  openPage('map');
   if (driving) drivingView.rotate();
   else angle+=Math.PI/4;
 };
-$('relief').onclick=toggleRelief;
+$('relief').onclick=()=>{openPage('map');toggleRelief();};
 $('center').onclick=()=>{
   if (driving) drivingView.reset();
   else fit();
@@ -1111,6 +1244,7 @@ function openPage(page) {
     else tab.removeAttribute('aria-current');
   }
   setSpeedMenu(false);
+  setTruckDrawer(false);
   hideIntro();
   updateUI();
 }
@@ -1134,12 +1268,16 @@ document.querySelectorAll('[data-open-panel]').forEach(button=>{
 });
 $('clockToggle').onclick=()=>setSpeedMenu($('speeds').hidden);
 $('skipIntro').onclick=hideIntro;
+$('allTrucks').onclick=()=>setTruckDrawer($('truckDrawer').hidden);
+$('closeTruckDrawer').onclick=()=>setTruckDrawer(false,true);
+$('drawerBackdrop').onclick=()=>setTruckDrawer(false,true);
 document.addEventListener('click',event=>{
   if (!event.target.closest('#clockToggle, #speeds')) setSpeedMenu(false);
 });
 document.addEventListener('keydown',event=>{
   if (event.key!=='Escape') return;
   if (!$('speeds').hidden) setSpeedMenu(false);
+  else if (!$('truckDrawer').hidden) setTruckDrawer(false,true);
   else openPage('map');
 });
 

@@ -1,9 +1,9 @@
 # Paris Propre !
 
-Jeu jouable v0.5.5 avec les rues de Convention, le suivi 3D et la gestion du service de collecte.
+Jeu jouable v0.5.6 avec le plan P2 des rues de Convention, le suivi 3D et la gestion du service de collecte.
 
-1. Ouvrir `index.html`. Dans **Tournées**, toucher un camion puis un point de collecte, ou lancer **Collecte auto** depuis la barre au bas de la carte. **Au dépôt** vide le camion et fait le plein.
-2. Toucher l’horloge pour mettre en pause ou accélérer. Depuis la carte, pincer pour zoomer, toucher **Suivre en 3D** pour suivre le camion sélectionné, ou **Chercher une rue** pour se repérer.
+1. Ouvrir `index.html`. Dans **Tournées**, choisir le camion avec les boutons numérotés sous le plan ou en touchant son repère. Au-delà de deux camions, le bouton **···** ouvre la flotte disponible sur la carte. Toucher ensuite une poubelle ou **Collecte auto**. **Au dépôt** vide le camion et fait le plein.
+2. Toucher l’horloge pour mettre en pause ou accélérer. Depuis la carte, pincer pour zoomer, toucher **3D** pour suivre le camion sélectionné, ou la loupe pour chercher une rue. **Menu** contient les commandes de rotation et de relief.
 3. Dans **Flotte**, choisir un camion puis **État**, **Équipes** ou **Garage**. Les trois créneaux peuvent se relayer au dépôt. L’état et le carburant baissent en roulant.
 4. Dans **Caisse**, consulter les **Échéances**, gérer les **Achats** et les dépannages, ou ouvrir le **Détail** des recettes et des dépenses.
 5. Le **Journal** affiche les incidents. Le bouton **Voir le bouchon** centre la carte dessus. Le **Menu** regroupe la sauvegarde, la reprise et le choix du quartier.

@@ -108,9 +108,17 @@ La palette du plan et des façades 3D est plus variée. La géographie embarqué
 
 Une vérification Chrome à 390 × 640 a testé la visibilité des commandes, l’absence de défilement dans les principaux écrans, la collecte auto, la réservation d’une révision, le retour au plan, la recherche et la lecture de la caisse. Les essais du jeu et des sauvegardes ont été relancés. La nouvelle organisation reste à essayer sur Safari iPhone.
 
+## v0.5.6 — Plan P2 et choix du camion dans Tournées
+
+Le propriétaire a choisi la maquette P2 pour le plan et souhaite la valider sur iPhone avant de reprendre le chantier visuel de la 3D. Le plan reprend son interface indigo, les emprises lavande, les rues claires, les repères numérotés et le trajet menthe fléché. Les voies et emprises restent celles de l’extrait OpenStreetMap. Les icônes sont dessinées localement en une seule planche PNG précachée. Le moteur, les modèles et les couleurs du décor 3D sont inchangés.
+
+Le camion sélectionné et le dernier camion utilisé disposent de raccourcis dans Tournées. Avec seulement deux camions, les deux sont directement affichés. À partir de trois, **···** ouvre la liste complète par-dessus la carte. La collecte et le retour au dépôt agissent sur le camion choisi sans passer par Flotte. Le plafond de cinq véhicules et la simulation restent ceux de la version précédente.
+
+Les essais Chrome à 320 × 568 et 390 × 640 ont vérifié le choix de camion en plein écran, la liste de cinq camions, le suivi du camion sélectionné, le retour au plan et les écrans de gestion sans défilement dans les scénarios testés. Un essai à 500 px a relancé la partie et le repli sans WebGL. La validation visuelle et tactile reste à faire sur Safari iPhone.
+
 ## Suite indicative
 
-V0.5 : valider les parcours sans défilement sur iPhone et comparer un îlot stylisé à la 3D actuelle. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.5 : valider le plan P2 sur iPhone avant l’essai d’un îlot stylisé en 3D. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 
