@@ -62,9 +62,17 @@ Les camions roulent plus lentement sur les tronçons encombrés. Les itinéraire
 
 Les essais Chrome ont vérifié l’apparition et la disparition du bouchon, les couleurs des tronçons, le centrage, le ralentissement, le détour sur le graphe réel et sur un carrefour de test, la continuité d’une tournée, la sauvegarde et la reprise de la v0.3. L’essai des nouvelles tournées sur iPhone physique reste à faire.
 
+## v0.5 — Achat d’un camion ou réserve de dépannage
+
+Le propriétaire a validé la v0.4 sur iPhone et choisi d’introduire la gestion de flotte par une seule décision. Une partie neuve démarre avec deux camions et 1 450 €. L’achat d’un camion coûte 900 €, avec 54 € d’entretien supplémentaire par heure de jeu. Le panneau affiche le solde et l’éventuel manque pour un dépannage express avant confirmation. Garder la réserve ne débite rien. Le camion acheté attend au dépôt et peut être affecté à la collecte.
+
+La première panne survient après 36 secondes de simulation, soit environ 12 secondes à 3×. Le joueur peut payer 650 € pour remettre le camion en service immédiatement, ou attendre la réparation gratuite de l’atelier. L’immobilisation maintient la position, le chargement et la destination. Le reste de la flotte continue. Les pannes et leur échéance sont sauvegardées. Une ancienne partie conserve son budget et ses camions et reçoit sa première panne après la reprise.
+
+Les essais Chrome à 500 px ont comparé le maintien de la réserve et l’achat immédiat, vérifié l’entretien, le dépannage payant ou gratuit, l’immobilisation du seul camion concerné et la reprise de son trajet. Les essais ont couvert la sauvegarde de la panne, la reprise d’une ancienne partie et le fonctionnement du plan, de la 3D et des bouchons. L’équilibre des montants et du délai reste à valider en jouant sur iPhone.
+
 ## Suite indicative
 
-V0.4 : valider la lisibilité et l’équilibre des bouchons sur iPhone. V0.5 : budget, flotte, personnel et dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.5 : valider le prix du camion et le délai de dépannage sur iPhone avant d’ajouter les équipes et les dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 
