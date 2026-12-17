@@ -1,0 +1,29 @@
+# Cahier de reprise — Paris Propre !
+
+## Vision et décisions
+
+Jeu de simulation/gestion ludique et humoristique du service de collecte des déchets à Paris. Les Parisiens doivent pouvoir reconnaître leur propre rue. Le joueur gère ses tournées, ses camions, ses dépôts/centres, son budget et la satisfaction des habitants. Événements : bouchons, travaux, grèves, pannes, absentéisme, jours de forte production de déchets, tourisme, marchés, concerts, météo, encombrants, rats et bad buzz. Équilibrer plaisir, accessibilité et profondeur ; intégrer progressivement environnement, recyclage, nuisances et climat social. Éviter toute confusion avec un service officiel de la mairie.
+
+Choix validés : commencer par une application web installable (PWA), accessible sur iPhone et ordinateur ; carte réelle de Paris ; préférence pour vraie 3D mais jeu léger ; nom Paris Propre !. Pas de programmation demandée au propriétaire. Publication App Store éventuelle dans un second temps.
+
+Orientations proposées, à confirmer par tests : secteur Convention (15e) d'abord, puis les 20 arrondissements ; 3D low-poly, vue stratégique/quartier/rue, recherche par nom de rue et à terme numéro ; TypeScript, MapLibre GL JS + Three.js comme piste, pas comme obligation ; hébergement statique Cloudflare Pages gratuit au départ ; sauvegarde locale exportable ; aucun compte obligatoire, serveur permanent ni cartographie payante. Budget initial cible inférieur à 50 euros (hors temps humain). Modèle économique et langues additionnelles non décidés. Ne pas acheter de domaine ni engager de frais sans validation.
+
+## État réel v0.1
+
+Prototype monofichier HTML/CSS/JS : quartier fictif déterministe, rendu 2,5D Canvas (pas WebGL), graphe routier et recherche de chemin, camions sélectionnables, affectation aux points de collecte, mode automatique, retour au dépôt, budget, temps, satisfaction, journal, achat de camion, événements simples de travaux. Les valeurs sont fictives. Un bouton tente de récupérer une zone OSM via Overpass ; ce chargement réel n'a pas été vérifié. Pas de carte réelle embarquée, pas de simulation détaillée de circulation ni de grèves. Le test Chromium historique a confirmé une collecte automatique et l'évolution des indicateurs ; Safari iPhone, PWA installée, performances réelles et chargement OSM restent à tester. Pas de déploiement. Le transfert actuel modifie seulement le nom visible et le manifeste et ajoute la documentation ; aucun nouveau test de gameplay n'est revendiqué.
+
+## Prochaine livraison proposée : v0.2
+
+1. Auditer le code existant et établir un test de référence, démarrer Git local sans remote, relever versions d'outils disponibles sur Windows. Ne pas effacer de fichiers existants.
+2. Intégrer un petit extrait réellement vérifié du secteur Convention, prétraité en fichiers statiques ; provenance/date/licence/attribution, script reproductible et jeu de données redistribuable selon licence. OpenStreetMap pour voies, noms et sens ; Paris Open Data pour bâtiments/hauteurs si adapté. Si accès réseau bloqué, le signaler et conserver démo clairement identifiée, sans inventer des coordonnées.
+3. Vérifier visuellement des rues et intersections par comparaison à la source ; tester continuité du graphe, sens uniques et accès au dépôt, puis collecte sur la carte réelle.
+4. Garder la version 2,5D comme référence ; préparer un benchmark 3D WebGL léger avant une migration complète. Privilégier lisibilité, vitesse et reconnaissance de la rue. Documenter les performances mesurées, pas des promesses.
+5. Tester sur navigateur PC et préparer un déploiement statique sans le publier sans accord. Fournir instructions pour iPhone et validation par le propriétaire.
+
+## Suite indicative
+
+V0.3 : vraie 3D légère, zoom et recherche de rue, premières mesures mobiles. V0.4 : trafic et optimisation de tournées. V0.5 : budget, flotte, personnel et dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+
+## Points de vigilance
+
+Licence ODbL des données OSM (https://www.openstreetmap.org/copyright), licences exactes des autres sources, attribution visible et diffusion des bases dérivées si exigée ; marque INPI et identité distincte de la mairie ; stockage local potentiellement effaçable ; limitations Safari et PWA ; ne pas dépendre de l'API Overpass en exploitation ; pas de suivi GPS nécessaire. Les coûts gratuits sont des hypothèses à revalider au déploiement.
