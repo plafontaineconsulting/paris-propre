@@ -1,9 +1,9 @@
-const CACHE = 'ppp-shell-v11';
+const CACHE = 'ppp-shell-v12';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './data/convention.js',
   './scene-3d.html', './scene-3d.css', './scene-3d.js',
-  './city-3d.js', './traffic.js', './fleet-budget.js', './finance.js', './drive-3d.js', './drive-3d.css'
+  './city-3d.js', './traffic.js', './fleet-budget.js', './finance.js', './crews.js', './drive-3d.js', './drive-3d.css'
 ];
 
 self.addEventListener('install', event => {

@@ -86,9 +86,17 @@ Une place est réservable au garage du dépôt. La réservation coûte 180 € e
 
 Les essais Chrome à 500 px ont vérifié l’usure et le risque, le déclenchement contrôlé d’une panne, le paiement unique de la révision, le retour au dépôt, l’immobilisation du seul camion concerné, la restauration à 100 % et la reprise des sauvegardes. Les tests de caisse, de carburant, de circulation et de suivi 3D ont été relancés. Le rythme de l’usure, le prix et la durée de la révision restent à équilibrer sur iPhone.
 
+## v0.5.3 — Équipes et horaires de collecte
+
+Le propriétaire a validé sur iPhone l’usure et le garage de la v0.5.2. Une partie neuve commence avec deux équipes du matin, chacune affectée à un camion. Les créneaux couvrent 06–14 h, 14–22 h et 22–06 h. L’affectation à un camion disponible se fait au dépôt. Une équipe qui a déjà commencé sa tournée garde son créneau du jour. Le changement de créneau prévu prend effet à 06 h le lendemain. Lors d’une fin de service, le camion achève le trajet de collecte engagé et rentre au dépôt avant d’attendre son prochain créneau.
+
+Un camion acheté attend qu’une équipe lui soit affectée. Le recrutement coûte 120 € et les salaires sont calculés à 18 € par heure de service et par équipe, avec le retour de fin de service inclus. Le montant et les créneaux entrent dans la prévision de salaire et le recrutement figure dans le registre. Les joueurs qui chargent une sauvegarde antérieure disposent d’une équipe du matin par camion existant, sans frais de migration.
+
+Les essais Chrome ont vérifié l’affectation et le recrutement, l’attente d’un créneau, la relève de 14 h, le créneau de nuit, le calcul du salaire et la sauvegarde des équipes et de leurs horaires. Les vérifications de collecte, de garage, de carburant et de 3D ont également été relancées. La lisibilité et l’équilibre en jouant sur iPhone restent à valider.
+
 ## Suite indicative
 
-V0.5 : valider le rythme de l’usure et le coût de la révision sur iPhone. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.5 : valider la relève et les salaires des équipes sur iPhone. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 

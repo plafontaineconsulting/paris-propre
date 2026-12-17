@@ -5,10 +5,9 @@ window.Finance = (() => {
   const TANK=20;
   const LITRES_PER_METRE=.008;
   const PRICE_PER_LITRE=2;
-  const WAGE_PER_HOUR=18;
   const WAGE_CYCLE=60;  // 120 minutes on the game clock
   const FUEL_CYCLE=45;  // 90 minutes on the game clock
-  const columns=['collecte','salaires','carburant','entretien','achats','depannages','revisions'];
+  const columns=['collecte','salaires','carburant','entretien','achats','depannages','revisions','recrutement'];
 
   function prepare(game) {
     game.finance ??= {
@@ -45,13 +44,12 @@ window.Finance = (() => {
 
   function advance(game, delta, metres, maintenancePerHour) {
     if (delta<=0) return [];
-    const wageRate=game.trucks.length*WAGE_PER_HOUR/30;
     const fuelRate=fuelMoney(metres)/delta;
     const invoices=[];
-    function accrue(account,column,rate,period) {
+    function accrue(account,column,cost,period) {
       let cursor=game.time-delta;
       while (account.due<=game.time+1e-8) {
-        account.pending+=rate*Math.max(0,account.due-cursor);
+        account.pending+=cost(cursor,account.due);
         if (account.pending>.0001) {
           post(game,column,account.pending);
           invoices.push({column,amount:account.pending});
@@ -60,11 +58,11 @@ window.Finance = (() => {
         cursor=account.due;
         account.due+=period;
       }
-      account.pending+=rate*Math.max(0,game.time-cursor);
+      account.pending+=cost(cursor,game.time);
     }
     const {wages,fuel}=game.finance;
-    accrue(wages,'salaires',wageRate,WAGE_CYCLE);
-    accrue(fuel,'carburant',fuelRate,FUEL_CYCLE);
+    accrue(wages,'salaires',(a,b)=>window.Crews.wagesBetween(game,a,b),WAGE_CYCLE);
+    accrue(fuel,'carburant',(a,b)=>fuelRate*Math.max(0,b-a),FUEL_CYCLE);
     game.finance.fuelRate+=(fuelRate-game.finance.fuelRate)*(1-Math.exp(-delta/8));
     if (maintenancePerHour>0) post(game,'entretien',delta*maintenancePerHour/30);
     return invoices;
@@ -74,10 +72,10 @@ window.Finance = (() => {
     const {wages,fuel,fuelRate}=game.finance;
     const wageTime=Math.max(0,wages.due-game.time), fuelTime=Math.max(0,fuel.due-game.time);
     return {
-      wages:{time:wageTime,period:WAGE_CYCLE,amount:wages.pending+wageTime*game.trucks.length*WAGE_PER_HOUR/30},
+      wages:{time:wageTime,period:WAGE_CYCLE,amount:wages.pending+window.Crews.wagesBetween(game,game.time,wages.due)},
       fuel:{time:fuelTime,period:FUEL_CYCLE,amount:fuel.pending+fuelTime*fuelRate}
     };
   }
 
-  return {TANK,LITRES_PER_METRE,WAGE_PER_HOUR,prepare,post,fill,useFuel,fuelMoney,metresLeft,advance,forecasts};
+  return {TANK,LITRES_PER_METRE,prepare,post,fill,useFuel,fuelMoney,metresLeft,advance,forecasts};
 })();
