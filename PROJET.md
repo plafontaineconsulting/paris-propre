@@ -22,6 +22,12 @@ Les essais automatisés sous Node.js avec interface simulée ont couvert le prot
 
 Prochaine étape après l’essai sur iPhone : mesurer le rendu 2,5D existant et tester une petite scène 3D légère dans le même secteur.
 
+## v0.2.1 — Zoom tactile et tournées visibles
+
+La première partie sur iPhone via le Wi-Fi local a confirmé un affichage fluide pour le propriétaire. Le zoom tactile manquait et les immeubles masquaient les tournées. La v0.2.1 ajoute le pincement centré entre les doigts et dessine les trajets ainsi que les camions au-dessus des bâtiments. Les camions au même arrêt ont des badges distincts. Le trajet sélectionné est vert et continu, les autres sont en pointillés.
+
+L’essai automatisé sous Chrome à 500 px a vérifié le zoom centré, le passage à un doigt, l’annulation sans affectation, la sélection d’un camion, l’ordre d’affichage des trajets et la collecte. Le geste et la lisibilité de cette version restent à vérifier sur l’iPhone physique. Le cache PWA a reçu un nouveau numéro de version.
+
 ## Suite indicative
 
 V0.3 : vraie 3D légère, zoom et recherche de rue, premières mesures mobiles. V0.4 : trafic et optimisation de tournées. V0.5 : budget, flotte, personnel et dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
