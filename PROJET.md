@@ -132,6 +132,14 @@ La bascule compare les décors au même angle et à la même position du camion.
 
 Les essais Chrome ont vérifié le rendu, la bascule au même cadrage, le chronomètre et le repli sans données ou sans WebGL. Le décor détaillé de l’essai rend 25 928 triangles de sol et de volumes, hors ombres, camion et trajet. L’impact du lissage et du décor sur Safari iPhone reste à mesurer.
 
+## v0.5.9 — Disponibilité des équipes et suivi sur le plan
+
+Le compteur **Équipes dispo** ouvre une liste où les équipes disponibles viennent en premier, avec leurs créneaux et leurs camions. Le planning indique quelle équipe peut couvrir un créneau et favorise une équipe libre ou une seconde affectation compatible avant de recruter. Une équipe peut prendre deux créneaux consécutifs, y compris de nuit puis de matin, après quoi elle ne peut pas commencer un nouveau service avant un créneau de repos. Le trajet déjà engagé peut se terminer avec un retour au dépôt. Une équipe en train de rentrer ne peut pas partir sur un autre camion. L’historique de repos est sauvegardé et les anciens plannings sont repris sans frais.
+
+La sélection déplace le plan vers le camion en conservant le zoom. Les repères de la carte et les raccourcis utilisent quatre couleurs : vert à partir de 75 %, ambre de 50 % à 74 %, rose sous 50 %, violet pour une panne ou une révision. La commande sélectionnée et le suivi 3D affichent le même état.
+
+Les essais Chrome à 390 et 500 px ont vérifié le recrutement et la réaffectation, le repos obligatoire y compris après minuit, la sauvegarde, l’absence de double départ, le déplacement de caméra et les quatre états. Le repli sans WebGL a été relancé. L’usage tactile et la lisibilité des couleurs restent à confirmer sur iPhone.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.

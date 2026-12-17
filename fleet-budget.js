@@ -128,7 +128,20 @@ window.FleetBudget = (() => {
     return index;
   }
 
+  const markers={
+    good:{key:'good',name:'Bon état',color:'#197954'},
+    watch:{key:'watch',name:'À surveiller',color:'#93610a'},
+    worn:{key:'worn',name:'Usé',color:'#b24052'},
+    stopped:{key:'stopped',name:'Immobilisé',color:'#6e4aa7'}
+  };
+
+  function marker(game,truck) {
+    const key=isStopped(game,truck)||inGarage(game,truck) ? 'stopped' :
+      truck.condition>=75 ? 'good' : truck.condition>=50 ? 'watch' : 'worn';
+    return markers[key];
+  }
+
   return {STARTING_BUDGET,TRUCK_COST,EXPRESS_COST,MAX_TRUCKS,EXTRA_COST_PER_HOUR,REVISION_COST,REVISION_TIME,
     prepare,prepareTruck,canBuy,isStopped,hasRevision,inGarage,riskPerKm,recordMovement,maintenancePerHour,
-    finishWaitingRepair,repairExpress,revisionBlock,bookRevision,enterGarage,finishRevision};
+    finishWaitingRepair,repairExpress,revisionBlock,bookRevision,enterGarage,finishRevision,marker};
 })();

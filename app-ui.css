@@ -219,3 +219,36 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
   .toast {transition:opacity .15s ease-out}
   @keyframes appear {from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:translateY(0)}}
 }
+.map-meta {position:absolute;top:60px;left:8px;z-index:4;display:flex;gap:4px;pointer-events:none}
+.map-meta #mode {position:static}
+.dispatch-status {align-items:center}
+#quickState {white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+#quickState::before,#tourTrucks button::after {
+  content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:var(--health,#bdb1df);box-shadow:0 0 0 1px #fffa;
+}
+#tourTrucks button {position:relative}
+#tourTrucks button::after {position:absolute;right:3px;top:4px;width:7px;height:7px}
+[data-health=good] {--health:#73e5a5}
+[data-health=watch] {--health:#ffd179}
+[data-health=worn] {--health:#ff8c9a}
+[data-health=stopped] {--health:#c6a9ff}
+#staffShortcut {
+  min-height:32px;padding:4px 8px;white-space:nowrap;background:#51407c;color:#fff4ff;
+  font-size:11px;
+}
+.team-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;margin-bottom:8px}
+.team-counts div {background:#d9f3e5;border-radius:10px;padding:5px 3px}
+.team-counts div:nth-child(2) {background:#eee3ff}
+.team-counts div:nth-child(3) {background:#fce5cc}
+.team-counts strong,.team-counts span {display:block}
+.team-counts span {font-size:11px}
+#crewRoster {padding:0;list-style:none;margin:0}
+#crewRoster li {display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+#crewRoster li small {grid-column:1/-1;color:var(--subtle)}
+#crewRoster li[data-crew=libre] span {color:#116752}
+#crewRoster li[data-crew=repos] span {color:#875520}
+@media(max-width:350px) {
+  .dispatch-status {gap:3px;font-size:10px}
+  #staffShortcut {font-size:10px;padding-inline:5px}
+}

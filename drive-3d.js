@@ -91,7 +91,8 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
     game.trucks.forEach((truck,i)=>{
       const same=game.trucks.filter(t=>t.x===truck.x && t.y===truck.y);
       const offset=(same.indexOf(truck)-(same.length-1)/2)*29;
-      marker('truck',i,'Suivre le camion '+(i+1),String(i+1),point(truck,10),i===selected?'#166a58':'#405466',i===selected,offset);
+      const tone=window.FleetBudget.marker(game,truck);
+      marker('truck',i,'Suivre le camion '+(i+1)+' · '+tone.name,String(i+1),point(truck,10),tone.color,i===selected,offset);
     });
     for (const [key,button] of markers) {
       const id=Number(button.dataset.id);
