@@ -1,6 +1,6 @@
 # Paris Propre !
 
-Jeu jouable v0.3.1 avec suivi 3D. La partie démarre dans le secteur Convention, dans le 15e arrondissement.
+Jeu jouable v0.3.2 avec suivi 3D. La partie démarre dans le secteur Convention, dans le 15e arrondissement.
 
 1. Ouvrir `index.html` dans le navigateur.
 2. Choisir un camion puis cliquer sur un point de collecte, ou activer **Collecte auto**. Le bouton **8×** accélère la partie.

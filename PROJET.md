@@ -48,6 +48,12 @@ Le propriétaire a mesuré 60 images/s sur son iPhone dans la scène d’essai, 
 
 L’essai Chrome sous Windows, à 500 px et avec WebGL logiciel, a rendu la partie en 3D et vérifié les bascules en cours de tournée, le suivi d’un autre camion, la collecte manuelle et automatique, le retour au dépôt, la sauvegarde, la recherche en revenant au plan et le repli sans WebGL. Une capture a permis de contrôler l’affichage. La scène de démonstration partage le même moteur de rendu. La fluidité de la partie complète reste à vérifier sur l’iPhone physique, qui n’a mesuré que la scène de démonstration à ce stade.
 
+## v0.3.2 — Chaussées stables en 3D
+
+Le propriétaire a confirmé que la partie complète reste fluide sur son iPhone et signalé des alternances rapides de couleur sur les rues en dézoomant. Le décor au sol, les trottoirs, les chaussées et le trajet sont désormais dessinés dans un ordre fixe, indépendamment du calcul de profondeur des bâtiments et des camions. Ce correctif s’applique au jeu et à la scène de démonstration.
+
+Sous Chrome avec WebGL logiciel, les couleurs des deux chaussées et du trajet ont été échantillonnées dans un carrefour de test au dézoom maximal sous cinq angles. Les tests de tournée, de bascule entre plan et 3D, de repli sans WebGL et de la scène de démonstration ont également réussi. Le comportement sur Safari iPhone reste à confirmer.
+
 ## Suite indicative
 
 V0.3 : essayer le suivi 3D pendant une tournée complète sur iPhone. V0.4 : trafic et optimisation de tournées. V0.5 : budget, flotte, personnel et dépôts. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.

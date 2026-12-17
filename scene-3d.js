@@ -3,7 +3,7 @@
 
 const $ = id => document.getElementById(id);
 const canvas = $('city');
-const {colors, length, clamp, quad, road, extrude, createRenderer,
+const {length, clamp, buildCityGeometry, createRenderer,
   cameraPose, projectPoint, resizeCanvas, orbitControls, defaultCamera} = window.City3D;
 const camera = {...defaultCamera};
 
@@ -58,23 +58,9 @@ function buildDistrict(data) {
   }
   if (!route.length) throw Error('Tournée indisponible.');
 
-  const mesh = [];
-  quad(mesh, [-250,-.08,-250], [250,-.08,-250], [250,-.08,250], [-250,-.08,250], colors.ground);
-  for (const edge of edges) {
-    const a=nodes[edge.a], b=nodes[edge.b];
-    road(mesh,a,b,edge.major?20:13,0,colors.sidewalk);
-    road(mesh,a,b,edge.major?15:9,.025,edge.major?colors.main:colors.local);
-  }
-  for (const {a,b} of route) {
-    road(mesh,a,b,4,.065,colors.routeBorder);
-    road(mesh,a,b,2.4,.09,colors.route);
-  }
-  let buildingCount = 0;
-  for (const building of data.buildings) {
-    const polygon = building.p.map(localPoint);
-    if (!polygon.some(p => radius(p)<200)) continue;
-    if (extrude(mesh,polygon,building.h,colors.facades[building.c],colors.roofs[building.c])) buildingCount++;
-  }
+  const buildings=data.buildings.map(b=>({...b,p:b.p.map(localPoint)}))
+    .filter(b=>b.p.some(p=>radius(p)<200));
+  const geometry=buildCityGeometry(nodes,edges,buildings,250);
   function streetAnchor(street) {
     let candidate = null;
     for (const e of street) {
@@ -84,7 +70,7 @@ function buildDistrict(data) {
     }
     return candidate.point;
   }
-  return {mesh:new Float32Array(mesh), nodes, route, distance, buildingCount,
+  return {geometry, nodes, route, distance, buildingCount:geometry.buildingCount,
     labels:[[$('convention'),streetAnchor(convention)],[$('vaugirard'),streetAnchor(vaugirard)]]};
 }
 
@@ -139,7 +125,8 @@ function start() {
     district ??= buildDistrict(window.CONVENTION_MAP);
     gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
     if (!gl) return fail('La 3D est indisponible dans ce navigateur.');
-    render=createRenderer(gl,district.mesh);
+    render=createRenderer(gl,district.geometry);
+    render.setRoute([district.route[0].a,...district.route.map(segment=>segment.b)]);
     $('scene').classList.remove('failed');
     for (const button of document.querySelectorAll('button')) button.disabled=false;
     $('status').textContent='';

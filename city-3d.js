@@ -76,6 +76,29 @@ function road(mesh, a, b, width, height, color) {
   quad(mesh, corner(a,1,-1), corner(b,1,1), corner(b,-1,1), corner(a,-1,-1), color);
 }
 
+function buildCityGeometry(nodes,edges,buildings,extent) {
+  const terrain=[], solids=[];
+  quad(terrain,[-extent,0,-extent],[extent,0,-extent],
+    [extent,0,extent],[-extent,0,extent],colors.ground);
+
+  // The footprint of every sidewalk goes under every street surface.
+  for (const {a,b,major} of edges) {
+    road(terrain,nodes[a],nodes[b],major?20:13,0,colors.sidewalk);
+  }
+  for (const major of [false,true]) {
+    for (const edge of edges) {
+      if (Boolean(edge.major)!==major) continue;
+      road(terrain,nodes[edge.a],nodes[edge.b],major?15:9,0,major?colors.main:colors.local);
+    }
+  }
+
+  let buildingCount=0;
+  for (const {p,h,c} of buildings) {
+    if (extrude(solids,p,h,colors.facades[c],colors.roofs[c])) buildingCount++;
+  }
+  return {terrain:new Float32Array(terrain),solids:new Float32Array(solids),buildingCount};
+}
+
 const vertexSource = [
   'attribute vec3 aPosition;', 'attribute vec3 aColor;', 'varying vec3 vColor;',
   'uniform vec3 uEye, uRight, uUp, uForward, uOffset;', 'uniform vec2 uScale, uTurn;',
@@ -84,7 +107,9 @@ const vertexSource = [
   '  p.xz=vec2(p.x*uTurn.x-p.z*uTurn.y,p.x*uTurn.y+p.z*uTurn.x);',
   '  p+=uOffset-uEye;',
   '  float depth=dot(p,uForward);',
-  '  gl_Position=vec4(dot(p,uRight)*uScale.x,dot(p,uUp)*uScale.y,depth*1.001-1.0,depth);',
+  '  const float nearPlane=8.0, farPlane=1600.0;',
+  '  float z=((farPlane+nearPlane)*depth-2.0*farPlane*nearPlane)/(farPlane-nearPlane);',
+  '  gl_Position=vec4(dot(p,uRight)*uScale.x,dot(p,uUp)*uScale.y,z,depth);',
   '  vColor=aColor;',
   '}'
 ].join('\n');
@@ -93,7 +118,7 @@ const fragmentSource = [
   'void main(){ gl_FragColor=vec4(vColor,1.0); }'
 ].join('\n');
 
-function createRenderer(gl, mesh) {
+function createRenderer(gl, geometry) {
   const program=gl.createProgram();
   for (const [type,source] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]]) {
     const shader=gl.createShader(type);
@@ -111,7 +136,6 @@ function createRenderer(gl, mesh) {
     .map(name => [name,gl.getUniformLocation(program,'u'+name)]));
   gl.enableVertexAttribArray(position);
   gl.enableVertexAttribArray(color);
-  gl.enable(gl.DEPTH_TEST);
   gl.clearColor(.83,.88,.84,1);
 
   function upload(vertices) {
@@ -124,7 +148,8 @@ function createRenderer(gl, mesh) {
   const truckMesh=[];
   extrude(truckMesh,box(-4,1,-1.7,1.7),3.7,[.1,.42,.3],[.22,.71,.47]);
   extrude(truckMesh,box(1,3.8,-1.7,1.7),2.9,[.75,.8,.72],[.95,.98,.85]);
-  const city=upload(mesh), truck=upload(new Float32Array(truckMesh));
+  const ground=upload(geometry.terrain), buildings=upload(geometry.solids);
+  const truck=upload(new Float32Array(truckMesh));
   const route=gl.createBuffer();
   let routeCount=0;
   function render(pose, vehicles) {
@@ -139,22 +164,25 @@ function createRenderer(gl, mesh) {
       gl.vertexAttribPointer(color,3,gl.FLOAT,false,24,12);
       gl.drawArrays(gl.TRIANGLES,0,model.count);
     }
-    draw(city,0,0,0);
+    // Flat surfaces are composited in submission order, never by depth.
+    gl.disable(gl.DEPTH_TEST);
+    draw(ground,0,0,0);
     if (routeCount) draw({buffer:route,count:routeCount},0,0,0);
+    gl.enable(gl.DEPTH_TEST);
+    draw(buildings,0,0,0);
     for (const vehicle of vehicles) draw(truck,vehicle.x,vehicle.y,vehicle.angle);
   }
   render.setRoute=points => {
     const vertices=[];
-    for (let i=1;i<points.length;i++) {
-      road(vertices,points[i-1],points[i],4,.065,colors.routeBorder);
-      road(vertices,points[i-1],points[i],2.4,.09,colors.route);
+    for (const [width,color] of [[4,colors.routeBorder],[2.4,colors.route]]) {
+      for (let i=1;i<points.length;i++) road(vertices,points[i-1],points[i],width,0,color);
     }
     gl.bindBuffer(gl.ARRAY_BUFFER,route);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
     routeCount=vertices.length/6;
   };
   render.destroy=() => {
-    for (const buffer of [city.buffer, truck.buffer, route]) gl.deleteBuffer(buffer);
+    for (const buffer of [ground.buffer, buildings.buffer, truck.buffer, route]) gl.deleteBuffer(buffer);
     gl.deleteProgram(program);
   };
   return render;
@@ -225,5 +253,5 @@ function orbitControls(canvas,camera) {
   return setDistance;
 }
 
-return {colors,length,clamp,quad,road,extrude,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,defaultCamera};
+return {length,clamp,buildCityGeometry,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,defaultCamera};
 })();

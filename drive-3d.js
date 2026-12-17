@@ -2,7 +2,7 @@
 'use strict';
 
 window.createDrivingView = function createDrivingView({canvas, overlay, onAction, onLoss}) {
-  const {colors,quad,road,extrude,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,length} = window.City3D;
+  const {buildCityGeometry,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,length} = window.City3D;
   const camera = {yaw:.36, tilt:.92, distance:205};
   const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
   if (!gl) return null;
@@ -26,20 +26,10 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
   function useMap(map) {
     if (map===currentMap && render) return;
     if (gl.isContextLost()) throw Error('WebGL indisponible');
-    const mesh=[];
     const extent=Math.max(500,...map.nodes.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))+70));
-    quad(mesh,[-extent,-.08,-extent],[extent,-.08,-extent],
-      [extent,-.08,extent],[-extent,-.08,extent],colors.ground);
-    for (const edge of map.edges) {
-      const a=map.nodes[edge.a], b=map.nodes[edge.b];
-      road(mesh,a,b,edge.major?20:13,0,colors.sidewalk);
-      road(mesh,a,b,edge.major?15:9,.025,edge.major?colors.main:colors.local);
-    }
-    for (const b of map.buildings) {
-      extrude(mesh,b.p,b.h,colors.facades[b.c],colors.roofs[b.c]);
-    }
+    const geometry=buildCityGeometry(map.nodes,map.edges,map.buildings,extent);
     if (render) render.destroy();
-    render=createRenderer(gl,new Float32Array(mesh));
+    render=createRenderer(gl,geometry);
     currentMap=map;
     routeKey=null;
     streetEdges=map.edges.filter(edge=>edge.name).map(edge=>{
