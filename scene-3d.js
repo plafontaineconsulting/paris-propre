@@ -3,10 +3,11 @@
 
 const $ = id => document.getElementById(id);
 const canvas = $('city');
-const {length, clamp, buildCityGeometry, detailedConventionBuildings, createRenderer,
+const {length, clamp, buildCityGeometry, detailedConventionBuildings, conventionCorner, createRenderer,
   cameraPose, projectPoint, resizeCanvas, orbitControls, defaultCamera} = window.City3D;
 const showcaseCamera={...defaultCamera,yaw:-.58,tilt:.82,distance:225};
-const camera={...showcaseCamera};
+const streetCamera={...defaultCamera,yaw:-.98,tilt:.58,distance:102};
+const camera={...streetCamera};
 
 function explore(start, graph) {
   const previous = new Map([[start, null]]);
@@ -68,8 +69,11 @@ function buildDistrict(data) {
   const buildings=detailedConventionBuildings(data).map(b=>({...b,p:b.p.map(localPoint)}))
     .filter(b=>b.p.some(p=>radius(p)<200));
   const geometry=buildCityGeometry(nodes,edges,buildings.map(b=>({...b,detailed:false})),250);
-  const detailed=block ? buildCityGeometry(nodes,edges,buildings,250) : null;
+  const corner=conventionCorner(data,localPoint);
+  const detailed=block ? buildCityGeometry(nodes,edges,buildings,250,corner) : null;
+  if (detailed) detailed.atmosphere=.56;
   const focus=block ? localPoint(block.focus) : {x:0,y:0};
+  const streetFocus={x:focus.x*.38,y:focus.y*.32};
   function streetAnchor(street) {
     let candidate = null;
     for (const e of street) {
@@ -79,7 +83,7 @@ function buildDistrict(data) {
     }
     return candidate.point;
   }
-  return {geometry,detailed,focus,nodes,route,distance,buildingCount:geometry.buildingCount,
+  return {geometry,detailed,focus,streetFocus,nodes,route,distance,buildingCount:geometry.buildingCount,
     labels:[[$('convention'),streetAnchor(convention)],[$('vaugirard'),streetAnchor(vaugirard)]]};
 }
 
@@ -89,7 +93,7 @@ function placeLabel(label,p,h,pose,width,height) {
   if (visible) label.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)';
 }
 
-let request=0, gl, district, render, last=0, progress=0, paused=false, sample=null, detailedMode=true;
+let request=0, gl, district, render, last=0, progress=0, paused=false, sample=null, detailedMode=true, streetMode=true;
 function frame(now) {
   const delta=last ? clamp((now-last)/1000,0,.1) : 0;
   last=now;
@@ -101,7 +105,7 @@ function frame(now) {
   const size=resizeCanvas(canvas,gl);
   if (size) {
     const {width,height}=size;
-    const pose=cameraPose(camera,width,height,district.focus);
+    const pose=cameraPose(camera,width,height,streetMode?district.streetFocus:district.focus);
     render(pose,[vehicle]);
     for (const [label,p] of district.labels) placeLabel(label,p,.1,pose,width,height);
     placeLabel($('truck'),vehicle,9,pose,width,height);
@@ -126,7 +130,7 @@ function stopSample(message) {
 }
 function setDetail(enabled) {
   detailedMode=Boolean(enabled && district.detailed?.detailedCount);
-  render.setBuildings(detailedMode?district.detailed.solids:district.geometry.solids);
+  render.setScene(detailedMode?district.detailed:district.geometry);
   $('detailSimple').setAttribute('aria-pressed',String(!detailedMode));
   $('detailStyled').setAttribute('aria-pressed',String(detailedMode));
   if (sample) stopSample('Décor changé. Relance la mesure pour comparer.');
@@ -140,7 +144,7 @@ function fail(message) {
 function start() {
   try {
     district ??= buildDistrict(window.CONVENTION_MAP);
-    gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
+    gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power'});
     if (!gl) return fail('La 3D est indisponible dans ce navigateur.');
     render=createRenderer(gl,district.geometry);
     render.setRoute([district.route[0].a,...district.route.map(segment=>segment.b)]);
@@ -172,7 +176,14 @@ document.addEventListener('visibilitychange',() => {
 const setDistance=orbitControls(canvas,camera);
 $('near').onclick=() => setDistance(camera.distance*.8);
 $('far').onclick=() => setDistance(camera.distance/.8);
-$('reset').onclick=() => Object.assign(camera,showcaseCamera);
+function preset(close) {
+  streetMode=close;
+  Object.assign(camera,close?streetCamera:showcaseCamera);
+  $('reset').setAttribute('aria-pressed',String(close));
+  $('overview').setAttribute('aria-pressed',String(!close));
+}
+$('reset').onclick=()=>preset(true);
+$('overview').onclick=()=>preset(false);
 $('pause').onclick=() => {
   paused=!paused;
   $('pause').setAttribute('aria-pressed',String(paused));

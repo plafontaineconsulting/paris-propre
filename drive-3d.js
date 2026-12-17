@@ -2,7 +2,7 @@
 'use strict';
 
 window.createDrivingView = function createDrivingView({canvas, overlay, onAction, onLoss}) {
-  const {buildCityGeometry,detailedConventionBuildings,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,length} = window.City3D;
+  const {buildCityGeometry,detailedConventionBuildings,conventionCorner,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,length} = window.City3D;
   const camera = {yaw:.36, tilt:.92, distance:205};
   const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
   if (!gl) return null;
@@ -28,7 +28,7 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
     if (map===currentMap && render) return;
     if (gl.isContextLost()) throw Error('WebGL indisponible');
     const extent=Math.max(500,...map.nodes.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))+70));
-    const geometry=buildCityGeometry(map.nodes,map.edges,detailedConventionBuildings(map),extent);
+    const geometry=buildCityGeometry(map.nodes,map.edges,detailedConventionBuildings(map),extent,conventionCorner(map));
     if (render) render.destroy();
     render=createRenderer(gl,geometry);
     currentMap=map;

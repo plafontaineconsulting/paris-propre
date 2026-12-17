@@ -124,9 +124,17 @@ Dans l’essai séparé, **Décor simple** et **Îlot stylisé** comparent le m�
 
 Chrome a vérifié la bascule au même angle et à la même position du camion, les emprises et le sol identiques, la tournée sur le graphe réel et le chronomètre de fluidité. Les captures des deux états ont été examinées et les essais de la partie et du repli sans WebGL ont été relancés. Le décor de démonstration passe de 9 936 à 20 028 triangles hors camion et trajet. Les images par seconde sur Safari iPhone restent à mesurer avant d’étendre le style.
 
+## v0.5.8 — Vue rapprochée du carrefour
+
+Le propriétaire souhaitait se rapprocher des premières illustrations solaires. L’essai affiche une vue **Carrefour** plus proche et une **Vue de l’îlot** qui reprend du recul. Les fenêtres et corniches restent dans la géométrie des emprises. Des lucarnes, des vitrines, des stores, dix arbres, des passages piétons stylisés, des ombres simples et un camion plus détaillé enrichissent le coin de rue. Six façades voisines complètent l’îlot pour éviter d’avoir des blocs nus au premier plan. La forme et la position des rues viennent toujours d’OpenStreetMap.
+
+La bascule compare les décors au même angle et à la même position du camion. L’essai utilise le lissage proposé par WebGL et un voile léger au loin dans le décor stylisé. Le plan et les règles de collecte ne changent pas. Le rendu reste une maquette légère, avec des matériaux unis plutôt que les détails des illustrations générées.
+
+Les essais Chrome ont vérifié le rendu, la bascule au même cadrage, le chronomètre et le repli sans données ou sans WebGL. Le décor détaillé de l’essai rend 25 928 triangles de sol et de volumes, hors ombres, camion et trajet. L’impact du lissage et du décor sur Safari iPhone reste à mesurer.
+
 ## Suite indicative
 
-V0.5 : comparer sur iPhone la lisibilité et la fluidité des deux rendus de l’îlot. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 

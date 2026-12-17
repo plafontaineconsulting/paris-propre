@@ -134,7 +134,36 @@ function principalRoofWing(outline,winding) {
   return best;
 }
 
-function townFacade(mesh,outline,height,wall) {
+function cornerFrontage(outline,junction) {
+  if (!junction) return -1;
+  let front=-1,best=34;
+  for (let i=0;i<outline.length;i++) {
+    const a=outline[i], b=outline[(i+1)%outline.length], size=length(a,b);
+    if (size<5.2) continue;
+    const score=length(mixPoint(a,b,.5),junction)-Math.min(11,size)*.14;
+    if (score<best) { best=score; front=i; }
+  }
+  return front;
+}
+
+function streetAwning(mesh,a,b,sign,shade) {
+  const size=length(a,b);
+  const nx=(b.y-a.y)/size*sign, ny=-(b.x-a.x)/size*sign;
+  const half=Math.min(.46,4.2/size), left=.5-half, right=.5+half;
+  const pigments=[[.93,.34,.25],[.99,.75,.59]];
+  function edge(t,depth,height) {
+    const p=mixPoint(a,b,t);
+    return [p.x+nx*depth,height,p.y+ny*depth];
+  }
+  for (let i=0;i<8;i++) {
+    const t=left+(right-left)*i/8,u=left+(right-left)*(i+1)/8;
+    const color=pigments[i%2].map(n=>n*shade);
+    quad(mesh,edge(t,.03,3.8),edge(u,.03,3.8),edge(u,1.58,2.77),edge(t,1.58,2.77),color);
+    quad(mesh,edge(t,1.58,2.77),edge(u,1.58,2.77),edge(u,1.61,2.45),edge(t,1.61,2.45),color);
+  }
+}
+
+function townFacade(mesh,outline,height,wall,front,junction) {
   const window=[.26,.39,.49], cornice=[.98,.93,.84];
   for (let i=0;i<outline.length;i++) {
     const a=outline[i], b=outline[(i+1)%outline.length], span=length(a,b);
@@ -152,8 +181,21 @@ function townFacade(mesh,outline,height,wall) {
     if (!bays || height<7) band(0,1,.4,eaves,stone);
     else {
       const step=(eaves-plinth)/courses;
+      const shop=i===front && junction;
+      if (shop) {
+        const glass=[.22,.33,.32];
+        band(0,1,.4,.7,stone);
+        band(0,.12,.7,plinth,stone);
+        band(.88,1,.7,plinth,stone);
+        for (let bay=0;bay<3;bay++) {
+          const left=.12+bay*.76/3,right=.12+(bay+1)*.76/3;
+          band(left,right-.028,.7,plinth,glass);
+          band(right-.028,right,.7,plinth,trim);
+        }
+        streetAwning(mesh,a,b,Math.sign(outlineArea(outline)),shade);
+      }
       const inset=Math.max(.31,.5-.76*bays/span)/bays;
-      let bottom=.4;
+      let bottom=shop?plinth:.4;
       for (let floor=0;floor<courses;floor++) {
         const base=plinth+floor*step, sill=base+step*.23, lintel=base+step*.78;
         band(0,1,bottom,sill,stone);
@@ -173,7 +215,7 @@ function townFacade(mesh,outline,height,wall) {
   }
 }
 
-function mansard(mesh,outline,eaves,top,center,zinc) {
+function mansard(mesh,outline,eaves,top,center,zinc,front=-1) {
   const shoulder=outline.map(p=>mixPoint(p,center,.18));
   const crown=outline.map(p=>mixPoint(p,center,.47));
   const roofTop=roofTriangles(crown);
@@ -185,31 +227,48 @@ function mansard(mesh,outline,eaves,top,center,zinc) {
     const light=.8+.24*Math.abs((b.x-a.x)/span);
     const lower=zinc.map(c=>c*light);
     const upper=zinc.map(c=>Math.min(1,c*light+.09));
-    quad(mesh,xyz(a,eaves),xyz(b,eaves),xyz(shoulder[j],breakHeight),xyz(shoulder[i],breakHeight),lower);
+    if (i===front && span>7) {
+      const point=(t,v)=>xyz(mixPoint(mixPoint(a,b,t),mixPoint(shoulder[i],shoulder[j],t),v),
+        eaves+(breakHeight-eaves)*v);
+      function panel(a,b,c,d,color) { quad(mesh,point(a,c),point(b,c),point(b,d),point(a,d),color); }
+      panel(0,1,0,.26,lower);
+      panel(0,1,.77,1,lower);
+      const bays=Math.min(5,Math.round(span/4.3));
+      let left=0;
+      for(let bay=0;bay<bays;bay++) {
+        const start=(bay+.32)/bays,end=(bay+.68)/bays;
+        panel(left,start,.26,.77,lower);
+        panel(start,end,.26,.40,[.83,.81,.76]);
+        panel(start,end,.40,.77,[.23,.33,.41]);
+        left=end;
+      }
+      panel(left,1,.26,.77,lower);
+    } else quad(mesh,xyz(a,eaves),xyz(b,eaves),xyz(shoulder[j],breakHeight),xyz(shoulder[i],breakHeight),lower);
     quad(mesh,xyz(shoulder[i],breakHeight),xyz(shoulder[j],breakHeight),xyz(crown[j],top),xyz(crown[i],top),upper);
   }
   for (const [a,b,c] of roofTop) triangle(mesh,xyz(a,top),xyz(b,top),xyz(c,top),zinc.map(c=>Math.min(1,c+.13)));
   return true;
 }
 
-function stylizeBuilding(mesh,footprint,height,variant) {
+function stylizeBuilding(mesh,footprint,height,variant,corner) {
   const outline=footprint.filter((p,i)=>length(p,footprint[(i+1)%footprint.length])>.01);
   const area=outlineArea(outline);
   if (outline.length<3 || Math.abs(area)<12 || height<7) return null;
   const winding=Math.sign(area);
+  const front=cornerFrontage(outline,corner?.junction);
   const stone=[[.99,.88,.72],[.97,.91,.79],[.96,.81,.72]][variant];
   const zinc=[[.30,.42,.55],[.38,.49,.59],[.34,.40,.52]][variant];
   const eaves=height-clamp(height*.2,2.1,5.2);
   const center=roofKernel(outline,winding);
-  if (center && mansard(mesh,outline,eaves,height,center,zinc)) {
-    townFacade(mesh,outline,eaves,stone);
+  if (center && mansard(mesh,outline,eaves,height,center,zinc,front)) {
+    townFacade(mesh,outline,eaves,stone,front,corner?.junction);
     return 'mansard';
   }
   const cap=roofTriangles(outline);
   if (!cap.length) return null;
   const wing=principalRoofWing(outline,winding);
   const wallTop=wing?eaves:height;
-  townFacade(mesh,outline,wallTop,stone);
+  townFacade(mesh,outline,wallTop,stone,front,corner?.junction);
   for (const [a,b,c] of cap) triangle(mesh,xyz(a,wallTop),xyz(b,wallTop),xyz(c,wallTop),zinc);
   if (!wing) return 'facade';
   const wingCenter=mixPoint(wing[0],wing[2],.5);
@@ -219,7 +278,7 @@ function stylizeBuilding(mesh,footprint,height,variant) {
 function detailedConventionBuildings(map) {
   const block=window.CONVENTION_BLOCK;
   if (!block || block.mapId!==map.id || map.kind==='demo') return map.buildings;
-  const selected=new Set(block.buildings);
+  const selected=new Set([...block.buildings,...(block.corner?.frontages || [])]);
   return map.buildings.map((building,i)=>selected.has(i)?{...building,detailed:true}:building);
 }
 
@@ -234,8 +293,102 @@ function road(mesh, a, b, width, height, color) {
   quad(mesh, corner(a,1,-1), corner(b,1,1), corner(b,-1,1), corner(a,-1,-1), color);
 }
 
-function buildCityGeometry(nodes,edges,buildings,extent) {
-  const terrain=[], solids=[];
+function conventionCorner(map,transform=p=>p) {
+  const block=window.CONVENTION_BLOCK;
+  if (!block?.corner || block.mapId!==map.id || map.kind==='demo') return null;
+  const {junction,streets,crossings,trees}=block.corner;
+  return {junction:transform(junction),streets,
+    crossings:crossings.map(p=>({...p,...transform(p)})),
+    trees:trees.map(transform)};
+}
+
+function drawCornerGround(mesh,nodes,scene) {
+  const paving=[.91,.84,.72], asphalt=[.41,.46,.54], crossingPaint=[.96,.94,.87];
+  for (const [a,b,major] of scene.streets) road(mesh,nodes[a],nodes[b],major?21:14,0,paving);
+  for (const [a,b,major] of scene.streets) road(mesh,nodes[a],nodes[b],major?13.5:8.5,0,asphalt);
+  for (const {x,y,dx,dy,width} of scene.crossings) {
+    const point=(along,side)=>[x+dx*along-dy*side,0,y+dy*along+dx*side];
+    for (let side=-width/2+.5;side<width/2-.4;side+=1.35) {
+      quad(mesh,point(-1.5,side),point(1.5,side),point(1.5,side+.68),point(-1.5,side+.68),crossingPaint);
+    }
+  }
+}
+
+function treeCanopy(mesh,p,level,rx,ry,rz,color,phase) {
+  const rings=5, faces=9;
+  for (let row=0;row<rings;row++) {
+    for (let side=0;side<faces;side++) {
+      const t=side*2*Math.PI/faces+phase, latitude=(row+.5)*Math.PI/rings;
+      const light=.74+.25*Math.max(0,Math.sin(t+.72))+.12*Math.cos(latitude);
+      const leaf=color.map(c=>Math.min(1,c*light));
+      function at(r,s) {
+        const angle=s*2*Math.PI/faces+phase, lat=r*Math.PI/rings;
+        return [p.x+rx*Math.sin(lat)*Math.cos(angle),level+ry*Math.cos(lat),
+          p.y+rz*Math.sin(lat)*Math.sin(angle)];
+      }
+      quad(mesh,at(row,side),at(row,side+1),at(row+1,side+1),at(row+1,side),leaf);
+    }
+  }
+}
+
+function drawTree(mesh,shadow,p,index) {
+  const variation=.87+(index%4)*.068, trunk=[.51,.34,.23];
+  const base=(angle,r,y)=>[p.x+Math.cos(angle)*r,y,p.y+Math.sin(angle)*r];
+  for (let i=0;i<6;i++) {
+    const a=i*Math.PI/3,b=(i+1)*Math.PI/3;
+    quad(mesh,base(a,.25,0),base(b,.25,0),base(b,.16,4.7*variation),base(a,.16,4.7*variation),trunk);
+  }
+  const shade=[.14,.19,.27], shadowCenter={x:p.x-2.2*variation,y:p.y+2.6*variation};
+  for (let i=0;i<9;i++) {
+    const a=i*2*Math.PI/9,b=(i+1)*2*Math.PI/9;
+    const ground=t=>[shadowCenter.x+Math.cos(t)*3.9*variation,0,shadowCenter.y+Math.sin(t)*2.5*variation];
+    triangle(shadow,xyz(shadowCenter,0),ground(a),ground(b),shade);
+  }
+  const green=[[.40,.64,.20],[.59,.75,.22],[.34,.59,.22]][index%3];
+  treeCanopy(mesh,p,5.25*variation,2.1*variation,2.4*variation,2*variation,green,index);
+  treeCanopy(mesh,{x:p.x-1.6*variation,y:p.y+.5},4.75*variation,1.8*variation,1.7*variation,
+    1.7*variation,[.50,.72,.23],index+.6);
+  treeCanopy(mesh,{x:p.x+1.5*variation,y:p.y-.6},5.05*variation,1.8*variation,1.95*variation,
+    1.65*variation,[.62,.76,.26],index+1.2);
+}
+
+function drawBuildingShade(mesh,outline,height) {
+  const color=[.17,.23,.33];
+  const offset=p=>({x:p.x-height*.36,y:p.y+height*.31});
+  for (const [a,b,c] of roofTriangles(outline)) {
+    triangle(mesh,xyz(offset(a),0),xyz(offset(b),0),xyz(offset(c),0),color);
+  }
+}
+
+function chamferedTruckBody() {
+  const mesh=[];
+  const shape=(x0,x1,z0,z1,cut)=>[
+    {x:x0+cut,y:z0},{x:x1-cut,y:z0},{x:x1,y:z0+cut},{x:x1,y:z1-cut},
+    {x:x1-cut,y:z1},{x:x0+cut,y:z1},{x:x0,y:z1-cut},{x:x0,y:z0+cut}
+  ];
+  extrude(mesh,shape(-4.3,.85,-1.62,1.62,.34),3.7,[.36,.63,.24],[.61,.80,.31]);
+  extrude(mesh,shape(.6,3.8,-1.54,1.54,.28),2.85,[.87,.91,.84],[.99,.99,.90]);
+  quad(mesh,[3.79,1.62,-1.18],[3.79,1.62,1.18],[3.79,2.57,1.18],[3.79,2.57,-1.18],[.25,.39,.45]);
+  const blue=[.27,.42,.49];
+  for (const side of [-1,1]) {
+    quad(mesh,[1.45,1.54,side*1.545],[3.19,1.54,side*1.545],
+      [3.19,2.51,side*1.545],[1.45,2.51,side*1.545],blue);
+    extrude(mesh,shape(2.05,2.50,side*.73-.21,side*.73+.21,.1),3.12,[.98,.60,.13],[1,.74,.24]);
+    for (const x of [-2.7,2.35]) {
+      const wheel=(t,z,r)=>[x+Math.cos(t)*r,.78+Math.sin(t)*r,side*z];
+      for (let i=0;i<10;i++) {
+        const a=i*Math.PI/5,b=(i+1)*Math.PI/5;
+        quad(mesh,wheel(a,1.47,.74),wheel(b,1.47,.74),wheel(b,1.85,.74),wheel(a,1.85,.74),[.17,.20,.25]);
+        triangle(mesh,[x,.78,side*1.85],wheel(a,1.85,.74),wheel(b,1.85,.74),[.22,.25,.29]);
+        triangle(mesh,[x,.78,side*1.86],wheel(a,1.86,.34),wheel(b,1.86,.34),[.67,.73,.75]);
+      }
+    }
+  }
+  return new Float32Array(mesh);
+}
+
+function buildCityGeometry(nodes,edges,buildings,extent,corner=null) {
+  const terrain=[], solids=[], shadows=[];
   quad(terrain,[-extent,0,-extent],[extent,0,-extent],
     [extent,0,extent],[-extent,0,extent],colors.ground);
 
@@ -250,20 +403,26 @@ function buildCityGeometry(nodes,edges,buildings,extent) {
     }
   }
 
+  if (corner) {
+    drawCornerGround(terrain,nodes,corner);
+    corner.trees.forEach((point,i)=>drawTree(solids,shadows,point,i));
+  }
   let buildingCount=0, detailedCount=0, mansardCount=0;
   for (const {p,h,c,detailed} of buildings) {
-    const style=detailed ? stylizeBuilding(solids,p,h,c) : null;
+    const style=detailed ? stylizeBuilding(solids,p,h,c,corner) : null;
     if (style) {
+      if (corner) drawBuildingShade(shadows,p,h);
       detailedCount++;
       if (style==='mansard') mansardCount++;
     }
     if (style || extrude(solids,p,h,colors.facades[c],colors.roofs[c])) buildingCount++;
   }
-  return {terrain:new Float32Array(terrain),solids:new Float32Array(solids),buildingCount,detailedCount,mansardCount};
+  return {terrain:new Float32Array(terrain),solids:new Float32Array(solids),shadows:new Float32Array(shadows),
+    buildingCount,detailedCount,mansardCount,treeCount:corner?.trees.length ?? 0};
 }
 
 const vertexSource = [
-  'attribute vec3 aPosition;', 'attribute vec3 aColor;', 'varying vec3 vColor;',
+  'attribute vec3 aPosition;', 'attribute vec3 aColor;', 'varying vec3 vColor;', 'varying float vDepth;',
   'uniform vec3 uEye, uRight, uUp, uForward, uOffset;', 'uniform vec2 uScale, uTurn;',
   'void main(){',
   '  vec3 p=aPosition;',
@@ -274,11 +433,16 @@ const vertexSource = [
   '  float z=((farPlane+nearPlane)*depth-2.0*farPlane*nearPlane)/(farPlane-nearPlane);',
   '  gl_Position=vec4(dot(p,uRight)*uScale.x,dot(p,uUp)*uScale.y,z,depth);',
   '  vColor=aColor;',
+  '  vDepth=depth;',
   '}'
 ].join('\n');
 const fragmentSource = [
-  'precision mediump float;', 'varying vec3 vColor;',
-  'void main(){ gl_FragColor=vec4(vColor,1.0); }'
+  'precision mediump float;', 'varying vec3 vColor;', 'varying float vDepth;',
+  'uniform float uOpacity, uAtmosphere;',
+  'void main(){',
+  '  float haze=smoothstep(115.0,265.0,vDepth)*uAtmosphere;',
+  '  gl_FragColor=vec4(mix(vColor,vec3(.86,.91,.94),haze),uOpacity);',
+  '}'
 ].join('\n');
 
 function createRenderer(gl, geometry) {
@@ -295,7 +459,7 @@ function createRenderer(gl, geometry) {
   if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error('Programme 3D indisponible.');
   gl.useProgram(program);
   const position=gl.getAttribLocation(program,'aPosition'), color=gl.getAttribLocation(program,'aColor');
-  const uniforms=Object.fromEntries(['Eye','Right','Up','Forward','Scale','Turn','Offset']
+  const uniforms=Object.fromEntries(['Eye','Right','Up','Forward','Scale','Turn','Offset','Opacity','Atmosphere']
     .map(name => [name,gl.getUniformLocation(program,'u'+name)]));
   gl.enableVertexAttribArray(position);
   gl.enableVertexAttribArray(color);
@@ -307,19 +471,18 @@ function createRenderer(gl, geometry) {
     gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
     return {buffer,count:vertices.length/6};
   }
-  function box(x0,x1,y0,y1) { return [{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}]; }
-  const truckMesh=[];
-  extrude(truckMesh,box(-4,1,-1.7,1.7),3.7,[.1,.42,.3],[.22,.71,.47]);
-  extrude(truckMesh,box(1,3.8,-1.7,1.7),2.9,[.75,.8,.72],[.95,.98,.85]);
-  const ground=upload(geometry.terrain), buildings=upload(geometry.solids);
-  const truck=upload(new Float32Array(truckMesh));
+  const ground=upload(geometry.terrain), buildings=upload(geometry.solids), shadows=upload(geometry.shadows);
+  const truck=upload(chamferedTruckBody());
+  let atmosphere=geometry.atmosphere ?? 0;
   const route=gl.createBuffer(), traffic=gl.createBuffer();
   let routeCount=0, trafficCount=0;
   function render(pose, vehicles) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     for (const key of ['Eye','Right','Up','Forward']) gl.uniform3fv(uniforms[key],pose[key]);
     gl.uniform2fv(uniforms.Scale,pose.Scale);
-    function draw(model,x,y,angle) {
+    gl.uniform1f(uniforms.Atmosphere,atmosphere);
+    function draw(model,x,y,angle,opacity=1) {
+      gl.uniform1f(uniforms.Opacity,opacity);
       gl.uniform3f(uniforms.Offset,x,0,y);
       gl.uniform2f(uniforms.Turn,Math.cos(angle),Math.sin(angle));
       gl.bindBuffer(gl.ARRAY_BUFFER,model.buffer);
@@ -330,16 +493,25 @@ function createRenderer(gl, geometry) {
     // Flat surfaces are composited in submission order, never by depth.
     gl.disable(gl.DEPTH_TEST);
     draw(ground,0,0,0);
+    if (shadows.count) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+      draw(shadows,0,0,0,.2);
+      gl.disable(gl.BLEND);
+    }
     if (trafficCount) draw({buffer:traffic,count:trafficCount},0,0,0);
     if (routeCount) draw({buffer:route,count:routeCount},0,0,0);
     gl.enable(gl.DEPTH_TEST);
     draw(buildings,0,0,0);
     for (const vehicle of vehicles) draw(truck,vehicle.x,vehicle.y,vehicle.angle);
   }
-  render.setBuildings=solids => {
-    gl.bindBuffer(gl.ARRAY_BUFFER,buildings.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER,solids,gl.STATIC_DRAW);
-    buildings.count=solids.length/6;
+  render.setScene=scene=>{
+    atmosphere=scene.atmosphere ?? 0;
+    for (const [buffer,vertices] of [[ground,scene.terrain],[buildings,scene.solids],[shadows,scene.shadows]]) {
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer.buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+      buffer.count=vertices.length/6;
+    }
   };
   render.setRoute=points => {
     const vertices=[];
@@ -358,7 +530,7 @@ function createRenderer(gl, geometry) {
     trafficCount=vertices.length/6;
   };
   render.destroy=() => {
-    for (const buffer of [ground.buffer, buildings.buffer, truck.buffer, route, traffic]) gl.deleteBuffer(buffer);
+    for (const buffer of [ground.buffer, buildings.buffer, shadows.buffer, truck.buffer, route, traffic]) gl.deleteBuffer(buffer);
     gl.deleteProgram(program);
   };
   return render;
@@ -429,5 +601,5 @@ function orbitControls(canvas,camera) {
   return setDistance;
 }
 
-return {length,clamp,buildCityGeometry,detailedConventionBuildings,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,defaultCamera};
+return {length,clamp,buildCityGeometry,detailedConventionBuildings,conventionCorner,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,defaultCamera};
 })();

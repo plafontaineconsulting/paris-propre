@@ -12,7 +12,7 @@
   <script defer src="scene-3d.js"></script>
 </head>
 <body>
-  <header><a href="index.html">← Paris Propre !</a><span>Essai v0.5.7</span></header>
+  <header><a href="index.html">← Paris Propre !</a><span>Essai v0.5.8</span></header>
   <main>
     <h1>Convention–Vaugirard en 3D</h1>
     <p>Compare les deux versions du même îlot pendant le passage du camion.</p>
@@ -30,12 +30,13 @@
     <div class="controls">
       <button id="far" aria-label="Dézoomer">−</button>
       <button id="near" aria-label="Zoomer">+</button>
-      <button id="reset">Recentrer</button>
+      <button id="reset" aria-pressed="true">Carrefour</button>
+      <button id="overview" aria-pressed="false">Vue de l’îlot</button>
       <button id="pause" aria-pressed="false">Pause camion</button>
       <button id="measure">Mesurer la fluidité</button>
     </div>
     <p id="status" role="status"></p>
-    <footer><a href="https://www.openstreetmap.org/copyright">© contributeurs OpenStreetMap · ODbL</a>. Emprises réelles, façades et toitures stylisées. Hauteurs estimées si inconnues. Trajet simulé.</footer>
+    <footer><a href="https://www.openstreetmap.org/copyright">© contributeurs OpenStreetMap · ODbL</a>. Emprises réelles. Façades, arbres et mobilier stylisés. Hauteurs estimées si inconnues. Trajet simulé.</footer>
   </main>
 </body>
 </html>
