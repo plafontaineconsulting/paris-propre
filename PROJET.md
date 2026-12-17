@@ -12,13 +12,15 @@ Orientations proposées, à confirmer par tests : secteur Convention (15e) d'abo
 
 Prototype monofichier HTML/CSS/JS : quartier fictif déterministe, rendu 2,5D Canvas (pas WebGL), graphe routier et recherche de chemin, camions sélectionnables, affectation aux points de collecte, mode automatique, retour au dépôt, budget, temps, satisfaction, journal, achat de camion, événements simples de travaux. Les valeurs sont fictives. Un bouton tente de récupérer une zone OSM via Overpass ; ce chargement réel n'a pas été vérifié. Pas de carte réelle embarquée, pas de simulation détaillée de circulation ni de grèves. Le test Chromium historique a confirmé une collecte automatique et l'évolution des indicateurs ; Safari iPhone, PWA installée, performances réelles et chargement OSM restent à tester. Pas de déploiement. Le transfert actuel modifie seulement le nom visible et le manifeste et ajoute la documentation ; aucun nouveau test de gameplay n'est revendiqué.
 
-## Prochaine livraison proposée : v0.2
+## État de la v0.2 — 17 décembre 2026
 
-1. Auditer le code existant et établir un test de référence, démarrer Git local sans remote, relever versions d'outils disponibles sur Windows. Ne pas effacer de fichiers existants.
-2. Intégrer un petit extrait réellement vérifié du secteur Convention, prétraité en fichiers statiques ; provenance/date/licence/attribution, script reproductible et jeu de données redistribuable selon licence. OpenStreetMap pour voies, noms et sens ; Paris Open Data pour bâtiments/hauteurs si adapté. Si accès réseau bloqué, le signaler et conserver démo clairement identifiée, sans inventer des coordonnées.
-3. Vérifier visuellement des rues et intersections par comparaison à la source ; tester continuité du graphe, sens uniques et accès au dépôt, puis collecte sur la carte réelle.
-4. Garder la version 2,5D comme référence ; préparer un benchmark 3D WebGL léger avant une migration complète. Privilégier lisibilité, vitesse et reconnaissance de la rue. Documenter les performances mesurées, pas des promesses.
-5. Tester sur navigateur PC et préparer un déploiement statique sans le publier sans accord. Fournir instructions pour iPhone et validation par le propriétaire.
+Convention s’ouvre par défaut et le quartier fictif reste sélectionnable. La carte embarque 462 nœuds, 497 segments et 1 142 emprises de bâtiments OpenStreetMap. Les 22 points de collecte sont desservis à l’aller et au retour depuis le dépôt fictif. La recherche accepte les noms saisis sans accents. Chaque carte conserve sa propre sauvegarde locale. La démo reprend les sauvegardes fictives de la v0.1.
+
+Le projet dispose d’un dépôt Git local et d’un commit de référence v0.1. La carte est produite hors du navigateur. Le cache PWA inclut le fichier cartographique. Le rendu reste en 2,5D.
+
+Les essais automatisés sous Node.js avec interface simulée ont couvert le prototype d’origine et la v0.2. Ils ont vérifié la collecte et le retour au dépôt, les itinéraires et sens uniques, la recherche, la sauvegarde, le changement de carte et le repli si les données manquent. L’essai dans Edge en mode automatisé n’a pas donné de résultat exploitable. Le contrôle visuel, le cache PWA et Safari sur iPhone physique restent à valider.
+
+Prochaine étape après l’essai sur iPhone : mesurer le rendu 2,5D existant et tester une petite scène 3D légère dans le même secteur.
 
 ## Suite indicative
 

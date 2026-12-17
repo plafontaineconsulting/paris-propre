@@ -1,21 +1,11 @@
 # Paris Propre !
 
-Prototype web v0.1 — dossier de reprise pour Codex (Windows).
+Prototype web v0.2. La partie démarre dans le secteur Convention, dans le 15e arrondissement.
 
-## Démarrer
+1. Ouvrir `index.html` dans le navigateur.
+2. Choisir un camion puis cliquer sur un point de collecte, ou activer **Collecte auto**. Le bouton **8×** accélère la partie.
+3. Chercher **Convention**, **Vaugirard** ou **Abbé Groult** pour retrouver ces rues, ou sélectionner **Quartier fictif** pour rejouer à la démo.
 
-1. Ouvrir `index.html` dans un navigateur pour essayer la démo autonome.
-2. Pour travailler dans Codex, ouvrir le dossier contenant ce README en projet local. Lire `AGENTS.md` et `PROJET.md`.
-3. Pour les tests PWA, utiliser un serveur local (par exemple `python -m http.server 8000` si Python est installé), puis `http://localhost:8000`. Pour un test réel sur iPhone, prévoir un hébergement HTTPS ou un environnement de test approprié.
+L’ouverture par double-clic ne nécessite aucune installation. Pour tester la PWA sur PC, lancer `python -m http.server 8000` dans ce dossier puis ouvrir `http://localhost:8000`. Sur iPhone, utiliser une adresse de test HTTPS accessible depuis le téléphone, ouvrir dans Safari puis utiliser **Partager → Sur l’écran d’accueil**. Aucune adresse publique n’a été créée.
 
-Aucune installation npm ni compilation n'est nécessaire pour la v0.1. Le projet n'est pas encore déployé. Voir `LISEZ-MOI.txt` pour les contrôles du jeu et les limites initiales.
-
-## Fichiers
-
-- `index.html` : prototype autonome Canvas 2D à rendu isométrique.
-- `manifest.webmanifest`, `sw.js`, icônes : base PWA.
-- `PROJET.md` : décisions et feuille de route.
-- `AGENTS.md` : règles pour l'agent de développement.
-- `LISEZ-MOI.txt` : instructions d'origine (nom actualisé).
-
-Nom de travail actuel : **Paris Propre !** (disponibilité juridique à vérifier avant commercialisation).
+Voir [PROJET.md](PROJET.md) pour l’état du projet et [data/README.md](data/README.md) pour la provenance et la préparation de la carte.
