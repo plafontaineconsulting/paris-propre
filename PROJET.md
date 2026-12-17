@@ -100,9 +100,17 @@ Le propriétaire a signalé qu’il ne pouvait pas couvrir un créneau libre com
 
 Un ancien changement de créneau déjà prévu est repris comme une affectation confirmée. Les essais Chrome ont vérifié le recrutement sur un créneau libre pendant une tournée, la relève au dépôt, l’affectation sans frais, le calcul des salaires, les affectations multiples et la reprise de la v0.5.3. Le nouveau parcours reste à essayer sur iPhone.
 
+## v0.5.5 — Interface du poste de collecte
+
+Le propriétaire souhaitait une carte plus colorée et une partie jouable sans dérouler une longue page. Le jeu s’ouvre sur **Tournées**, avec une grande carte et les actions immédiates du camion sélectionné. **Flotte** regroupe l’état, les équipes et le garage. **Caisse** regroupe les échéances, les achats et le détail. L’horloge donne accès à la vitesse. Le Journal, la recherche de rue et le Menu s’ouvrent à part. La simulation continue quand le joueur consulte un écran de gestion. Une courte prise de service, passable, accompagne la première ouverture dans le navigateur.
+
+La palette du plan et des façades 3D est plus variée. La géographie embarquée reste la référence. La prochaine passe graphique portera sur un îlot de Convention–Vaugirard pour comparer de nouvelles silhouettes de toits et de façades.
+
+Une vérification Chrome à 390 × 640 a testé la visibilité des commandes, l’absence de défilement dans les principaux écrans, la collecte auto, la réservation d’une révision, le retour au plan, la recherche et la lecture de la caisse. Les essais du jeu et des sauvegardes ont été relancés. La nouvelle organisation reste à essayer sur Safari iPhone.
+
 ## Suite indicative
 
-V0.5 : valider la relève et les salaires des équipes sur iPhone. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.5 : valider les parcours sans défilement sur iPhone et comparer un îlot stylisé à la 3D actuelle. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 
