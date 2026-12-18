@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.7.1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.7.2"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -79,28 +79,43 @@
 
   <section id="sectorsPage" class="workspace manage-workspace" data-page="sectors" hidden aria-labelledby="sectorsTitle">
     <div class="manager sector-manager">
-      <div class="page-title"><h2 id="sectorsTitle">Secteurs</h2><p>Dépôt commun</p></div>
-      <div class="sector-truck">
-        <select id="sectorTruck" aria-label="Camion à affecter"></select>
-        <button id="clearSector" hidden>Toute la carte</button>
+      <div class="page-title">
+        <h2 id="sectorsTitle">Secteurs</h2>
+        <button id="openSectorPicker">Affectations</button>
       </div>
-      <p class="muted sector-switch">Le camion termine son trajet avant de changer.</p>
+      <section id="sectorAdvice" class="sector-advice" aria-labelledby="sectorAdviceTitle" hidden>
+        <div class="advice-head"><span id="sectorAdviceStatus" class="advice-status"></span><h3 id="sectorAdviceTitle"></h3></div>
+        <p id="sectorAdviceTiming"></p>
+        <dl id="sectorImpact" class="sector-impact" aria-label="Camions en service après affectation" hidden>
+          <div><dt>Convention</dt><dd id="impactConvention"></dd></div>
+          <div><dt>Lecourbe</dt><dd id="impactLecourbe"></dd></div>
+        </dl>
+        <button class="primary" id="sendRelief" hidden>Confirmer le renfort</button>
+      </section>
+      <dialog id="sectorPicker" aria-labelledby="sectorPickerTitle">
+        <div class="page-title"><h3 id="sectorPickerTitle">Affecter un camion</h3><button id="closeSectorPicker" aria-label="Fermer">×</button></div>
+        <div class="sector-truck"><select id="sectorTruck" aria-label="Camion à affecter"></select></div>
+        <p class="muted">Le camion termine son trajet avant de changer.</p>
+        <div class="actions">
+          <button data-sector-assign="convention">Convention</button>
+          <button data-sector-assign="lecourbe" id="pickLecourbe">Lecourbe</button>
+          <button id="clearSector" hidden>Toute la carte</button>
+        </div>
+      </dialog>
       <div class="sector-cards">
         <section class="panel sector-card" data-sector="convention" aria-labelledby="conventionTitle">
-          <div class="sector-heading"><h3 id="conventionTitle">Convention</h3><span data-priority hidden>Prioritaire</span></div>
+          <div class="sector-heading"><h3 id="conventionTitle">Convention</h3><span data-priority hidden>Prioritaire</span><button data-sector-map aria-label="Voir le plan de Convention">Plan</button></div>
           <p data-demand></p><p class="muted" data-coverage></p>
-          <div class="actions"><button data-sector-map>Voir le plan</button><button class="primary" data-sector-assign>Affecter le camion</button></div>
         </section>
         <section class="panel sector-card" data-sector="lecourbe" aria-labelledby="lecourbeTitle">
-          <div class="sector-heading"><h3 id="lecourbeTitle">Lecourbe</h3><span data-priority hidden>Prioritaire</span></div>
+          <div class="sector-heading"><h3 id="lecourbeTitle">Lecourbe</h3><span data-priority hidden>Prioritaire</span><button data-sector-map aria-label="Voir le plan de Lecourbe">Plan</button></div>
           <div id="lecourbeOffer">
             <p>La mairie verse 240 € après le vidage de 5 bacs différents.</p>
-            <div class="actions"><button data-sector-map>Voir le plan</button><button id="openLecourbe" class="primary">Ouvrir Lecourbe</button></div>
+            <div class="actions"><button id="openLecourbe" class="primary">Ouvrir Lecourbe</button></div>
           </div>
           <div id="lecourbeService" hidden>
             <p data-demand></p><p class="muted" data-coverage></p>
             <p id="sectorGoal" class="muted"></p>
-            <div class="actions"><button data-sector-map>Voir le plan</button><button class="primary" data-sector-assign>Affecter le camion</button></div>
           </div>
         </section>
       </div>
@@ -260,7 +275,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.7.1</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.7.2</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -281,7 +296,7 @@
   <button id="openMailBanner"><strong id="mailBannerSender"></strong><span id="mailBannerTitle"></span></button>
   <button id="closeMailBanner" aria-label="Fermer la notification">×</button>
 </div>
-<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.7"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="sectors.js?v=0.7"></script><script src="service-mail.js?v=0.7.1"></script><script src="city-3d.js"></script><script src="drive-3d.js?v=0.6.2"></script><script>
+<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.7"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="sectors.js?v=0.7.2"></script><script src="service-mail.js?v=0.7.1"></script><script src="city-3d.js"></script><script src="drive-3d.js?v=0.6.2"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
 const fleetBudget=window.FleetBudget;
@@ -294,6 +309,7 @@ const hasTruckTeam=crews.hasTeam ?? ((game,truck)=>{
 });
 const mail=window.ServiceMail;
 const sectors=window.Sectors;
+const TRUCK_SPEED=29;
 let openedMail=null, mailPage=0;
 let mailQueue=[], bannerMessage=null, bannerTimer;
 const preciseMoney=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
@@ -684,7 +700,7 @@ function advanceTruck(truck, remaining) {
   while (remaining>0 && truck.route.length) {
     const next=truck.route[0], position=map.nodes[next];
     const distance=dist(truck,position);
-    const velocity=29*window.Traffic.speedFactor(game.jam,truck.node,next);
+    const velocity=TRUCK_SPEED*window.Traffic.speedFactor(game.jam,truck.node,next);
     const range=finance.metresLeft(truck);
     const movement=Math.min(distance,remaining*velocity,range);
     const reached=distance-movement<=.001;
@@ -2072,6 +2088,115 @@ function hideIntro() {
   $('intro').hidden=true;
 }
 
+function travelSeconds(node,point,route) {
+  let seconds=0;
+  for (const next of route) {
+    seconds+=dist(point,map.nodes[next])/(TRUCK_SPEED*window.Traffic.speedFactor(game.jam,node,next));
+    node=next;
+    point=map.nodes[next];
+  }
+  return seconds;
+}
+
+function nextTeamTime(index,after=game.time) {
+  const present=crews.shiftAt(game.time);
+  const length=crews.SHIFTS[1].start;
+  const next=crews.shiftAt(after)+1;
+  for (let slot=next;slot<next+4;slot++) {
+    const crew=crews.forSlot(game,index,slot%crews.SHIFTS.length);
+    if (crew && crews.canWork(crew,slot,present)) return slot*length;
+  }
+}
+
+function sectorDeparture(truck,index,bins) {
+  if (fleetBudget.inGarage(game,truck)) return {reason:'En révision.',at:game.garage.readyAt};
+  if (fleetBudget.isStopped(game,truck)) {
+    const incident=game.breakdown?.truck===index?game.breakdown:null;
+    if (incident?.tow) return {reason:truck.outOfFuel?'Après le remorquage et le plein.':'Après le remorquage et la révision.'};
+    if (truck.awaitingRepair) return {reason:'Après son passage au garage.'};
+    return {reason:truck.outOfFuel?'Panne sèche. Il pourra partir après remorquage et plein.':'En panne. Il pourra partir après dépannage.',
+      at:truck.outOfFuel?undefined:incident?.readyAt};
+  }
+  if (!hasTruckTeam(game,truck)) return {reason:'Sans équipe. Il pourra partir dès qu’une équipe sera affectée.'};
+  if (crews.needsReturn(game,truck)) return {reason:'Retour pour la relève.',at:nextTeamTime(index)};
+  if (!crews.active(game,truck)) return {reason:'Équipe hors service.',at:nextTeamTime(index)};
+  if (nextGarageTruck()===truck) return {reason:'Révision prévue. Il pourra partir à la sortie du garage.'};
+
+  const node=truck.route[truck.route.length-1]??truck.node;
+  const duration=travelSeconds(truck.node,truck,truck.route);
+  const distance=routeDistance(truck,truck.route);
+  const remaining=finance.metresLeft(truck)-distance;
+  const nextLoad=truck.load+(truck.target?.kind==='bin'?game.bins[truck.target.idx].amount:0);
+  const returning=truck.returnRequested || truck.target?.kind==='depot';
+  let onward=null;
+  if (!returning && nextLoad<75) {
+    const nearby=[...bins].sort((a,b)=>dist(map.nodes[node],map.nodes[a.node])-dist(map.nodes[node],map.nodes[b.node]));
+    for (const bin of nearby) {
+      onward=fuelSafeRoute(node,bin.node,remaining);
+      if (onward) break;
+    }
+  }
+  if (!onward) {
+    const reason=returning?'Retour au dépôt.':nextLoad>=75?'Benne à vider au dépôt.':'Plein nécessaire au dépôt.';
+    if (!returning && node===game.depot && !truck.target && !truck.route.length) {
+      return {ready:true,delay:0,reason:'Passage au dépôt avant le départ.'};
+    }
+    const route=fuelSafeRoute(node,game.depot,remaining);
+    const instruction=!returning && !truck.auto?' Utilise « Au dépôt » pour le préparer.':'';
+    return {reason:reason+instruction,at:route?game.time+duration+travelSeconds(node,map.nodes[node],route):undefined};
+  }
+  if (truck.suspendedStops?.length) return {reason:'Collectes manuelles en attente. Il pourra partir après ces arrêts.'};
+  if (crews.shiftAt(game.time+duration)>crews.shiftAt(game.time)) {
+    return {reason:'Relève avant le départ.',at:nextTeamTime(index,game.time+duration)};
+  }
+  return {ready:true,reason:truck.target?'Après son trajet en cours.':'Départ dès confirmation.',
+    delay:duration+travelSeconds(node,map.nodes[node],onward)};
+}
+
+let sectorProposal=null;
+function updateSectorAdvice(reports) {
+  const visible=reports.length===2;
+  $('sectorAdvice').hidden=!visible;
+  sectorProposal=null;
+  if (!visible) return;
+  const article=$('sectorAdvice');
+  const stop=mail.blocked(game)?game.mail.stop:null;
+  const finished=game.budget<0 || game.happy<=0;
+  const bins=game.bins.filter(bin=>bin.sector===reports[0].id && bin.amount>=80);
+  const advice=stop || finished?null:sectors.reinforcement(game,reports,(truck,index)=>sectorDeparture(truck,index,bins));
+  const ready=advice?.ready;
+  const setText=(id,text)=>{if ($(id).textContent!==text) $(id).textContent=text;};
+  $('sectorImpact').hidden=!ready;
+  $('sendRelief').hidden=!ready;
+  if (!advice) {
+    article.dataset.state=stop?'waiting':'quiet';
+    setText('sectorAdviceStatus',stop?'Départs suspendus':'Situation');
+    setText('sectorAdviceTitle',stop?(stop.kind==='grève'?'Grève en cours':'Pause en cours'):
+      finished?'Partie arrêtée':'Aucun bac urgent');
+    setText('sectorAdviceTiming',stop?'Reprise à '+messageTime(stop.until)+'.':'');
+    return;
+  }
+  if (!ready) {
+    article.dataset.state='waiting';
+    const wait=advice.waiting;
+    setText('sectorAdviceStatus','Renfort pour '+sectorName(advice.target.id));
+    setText('sectorAdviceTitle','Aucun camion disponible');
+    setText('sectorAdviceTiming',wait?'Camion '+(wait.index+1)+' · '+wait.reason+
+      (wait.at!=null?' Au plus tôt '+messageTime(wait.at)+'.':''):'Les camions sont déjà affectés à ce secteur.');
+    return;
+  }
+  article.dataset.state='ready';
+  sectorProposal={index:advice.ready.index,area:advice.target.id};
+  setText('sectorAdviceStatus','Renfort conseillé');
+  setText('sectorAdviceTitle','Camion '+(advice.ready.index+1)+' → '+sectorName(advice.target.id));
+  setText('sectorAdviceTiming',advice.ready.reason);
+  for (const entry of advice.impact) {
+    const id=entry.id==='convention'?'impactConvention':'impactLecourbe';
+    setText(id,entry.before+' → '+entry.after+' en service');
+    $(id).dataset.change=String(Math.sign(entry.after-entry.before));
+  }
+}
+
 function updateSectors() {
   const truck=game.trucks[selected];
   const picker=$('sectorTruck');
@@ -2086,6 +2211,7 @@ function updateSectors() {
   const lecourbeOpen=sectors.isOpen(game,'lecourbe');
   $('lecourbeOffer').hidden=lecourbeOpen;
   $('lecourbeService').hidden=!lecourbeOpen;
+  $('pickLecourbe').hidden=!lecourbeOpen;
   const emptied=game.sectorService.emptied.length;
   $('sectorGoal').textContent=emptied===sectors.GOAL?'Objectif atteint · '+money(sectors.REWARD)+' reçus.':
     'Objectif mairie · '+emptied+'/'+sectors.GOAL+' bacs différents vidés.';
@@ -2093,6 +2219,7 @@ function updateSectors() {
   const reports=sectors.AREAS.filter(area=>sectors.isOpen(game,area.id))
     .map(area=>({id:area.id,...sectors.status(game,area.id)}));
   reports.sort((a,b)=>b.urgent/(b.staffed+1)-a.urgent/(a.staffed+1) || b.fill-a.fill);
+  updateSectorAdvice(reports);
   for (const report of reports) {
     const card=document.querySelector('[data-sector="'+report.id+'"]');
     const priority=report===reports[0] && report.urgent>0;
@@ -2107,9 +2234,8 @@ function updateSectors() {
       ? 'Camion'+(assigned.length===1?' ':'s ')+assigned.join(', ')+' · '+report.staffed+' en service'
       : 'Aucun camion affecté';
     if (coverage.textContent!==working) coverage.textContent=working;
-    const button=card.querySelector('[data-sector-assign]');
+    const button=$('sectorPicker').querySelector('[data-sector-assign="'+report.id+'"]');
     button.disabled=truck.sector===report.id && truck.auto;
-    button.textContent=button.disabled?'Camion '+(selected+1)+' affecté':'Affecter camion '+(selected+1);
   }
 }
 
@@ -2125,25 +2251,38 @@ function openLecourbe() {
   updateUI();
 }
 
+function assignSector(index,id) {
+  if (!sectors.isOpen(game,id)) return;
+  const truck=game.trucks[index];
+  truck.sector=id;
+  truck.auto=true;
+  notice('Camion '+(index+1)+' affecté à '+sectorName(id)+'.');
+  updateUI();
+}
+
 $('openLecourbe').onclick=openLecourbe;
+$('openSectorPicker').onclick=()=>$('sectorPicker').showModal();
+$('closeSectorPicker').onclick=()=>$('sectorPicker').close();
 $('sectorTruck').onchange=event=>selectTruck(Number(event.target.value));
 $('clearSector').onclick=()=>{
   game.trucks[selected].sector=null;
+  $('sectorPicker').close();
   updateUI();
 };
-
+$('sendRelief').onclick=()=>{
+  const proposal=sectorProposal;
+  updateSectors();
+  if (!proposal || proposal.index!==sectorProposal?.index || proposal.area!==sectorProposal?.area) {
+    return notice('La situation a changé. Vérifie le renfort proposé.');
+  }
+  assignSector(proposal.index,proposal.area);
+};
 for (const area of sectors.AREAS) {
   const card=document.querySelector('[data-sector="'+area.id+'"]');
-  for (const button of card.querySelectorAll('[data-sector-map]')) {
-    button.onclick=()=>focusOnMap(area.center,1.8);
-  }
-  card.querySelector('[data-sector-assign]').onclick=()=>{
-    if (!sectors.isOpen(game,area.id)) return;
-    const truck=game.trucks[selected];
-    truck.sector=area.id;
-    truck.auto=true;
-    notice('Camion '+(selected+1)+' affecté à '+area.name+'.');
-    updateUI();
+  card.querySelector('[data-sector-map]').onclick=()=>focusOnMap(area.center,1.8);
+  $('sectorPicker').querySelector('[data-sector-assign="'+area.id+'"]').onclick=()=>{
+    assignSector(selected,area.id);
+    $('sectorPicker').close();
   };
 }
 
@@ -2181,6 +2320,7 @@ function showPanel(button) {
 document.querySelectorAll('[data-open-page]').forEach(button=>{
   button.onclick=()=>openPage(button.dataset.openPage);
 });
+$('truckSector').addEventListener('click',()=>$('sectorPicker').showModal());
 document.querySelectorAll('[data-open-panel]').forEach(button=>{
   button.onclick=()=>showPanel(button);
 });

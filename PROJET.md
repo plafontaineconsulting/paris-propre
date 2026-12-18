@@ -214,6 +214,14 @@ Dans **Tournées**, le camion choisi indique son secteur et, pendant une transit
 
 Les essais Chrome ont vérifié le rythme, le délai après ouverture, la reprise des horaires et des réponses, les choix et leurs effets, la bannière et l’affectation des camions. Les deux cartes de secteur et les trois réponses du syndicat tiennent à 320 px sur le lien Wi-Fi. Safari sur iPhone reste à essayer.
 
+## v0.7.2 — Renfort conseillé
+
+Dans **Secteurs**, le jeu recommande une affectation vers le secteur le plus pressant. Il privilégie un véhicule libre ou qui laisse un autre camion en service dans son secteur d’origine, puis un véhicule qui peut atteindre le secteur plus rapidement. Les deux quartiers affichent leur effectif en service avant et après le transfert. L’affectation laisse le trajet engagé se terminer. **Affectations** ouvre un choix manuel, également accessible depuis **Tournées**.
+
+Si aucun renfort ne peut partir, l’écran affiche le premier départ estimable, avec le motif et l’heure de jeu au plus tôt. Les estimations tiennent compte du trajet, du retour au dépôt, du garage, de l’équipe et des interruptions. Quand le départ dépend d’une décision ou d’une intervention qui n’a pas d’horaire connu, l’écran affiche la condition à remplir.
+
+Les essais Chrome ont vérifié le choix du camion libre, le transfert du dernier camion du secteur d’origine, les délais de révision et de relève, la grève et l’absence d’équipe. Le tableau, l’impact et le bouton tiennent sans défilement à 320 × 568 et 390 × 640 sur le lien Wi-Fi. Une sauvegarde de la v0.7.1 a été reprise après mise à jour de la PWA. Safari sur iPhone reste à essayer.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : valider la répartition des camions sur Convention et Lecourbe avant d’étendre le service à d’autres secteurs. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.

@@ -35,5 +35,30 @@ window.Sectors=(()=>{
     return {urgent,fill,staffed};
   }
 
-  return {AREAS,GOAL,REWARD,forPoint,isOpen,recordEmpty,status};
+  function reinforcement(game,reports,evaluate) {
+    const target=reports[0];
+    if (!target?.urgent) return null;
+    const originOf=truck=>reports.find(report=>report.id===truck.sector);
+    const candidates=game.trucks.flatMap((truck,index)=>{
+      if (truck.sector===target.id && truck.auto) return [];
+      const source=originOf(truck);
+      const takesService=Boolean(source && truck.auto);
+      // Prefer free vehicles, then protect the last active truck in the other sector.
+      const cost=takesService?(source.staffed<=1?2:1):0;
+      return [{truck,index,cost,takesService,...evaluate(truck,index,target.id)}];
+    });
+    const ready=candidates.filter(item=>item.ready)
+      .sort((a,b)=>a.cost-b.cost || a.delay-b.delay || a.index-b.index)[0];
+    const waiting=candidates.filter(item=>!item.ready)
+      .sort((a,b)=>(a.at??Infinity)-(b.at??Infinity) || a.index-b.index)[0];
+    if (!ready) return {target,waiting};
+    const impact=AREAS.map(area=>{
+      const before=reports.find(report=>report.id===area.id).staffed;
+      const change=area.id===target.id?1:ready.takesService && ready.truck.sector===area.id?-1:0;
+      return {id:area.id,name:area.name,before,after:Math.max(0,before+change)};
+    });
+    return {target,ready,impact};
+  }
+
+  return {AREAS,GOAL,REWARD,forPoint,isOpen,recordEmpty,status,reinforcement};
 })();

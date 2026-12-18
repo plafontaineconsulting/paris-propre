@@ -337,7 +337,6 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 .sector-card [data-demand] {font-weight:750}
 .sector-card .actions {margin-top:7px}
 @media(max-width:520px) {
-  .sector-cards {grid-template-columns:1fr}
   .app-nav button {padding:3px 2px}
   .app-nav .icon-label {display:flex;flex-direction:column;gap:1px}
   .app-nav .p2-icon {width:19px;height:19px}
@@ -346,7 +345,6 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 .dispatch-sector {display:flex;align-items:center;gap:7px;min-width:0;color:#e5d7f9;font-size:11px}
 #truckSector {min-height:34px;padding:4px 8px;font-size:11px;background:#594491;color:#fff}
 #truckSectorRoute {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sector-switch {margin:0 0 5px}
 .mail-banner {position:fixed;z-index:20;left:50%;top:max(8px,env(safe-area-inset-top));
   width:min(430px,calc(100% - 16px));transform:translateX(-50%);display:flex;align-items:stretch;
   border:1px solid #c9b5ed;border-radius:15px;background:#fbf6ff;box-shadow:0 8px 26px #201b4155}
@@ -362,8 +360,45 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 
 @media(max-height:640px) {
   .sector-manager .page-title {margin-bottom:4px}
-  .sector-truck,.sector-switch {margin-bottom:4px}
+  .sector-truck {margin-bottom:4px}
   .sector-cards {gap:4px}
   .sector-card {padding:6px 8px}
   .sector-card .actions {margin-top:4px}
+}
+
+.sector-advice {display:grid;gap:6px;margin-bottom:8px;padding:10px 11px;border-radius:15px;
+  background:#e9f5ed;border:1px solid #b8d7c6;color:#233f36}
+.sector-advice[data-state=waiting] {background:#fff1df;border-color:#e4c49b;color:#583b24}
+.sector-advice[data-state=quiet] {background:#f1eafb;border-color:var(--line);color:var(--ink)}
+.advice-status {display:block;font-size:11px;font-weight:800}
+.advice-head h3 {margin:2px 0 0;font-size:18px}
+.sector-advice > p {margin:0;font-size:12px}
+.sector-advice > p:empty {display:none}
+.sector-impact {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}
+.sector-impact > div {background:#fff9;border:1px solid #b8d7c6;border-radius:8px;padding:4px 7px}
+.sector-impact dt {font-size:11px;font-weight:750}
+.sector-impact dd {margin:2px 0 0;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+.sector-impact dd[data-change="-1"] {color:#853819}
+.sector-impact dd[data-change="1"] {color:#12624b}
+#sendRelief {justify-self:stretch}
+.sector-heading button {min-width:44px;margin-left:auto;background:transparent;color:#4b3481;padding:3px 6px}
+.sector-card p {margin:2px 0}
+#sectorPicker {width:min(390px,calc(100% - 24px));padding:12px;border:1px solid #c9b5ed;
+  border-radius:17px;color:var(--ink);background:var(--cream);box-shadow:0 12px 32px #211a4a50}
+#sectorPicker:not([open]) {display:none}
+#sectorPicker::backdrop {background:#211a4a80}
+#sectorPicker .actions {margin-top:7px}
+#closeSectorPicker {min-width:44px}
+@media(max-height:640px) {
+  .sector-advice {padding:7px 8px;gap:4px;margin-bottom:5px}
+  .sector-heading h3 {font-size:15px}
+  .sector-heading [data-priority] {font-size:10px}
+}
+
+@media(max-width:520px) {
+  .sector-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 3px}
+  .sector-heading h3 {grid-column:1;grid-row:1;align-self:center;font-size:14px}
+  .sector-heading [data-priority] {grid-column:1/-1;grid-row:2;justify-self:start}
+  .sector-heading button {grid-column:2;grid-row:1}
+  .sector-card [data-demand] {font-size:12px}
 }
