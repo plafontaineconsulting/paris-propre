@@ -1,7 +1,7 @@
 
 'use strict';
 
-window.createDrivingView = function createDrivingView({canvas, overlay, onAction, onLoss}) {
+window.createDrivingView = function createDrivingView({canvas, overlay, onAction, onLoss, hasTruckTeam=()=>true}) {
   const {buildCityGeometry,detailedConventionBuildings,conventionCorner,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,length} = window.City3D;
   const camera = {yaw:.36, tilt:.92, distance:205};
   const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
@@ -93,7 +93,7 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
       const same=game.trucks.filter(t=>t.x===truck.x && t.y===truck.y);
       const offset=(same.indexOf(truck)-(same.length-1)/2)*29;
       const tone=window.FleetBudget.marker(game,truck);
-      const staffed=window.Crews.hasTeam(game,truck);
+      const staffed=hasTruckTeam(game,truck);
       const note=staffed?'':' · Sans équipe';
       const pin=marker('truck',i,'Suivre le camion '+(i+1)+' · '+tone.name+note,String(i+1),point(truck,10),tone.color,i===selected,offset);
       pin.dataset.staffed=String(staffed);

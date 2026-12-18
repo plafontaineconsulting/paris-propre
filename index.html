@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.6.2"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -209,7 +209,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.1</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.2</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -225,12 +225,17 @@
   <button data-open-page="cash"><span class="icon-label"><span class="p2-icon i-coins" aria-hidden="true"></span><span>Caisse</span></span></button>
 </nav>
 <div id="toast" class="toast" role="status"></div>
-<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js"></script><script src="finance.js"></script><script src="fleet-budget.js"></script><script src="service-mail.js"></script><script src="city-3d.js"></script><script src="drive-3d.js"></script><script>
+<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js"></script><script src="fleet-budget.js"></script><script src="service-mail.js"></script><script src="city-3d.js"></script><script src="drive-3d.js?v=0.6.2"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
 const fleetBudget=window.FleetBudget;
 const finance=window.Finance;
 const crews=window.Crews;
+// A recently updated page can still open with an older cached crews.js.
+const hasTruckTeam=crews.hasTeam ?? ((game,truck)=>{
+  const index=game.trucks.indexOf(truck);
+  return index>=0 && crews.SHIFTS.some((_,shift)=>crews.forSlot(game,index,shift));
+});
 const mail=window.ServiceMail;
 let openedMail=null, mailPage=0;
 const preciseMoney=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
@@ -514,7 +519,7 @@ function truckState(truck) {
   if (fleetBudget.inGarage(game,truck)) return 'En révision';
   if (fleetBudget.hasRevision(game,truck)) return 'Garage réservé';
   if (truck.target) return 'En tournée';
-  if (!crews.hasTeam(game,truck)) return 'Sans équipe';
+  if (!hasTruckTeam(game,truck)) return 'Sans équipe';
   if (!crews.active(game,truck)) return 'Équipe hors service';
   return truck.auto ? 'Collecte auto' : 'Au repos';
 }
@@ -552,7 +557,7 @@ function updateTruckPicker(group,ids,detailed) {
     const button=group.children[j];
     const truck=game.trucks[i];
     const state=truckState(truck), tone=fleetBudget.marker(game,truck);
-    const staffed=crews.hasTeam(game,truck);
+    const staffed=hasTruckTeam(game,truck);
     const staffNote=!staffed && state!=='Sans équipe'?' · Sans équipe':'';
     const name='Camion '+(i+1)+' · '+state+staffNote+' · '+Math.round(truck.condition)+' %, '+tone.name.toLowerCase();
     button.dataset.health=tone.key;
@@ -607,7 +612,7 @@ function updateUI() {
   const name='Camion '+(selected+1);
   $('quickTruck').textContent=name;
   const tone=fleetBudget.marker(game,truck);
-  const hasTeam=crews.hasTeam(game,truck);
+  const hasTeam=hasTruckTeam(game,truck);
   const inactive=hasTeam && !crews.active(game,truck) && !truck.target;
   const quickCrew=$('quickCrew');
   quickCrew.hidden=hasTeam && !inactive;
@@ -869,7 +874,7 @@ function updateCrews(truck) {
     }
   });
   $('crewStatus').textContent='Deux créneaux de suite au maximum · '+money(crews.WAGE_PER_HOUR)+' / h.';
-  if (!crews.hasTeam(game,truck)) $('truckDetail').textContent+=' · sans équipe';
+  if (!hasTruckTeam(game,truck)) $('truckDetail').textContent+=' · sans équipe';
   else if (!crews.active(game,truck) && !truck.target) $('truckDetail').textContent+=' · équipe hors service';
 }
 
@@ -968,7 +973,7 @@ function drawTruck(t, i) {
     ctx.stroke();
     label(String(i+1),badge.x,badge.y+3,active?15:12,'#fff');
   }
-  if (!crews.hasTeam(game,t)) {
+  if (!hasTruckTeam(game,t)) {
     const warning={x:badge.x+radius-1,y:badge.y-radius+1};
     circle(warning,6,'#ffe0a2','#5b3e20');
     label('!',warning.x,warning.y+3,9,'#69401a');
@@ -1264,7 +1269,7 @@ function setDriving(enabled) {
   if (enabled) {
     try {
       drivingView ??= window.createDrivingView({
-        canvas:drivingCanvas, overlay:drivingLayer,
+        canvas:drivingCanvas, overlay:drivingLayer, hasTruckTeam,
         onAction(kind,id) {
           if (kind === 'truck') return selectTruck(id);
           assign(game.trucks[selected],kind,id);
@@ -1325,7 +1330,7 @@ $('center').onclick=()=>{
 };
 $('auto').onclick=()=>{
   const truck=game.trucks[selected];
-  if (!crews.hasTeam(game,truck)) return openSelectedPlanning();
+  if (!hasTruckTeam(game,truck)) return openSelectedPlanning();
   truck.auto=!truck.auto;
   updateUI();
 };

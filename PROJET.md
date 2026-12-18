@@ -154,6 +154,12 @@ Dans **Tournées**, le camion sélectionné affiche **Sans équipe** lorsqu’au
 
 Les essais Chrome à 390 et 500 px ont vérifié le signalement d’un camion acheté, la liste des camions, l’accès à son planning et la mise à jour après affectation sur un autre créneau. La lisibilité sur iPhone reste à confirmer.
 
+## v0.6.2 — Démarrage avec une ancienne copie en cache
+
+Le propriétaire a signalé un plan vide et les camions absents au démarrage sur iPhone. Le symptôme a été reproduit dans Chrome en servant la page v0.6.1 avec le module d’équipes v0.6 encore en cache : le démarrage échouait avant le premier rendu. Le calcul du statut d’affectation utilise les fonctions déjà présentes si le module est ancien. La page référence les fichiers modifiés avec une URL versionnée. Le cache PWA recharge ses fichiers lors de l’installation.
+
+Sous Chrome, l’essai avec l’ancien module affiche le vrai plan et les deux camions. Le lien Wi-Fi a été testé en format mobile jusqu’au départ en collecte. La mise à jour de la PWA de v0.6.1 à v0.6.2 a été vérifiée sur un serveur de test local, avec reprise d’une sauvegarde puis chargement hors ligne. Les tests à 390 et 500 px ont aussi été relancés. Safari sur iPhone reste à vérifier.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.

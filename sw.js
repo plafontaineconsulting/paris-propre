@@ -1,13 +1,13 @@
-const CACHE = 'ppp-shell-v21';
+const CACHE = 'ppp-shell-v22';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './data/convention.js', './data/convention-block.js',
   './scene-3d.html', './scene-3d.css', './scene-3d.js',
-  './city-3d.js', './traffic.js', './fleet-budget.js', './service-mail.js', './finance.js', './crews.js', './drive-3d.js', './drive-3d.css', './app-ui.css', './ui/plan-p2.png'
+  './city-3d.js', './traffic.js', './fleet-budget.js', './service-mail.js', './finance.js', './crews.js?v=0.6.2', './drive-3d.js?v=0.6.2', './drive-3d.css', './app-ui.css?v=0.6.2', './ui/plan-p2.png'
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES))
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(url=>new Request(url,{cache:'reload'}))))
     .then(() => self.skipWaiting()));
 });
 

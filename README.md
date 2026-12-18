@@ -1,6 +1,6 @@
 # Paris Propre !
 
-Jeu jouable v0.6.1 avec le plan P2 des rues de Convention, le suivi 3D et la gestion du service de collecte.
+Jeu jouable v0.6.2 avec le plan P2 des rues de Convention, le suivi 3D et la gestion du service de collecte.
 
 1. Ouvrir `index.html`. Dans **Tournées**, choisir le camion avec les boutons numérotés sous le plan ou en touchant son repère. Au-delà de deux camions, le bouton **···** ouvre la flotte disponible sur la carte. Le plan se recentre sur le camion choisi sans changer le zoom. Les repères et boutons montrent l’état du véhicule : vert, ambre, rose ou violet s’il est immobilisé. Toucher ensuite une poubelle ou **Collecte auto**. Un camion **Sans équipe** porte un **!**. Toucher **Affecter** pour ouvrir son planning. **Au dépôt** vide le camion et fait le plein.
 2. Toucher l’horloge pour mettre en pause ou accélérer. Depuis la carte, pincer pour zoomer, toucher **3D** pour suivre le camion sélectionné, ou la loupe pour chercher une rue. **Menu** contient les commandes de rotation et de relief.
