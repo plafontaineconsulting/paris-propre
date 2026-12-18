@@ -174,6 +174,14 @@ Dans **Caisse › Achats**, la réparation express à 650 € redémarre immédi
 
 Les essais Chrome à 390 et 500 px ont vérifié deux réservations, la collecte pendant l’attente, l’ordre de passage, le trajet jusqu’au point de panne et le retour, le repère sur le plan, les paiements, le dépannage gratuit et la reprise avec une dépanneuse en route. Un essai sur le lien Wi-Fi a confirmé la visibilité des commandes. La mise à jour de la PWA et la reprise d’une réservation de la v0.6.3 ont été vérifiées sur un serveur de test local. Safari sur iPhone reste à essayer.
 
+## v0.6.5 — Réorientation et demandes de collecte
+
+Toucher une poubelle sur le plan ou en 3D ouvre sa fiche. **Envoyer camion** réoriente le camion sélectionné dès la commande. L’équipage termine le tronçon déjà engagé avant de suivre le nouvel itinéraire. Le départ tient compte du carburant nécessaire pour regagner le dépôt, de la place dans la benne, de l’équipe, d’une immobilisation et des interruptions de service. La loupe localise les poubelles par numéro et recentre le plan sur la fiche.
+
+**Le plus proche** choisit le camion disponible qui peut arriver le plus vite selon les rues et les bouchons. Si aucun ne peut partir, la demande reste en attente et peut déclencher un passage au dépôt pour vider la benne ou faire le plein. Les demandes sont sauvegardées et restent ouvertes jusqu’au vidage. Les ordres manuels peuvent remplacer un trajet et la file évite de dévier sans nouvelle instruction un camion déjà engagé sur une demande prioritaire.
+
+Les essais Chrome à 390 et 500 px ont vérifié le changement d’itinéraire sur un tronçon en cours, les sens uniques, le refus si le carburant manque, la recherche, la fiche en 3D, le choix du camion et le départ après vidage des bennes. Les demandes ont été restaurées depuis une sauvegarde. Safari sur iPhone reste à essayer.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.

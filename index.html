@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.6.4"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.6.5"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -26,7 +26,7 @@
       <canvas id="drive-map" hidden aria-label="Vue 3D de la tournée en cours"></canvas>
       <div id="drive-layer" hidden></div>
       <div class="map-toolbar">
-        <button data-open-page="search" aria-label="Chercher une rue" title="Chercher une rue"><span class="p2-icon i-search" aria-hidden="true"></span></button>
+        <button data-open-page="search" aria-label="Chercher une poubelle" title="Chercher une poubelle"><span class="p2-icon i-search" aria-hidden="true"></span></button>
         <div class="map-views" aria-label="Vue de la carte">
           <button id="planView" class="selected" aria-pressed="true">Plan</button>
           <button id="driveView" aria-label="Suivre en 3D" aria-pressed="false">3D</button>
@@ -38,13 +38,21 @@
         <button id="minus" aria-label="Dézoomer">−</button>
         <button id="center" aria-label="Recentrer" title="Recentrer">⌖</button>
       </div>
-      <div class="tag" id="hint">Touche une poubelle pour la collecter.</div>
+      <div class="tag" id="hint">Touche une poubelle pour choisir un camion.</div>
       <a id="mapCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
       <button id="drawerBackdrop" tabindex="-1" aria-label="Fermer la liste des camions" hidden></button>
       <div class="truck-drawer" id="truckDrawer" aria-labelledby="truckDrawerTitle" role="dialog" hidden>
         <div class="drawer-head"><h3 id="truckDrawerTitle">Choisir un camion</h3><button id="closeTruckDrawer">Fermer</button></div>
         <div id="truckList"></div>
       </div>
+      <section id="binPanel" class="bin-panel" aria-labelledby="binTitle" hidden>
+        <div class="bin-heading"><strong id="binTitle"></strong><button id="closeBin" aria-label="Fermer la fiche poubelle">×</button></div>
+        <p id="binStatus" role="status"></p>
+        <div class="actions">
+          <button id="sendSelected"></button>
+          <button id="sendClosest" class="primary">Le plus proche</button>
+        </div>
+      </section>
       <div class="intro" id="intro" hidden>
         <span>06 h 00 · Convention</span>
         <strong>Prise de service</strong>
@@ -209,9 +217,9 @@
 
   <section class="workspace manage-workspace" data-page="search" hidden aria-labelledby="searchTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="searchTitle">Chercher une rue</h2></div>
+      <div class="page-title"><h2 id="searchTitle">Chercher une poubelle</h2></div>
       <section class="panel">
-        <div class="searchrow"><input id="street" placeholder="Ex. Vaugirard" aria-label="Nom de rue"><button id="find" class="primary">Chercher</button></div>
+        <div class="searchrow"><select id="binSearch" aria-label="Numéro de poubelle"></select><button id="find" class="primary">Localiser</button></div>
       </section>
       <button data-open-page="map">Retour à la carte</button>
     </div>
@@ -219,7 +227,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.4</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.5</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -251,6 +259,7 @@ let openedMail=null, mailPage=0;
 const preciseMoney=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
 const tonnes=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
 let purchaseReview=false;
+let selectedBin=null;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y); const money=n=>Math.round(n).toLocaleString('fr-FR')+' €';
 let map, mode='demo', game, selected=0, speed=1, angle=0, zoom=1, pan={x:0,y:0}, view={w:1,h:1,k:1}, hit=[], toastTimer, last=performance.now(), uiAt=0;
 function seeded(seed){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
@@ -296,7 +305,7 @@ function depotForMap() {
 function path(a,b,jam=null) {
   return window.Traffic.findRoute(map.adj,a,b,jam);
 }
-function newGame(){let depot=depotForMap();let candidates=map.nodes.map((n,i)=>i).filter(i=>i!==depot&&map.adj[i].length>0).sort((a,b)=>dist(map.nodes[b],map.nodes[depot])-dist(map.nodes[a],map.nodes[depot]));let bins=[],rnd=seeded(98);for(const i of candidates){if(bins.length>=22)break;if(bins.some(b=>dist(map.nodes[b.node],map.nodes[i])<58)||path(depot,i)===null||path(i,depot)===null)continue;bins.push({node:i,amount:35+rnd()*60})}if(!bins.length)throw Error('Réseau non accessible');game={budget:fleetBudget.STARTING_BUDGET,happy:80,collected:0,time:0,depot,bins,trucks:[],event:'Bienvenue ! Les premières poubelles vous attendent.',logs:[],nextEvent:50,nextJam:16,jam:null,jamCount:0};fleetBudget.prepare(game);finance.prepare(game);mail.prepare(game);openedMail=null;mailPage=0;purchaseReview=false;selected=0;addTruck(false);addTruck(false);crews.prepare(game);speed=1;syncSpeed();fit();updateUI()}
+function newGame(){showBin(null);let depot=depotForMap();let candidates=map.nodes.map((n,i)=>i).filter(i=>i!==depot&&map.adj[i].length>0).sort((a,b)=>dist(map.nodes[b],map.nodes[depot])-dist(map.nodes[a],map.nodes[depot]));let bins=[],rnd=seeded(98);for(const i of candidates){if(bins.length>=22)break;if(bins.some(b=>dist(map.nodes[b.node],map.nodes[i])<58)||path(depot,i)===null||path(i,depot)===null)continue;bins.push({node:i,amount:35+rnd()*60})}if(!bins.length)throw Error('Réseau non accessible');game={binRequests:[],budget:fleetBudget.STARTING_BUDGET,happy:80,collected:0,time:0,depot,bins,trucks:[],event:'Bienvenue ! Les premières poubelles vous attendent.',logs:[],nextEvent:50,nextJam:16,jam:null,jamCount:0};fleetBudget.prepare(game);finance.prepare(game);mail.prepare(game);openedMail=null;mailPage=0;purchaseReview=false;selected=0;addTruck(false);addTruck(false);crews.prepare(game);speed=1;syncSpeed();fit();updateUI()}
 function addTruck(pay,price=fleetBudget.TRUCK_COST) {
   if (game.trucks.length>=fleetBudget.MAX_TRUCKS) {notice('Maximum de 5 camions.');return false;}
   if (pay && (game.happy<=0 || game.budget<price)) {notice('Budget insuffisant pour cet achat.');return false;}
@@ -349,31 +358,107 @@ function nextGarageTruck() {
   }
 }
 
+function collectionBlock(truck) {
+  if (fleetBudget.isStopped(game,truck)) return 'Camion immobilisé pour dépannage.';
+  if (fleetBudget.inGarage(game,truck)) return 'Camion en révision.';
+  if (nextGarageTruck()===truck) return 'Ce camion doit rentrer pour sa révision.';
+  if (mail.blocked(game)) return 'Aucun nouveau départ : '+game.mail.stop.kind+' en cours.';
+  if (!crews.active(game,truck) || crews.needsReturn(game,truck)) return 'Aucune équipe ne peut partir maintenant.';
+  return '';
+}
+
+function collectionPlan(truck,index,redirect=false) {
+  const block=collectionBlock(truck);
+  if (block) return {error:block};
+  if (!redirect && (truck.route.length || truck.target)) return {error:'Ce camion est déjà en tournée.'};
+  if (truck.load>=100) return {error:'Camion plein : retour au dépôt.'};
+  // Finish the road segment already entered before taking the new route.
+  const next=truck.route[0];
+  const moving=next!==undefined && dist(truck,map.nodes[truck.node])>.01;
+  const from=moving?next:truck.node;
+  const autonomy=finance.metresLeft(truck)-(moving?dist(truck,map.nodes[from]):0);
+  const rest=fuelSafeRoute(from,game.bins[index].node,autonomy);
+  if (!rest) return {error:'Carburant insuffisant pour la collecte et le retour.'};
+  return {route:moving?[from,...rest]:rest};
+}
+
+function startCollection(truck,index,route,manual=false) {
+  truck.route=route;
+  truck.target={kind:'bin',idx:index,manual};
+  truck.returnRequested=false;
+  if (route.length) truck.driver=game.crews.indexOf(crews.active(game,truck));
+}
+
 function assign(truck,kind,index,quiet=false,endOfShift=false) {
   const reject=message=>{
     if (!quiet) notice(message);
     return false;
   };
+  if (kind==='bin') {
+    const plan=collectionPlan(truck,index);
+    if (plan.error) return reject(plan.error);
+    startCollection(truck,index,plan.route);
+    if (!quiet) notice('Collecte programmée.');
+    return true;
+  }
   if (fleetBudget.isStopped(game,truck)) return reject('Ce camion est immobilisé pour dépannage.');
   if (fleetBudget.inGarage(game,truck)) return reject('Ce camion est en révision.');
-  if (kind==='bin' && nextGarageTruck()===truck) return reject('Ce camion doit rentrer pour sa révision.');
   if (truck.route.length || truck.target) return reject('Ce camion est déjà en tournée.');
-  if (kind==='bin' && mail.blocked(game)) return reject('Aucun nouveau départ : '+game.mail.stop.kind+' en cours.');
-  if (kind==='bin' && truck.load>=100) return reject('Camion plein : retour au dépôt.');
   const crew=crews.active(game,truck);
-  const noDrive=kind==='depot' && truck.node===game.depot;
-  const returningDriver=kind==='depot' && (endOfShift || crews.needsReturn(game,truck)) && crews.driver(game,truck);
-  if (!noDrive && !returningDriver && (!crew || crews.needsReturn(game,truck))) {
+  const returningDriver=(endOfShift || crews.needsReturn(game,truck)) && crews.driver(game,truck);
+  if (truck.node!==game.depot && !returningDriver && (!crew || crews.needsReturn(game,truck))) {
     return reject('Aucune équipe ne peut partir maintenant. Vérifie les créneaux de ce camion.');
   }
-  const goal=kind==='depot' ? game.depot : game.bins[index].node;
-  const route=fuelSafeRoute(truck.node,goal,finance.metresLeft(truck));
-  if (!route) return reject('Autonomie insuffisante pour ce trajet et le retour. Fais le plein au dépôt.');
+  const route=fuelSafeRoute(truck.node,game.depot,finance.metresLeft(truck));
+  if (!route) return reject('Autonomie insuffisante pour revenir au dépôt.');
   truck.route=route;
   truck.target={kind,idx:index};
   if (route.length) truck.driver=game.crews.indexOf(returningDriver || crew);
-  if (!quiet) notice(kind==='bin'?'Collecte programmée.':'Retour au dépôt.');
+  if (!quiet) notice('Retour au dépôt.');
   return true;
+}
+
+function headingToBin(index) {
+  return game.trucks.find(truck=>truck.target?.kind==='bin' && truck.target.idx===index && !fleetBudget.isStopped(game,truck));
+}
+
+function closestForBin(index,override=false) {
+  let closest=null;
+  for (const truck of game.trucks) {
+    if (truck.returnRequested || truck.target?.kind==='depot' || (!override && truck.target?.manual)) continue;
+    const {route}=collectionPlan(truck,index,true);
+    if (!route) continue;
+    let position=truck, node=truck.node, time=0;
+    for (const next of route) {
+      time+=dist(position,map.nodes[next])/window.Traffic.speedFactor(game.jam,node,next);
+      position=map.nodes[next];
+      node=next;
+    }
+    if (!closest || time<closest.time) closest={truck,route,time};
+  }
+  return closest;
+}
+
+function dispatchWaitingBins() {
+  if (!game.binRequests.length || game.time<(game.nextBinCheck??0)) return;
+  game.nextBinCheck=game.time+1;
+  for (const index of game.binRequests) {
+    if (headingToBin(index)) continue;
+    const choice=closestForBin(index);
+    if (choice) {
+      startCollection(choice.truck,index,choice.route,true);
+      log('Poubelle '+(index+1)+' · Camion '+(game.trucks.indexOf(choice.truck)+1)+' en route.');
+      continue;
+    }
+    // A parked truck can prepare for the request by unloading or refuelling.
+    if (game.trucks.some(truck=>truck.target?.kind==='depot' || truck.returnRequested)) continue;
+    if (!fuelSafeRoute(game.depot,game.bins[index].node,finance.metresLeft({fuel:finance.TANK}))) continue;
+    for (const truck of game.trucks) {
+      if (truck.target || truck.route.length || collectionBlock(truck)) continue;
+      if (truck.load<=0 && truck.fuel>=finance.TANK-.01) continue;
+      if (assign(truck,'depot',0,true)) break;
+    }
+  }
 }
 
 function requestDepot(truck) {
@@ -403,6 +488,7 @@ function arrive(truck) {
     const bin=game.bins[target.idx];
     const collected=Math.min(100-truck.load,bin.amount);
     bin.amount-=collected;
+    if (bin.amount<.001) game.binRequests=game.binRequests.filter(index=>index!==target.idx);
     truck.load+=collected;
     game.collected+=collected*10;
     finance.post(game,'collecte',collected*1.1);
@@ -527,6 +613,7 @@ function tick(dt) {
   if (next && fleetBudget.enterGarage(game,next)) {
     log('Camion '+(game.trucks.indexOf(next)+1)+' entré au garage.');
   }
+  dispatchWaitingBins();
   let metres=0;
   for (const truck of game.trucks) {
     if (fleetBudget.isStopped(game,truck) || fleetBudget.inGarage(game,truck)) continue;
@@ -650,6 +737,7 @@ function setTruckDrawer(open,restoreFocus=false) {
 
 function updateUI() {
   if (!game) return;
+  updateBinPanel();
   $('budget').textContent=money(game.budget);
   $('cashHeading').textContent=money(game.budget)+' en caisse';
   $('collected').textContent=tonnes.format(game.collected/1000)+' t';
@@ -1287,7 +1375,19 @@ function draw(now=performance.now()) {
 game.trucks.forEach((truck, i) => { if (i !== selected) drawTruckRoute(truck, false); });
 drawTruckRoute(game.trucks[selected], true);
 drawStreetLabels();
-let dp=project(map.nodes[game.depot]);circle(dp,12,'#405f69','#fff');label('D',dp.x,dp.y+4,12,'white');hit.push({kind:'depot',x:dp.x,y:dp.y,r:16});for(let i=0;i<game.bins.length;i++){let b=game.bins[i],p=project(map.nodes[b.node]);let c=b.amount>80?'#d75b45':b.amount>45?'#f3b347':'#2b9471';circle(p,9,c,'#fffdf5');label(Math.round(b.amount),p.x,p.y+3,8,b.amount>45&&b.amount<=80?'#40342c':'white');hit.push({kind:'bin',i,x:p.x,y:p.y,r:13})}
+const depot=project(map.nodes[game.depot]);
+circle(depot,12,'#405f69','#fff');
+label('D',depot.x,depot.y+4,12,'white');
+hit.push({kind:'depot',x:depot.x,y:depot.y,r:16});
+for (const [i,bin] of game.bins.entries()) {
+  const point=project(map.nodes[bin.node]);
+  const color=bin.amount>80?'#d75b45':bin.amount>45?'#f3b347':'#2b9471';
+  if (selectedBin===i || game.binRequests.includes(i)) circle(point,12,'#ffc460','#653619');
+  circle(point,9,color,'#fffdf5');
+  label(Math.round(bin.amount),point.x,point.y+3,8,bin.amount>45&&bin.amount<=80?'#40342c':'white');
+  if (zoom>=1.8 || selectedBin===i) label('#'+(i+1),point.x,point.y-13,9,'#362557');
+  hit.push({kind:'bin',i,x:point.x,y:point.y,r:13});
+}
 game.trucks.forEach((truck, i) => { if (i !== selected) drawTruck(truck, i); });
 drawTruck(game.trucks[selected], selected);
 drawTow();
@@ -1341,7 +1441,7 @@ function dispatchAt(kind,index) {
   if (kind==='truck') return selectTruck(index);
   const truck=game.trucks[selected];
   if (kind==='depot') requestDepot(truck);
-  else assign(truck,kind,index);
+  else showBin(index);
   updateUI();
 }
 
@@ -1427,7 +1527,7 @@ function setDriving(enabled) {
   $('driveView').classList.toggle('selected',enabled);
   $('hint').textContent=enabled
     ? 'Glisse pour tourner la vue.'
-    : 'Touche une poubelle pour la collecter.';
+    : 'Touche une poubelle pour choisir un camion.';
   $('center').setAttribute('aria-label',enabled?'Recentrer 3D':'Recentrer');
   $('center').title=enabled?'Recentrer 3D':'Recentrer';
 }
@@ -1561,22 +1661,67 @@ function selectDistrict(kind) {
 $('real').onclick = () => selectDistrict('real');
 $('demo').onclick = () => selectDistrict('demo');
 
-function normalizeStreet(text) {
-  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+function showBin(index) {
+  selectedBin=index;
+  $('binPanel').hidden=index===null;
+  if (index!==null) updateBinPanel();
 }
-function findStreet() {
-  const query = normalizeStreet($('street').value);
-  if (!query) return;
-  const matches = map.edges.filter(edge => normalizeStreet(edge.name).includes(query));
-  const exact = matches.find(edge => normalizeStreet(edge.name) === query);
-  const name = exact?.name ?? matches[0]?.name;
-  if (!name) return notice('Rue non trouvée dans ce secteur.');
-  const segments = matches.filter(edge => edge.name === name);
-  const edge = segments[Math.floor(segments.length / 2)];
-  const a = map.nodes[edge.a], b = map.nodes[edge.b];
-  focusOnMap({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
-  notice(name);
+
+function updateBinPanel() {
+  if (selectedBin===null) return;
+  const bin=game.bins[selectedBin];
+  const assigned=headingToBin(selectedBin);
+  const title='Poubelle '+(selectedBin+1)+' · '+Math.round(bin.amount)+' %';
+  const status=assigned?'Camion '+(game.trucks.indexOf(assigned)+1)+' en route.':
+    game.binRequests.includes(selectedBin)?'Collecte en attente · dès qu’un camion peut intervenir.':'';
+  if ($('binTitle').textContent!==title) $('binTitle').textContent=title;
+  if ($('binStatus').textContent!==status) $('binStatus').textContent=status;
+  $('binStatus').hidden=!status;
+  $('sendSelected').textContent='Envoyer camion '+(selected+1);
 }
+
+function sendBin(index,preferClosest) {
+  const assigned=headingToBin(index);
+  const truck=game.trucks[selected];
+  if (assigned && (preferClosest || assigned!==truck)) {
+    if (preferClosest && !game.binRequests.includes(index)) game.binRequests.push(index);
+    return notice('Le camion '+(game.trucks.indexOf(assigned)+1)+' est déjà en route.');
+  }
+  if (preferClosest) {
+    const choice=closestForBin(index,true);
+    if (!game.binRequests.includes(index)) game.binRequests.push(index);
+    if (choice) {
+      startCollection(choice.truck,index,choice.route,true);
+      notice('Camion '+(game.trucks.indexOf(choice.truck)+1)+' envoyé.');
+    } else {
+      game.nextBinCheck=0;
+      notice('Collecte prévue dès qu’un camion peut intervenir.');
+    }
+  } else {
+    const plan=collectionPlan(truck,index,true);
+    if (plan.error) return notice(plan.error);
+    startCollection(truck,index,plan.route,true);
+    notice('Camion '+(selected+1)+' envoyé.');
+  }
+  updateUI();
+}
+
+$('closeBin').onclick=()=>showBin(null);
+$('sendSelected').onclick=()=>sendBin(selectedBin,false);
+$('sendClosest').onclick=()=>sendBin(selectedBin,true);
+
+function updateBinSearch() {
+  $('binSearch').replaceChildren(...game.bins.map((bin,index)=>
+    new Option('Poubelle '+(index+1)+' · '+Math.round(bin.amount)+' %',index)));
+}
+
+function findBin() {
+  const index=Number($('binSearch').value);
+  if (!game.bins[index]) return;
+  focusOnMap(map.nodes[game.bins[index].node]);
+  showBin(index);
+}
+
 function focusOnMap(point) {
   followsTow=false;
   truckPan=null;
@@ -1594,10 +1739,7 @@ $('focusTraffic').onclick=()=>{
   focusOnMap(game.jam.center);
   notice('Bouchon simulé · '+game.jam.name);
 };
-$('find').onclick = findStreet;
-$('street').addEventListener('keydown', event => {
-  if (event.key === 'Enter') findStreet();
-});
+$('find').onclick=findBin;
 function saveKey() {
   return mode === 'demo' ? 'ppp-save-01' : 'ppp-save-' + map.id;
 }
@@ -1614,6 +1756,9 @@ $('restore').onclick = () => {
     const saved = JSON.parse(localStorage.getItem(saveKey()));
     if (!saved || saved.mode !== mode) return notice('Aucune sauvegarde pour ce quartier.');
     game = saved.game;
+    game.binRequests ??= [];
+    game.nextBinCheck=0;
+    showBin(null);
     game.jam ??= null;
     game.jamCount ??= 0;
     game.nextJam ??= game.time+16;
@@ -1644,6 +1789,8 @@ function setSpeedMenu(open) {
 }
 
 function openPage(page) {
+  if (page!=='map') showBin(null);
+  if (page==='search') updateBinSearch();
   for (const screen of document.querySelectorAll('[data-page]')) screen.hidden=screen.dataset.page!==page;
   for (const tab of document.querySelectorAll('.app-nav [data-open-page]')) {
     if (tab.dataset.openPage===page) tab.setAttribute('aria-current','page');

@@ -290,3 +290,12 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 .garage-queue {display:grid;gap:4px;padding-left:22px;margin:6px 0;font-size:13px}
 .garage-queue li::marker {color:#116752;font-weight:750}
 #truckRevisionStatus {margin:5px 0}
+
+.bin-panel {position:absolute;z-index:5;left:8px;right:61px;bottom:25px;max-width:330px;
+  padding:8px 10px;border:1px solid #d6c3e6;border-radius:13px;background:#fff9eb;color:#2d204d;
+  box-shadow:0 6px 20px #211a4a45}
+.bin-heading {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.bin-heading button {min-width:36px;padding:2px 6px}
+.bin-panel p {margin:3px 0 6px;font-size:12px}
+.bin-panel .actions button {flex:1;padding-inline:5px}
+#binSearch {min-width:0;flex:1;padding:7px;border:1px solid #c1afcf;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
