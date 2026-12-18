@@ -173,12 +173,7 @@ document.addEventListener('visibilitychange',() => {
   if (!document.hidden && render && !gl.isContextLost()) request=requestAnimationFrame(frame);
 });
 
-const {setDistance,setRotation}=cameraControls(canvas,camera);
-$('orbit').onclick=()=>{
-  const rotate=$('orbit').getAttribute('aria-pressed')!=='true';
-  $('orbit').setAttribute('aria-pressed',String(rotate));
-  setRotation(rotate);
-};
+const setDistance=cameraControls(canvas,camera);
 $('near').onclick=() => setDistance(camera.distance*.8);
 $('far').onclick=() => setDistance(camera.distance/.8);
 function preset(close) {

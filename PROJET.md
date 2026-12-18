@@ -247,6 +247,12 @@ Le propriétaire a mesuré 30 images/s sur son iPhone avec le décor enrichi. Da
 
 Chrome a vérifié le déplacement horizontal et vertical dans les deux scènes, le pincement, la rotation, le clavier et la reprise du suivi. Le plan 2D reste déplaçable. Les liens Wi-Fi servent la v0.7.4. Les nouveaux gestes restent à essayer sur l’iPhone physique.
 
+## v0.7.5 — Gestes 3D à un et deux doigts
+
+Dans le suivi 3D et la scène d’essai, glisser à un doigt déplace la vue. À deux doigts, faire pivoter le geste tourne la carte et pincer ou écarter règle le zoom. Les deux mouvements se combinent. Quand un doigt se lève, le doigt restant reprend le déplacement. Le recentrage retrouve le camion dans **Tournées**.
+
+Les essais Chrome à 390 et 500 px ont vérifié le déplacement, la rotation et le zoom combinés, ainsi que le passage de deux doigts à un seul. Les liens Wi-Fi servent la v0.7.5. Le geste reste à essayer sur l’iPhone physique.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : valider la répartition des camions sur Convention et Lecourbe avant d’étendre le service à d’autres secteurs. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.

@@ -678,7 +678,7 @@ function resizeCanvas(canvas,gl) {
 function cameraControls(canvas,camera,onPan=()=>{}) {
   const setDistance=distance => {camera.distance=clamp(distance,85,480);};
   const pointers=new Map();
-  let rotating=false;
+  let gesture=null;
 
   function groundAt(point,width,height) {
     const pose=cameraPose(camera,width,height);
@@ -713,42 +713,53 @@ function cameraControls(canvas,camera,onPan=()=>{}) {
     return {x:event.clientX-bounds.left,y:event.clientY-bounds.top};
   }
 
+  function fingerPair() {
+    const [a,b]=pointers.values();
+    return {span:length(a,b),angle:Math.atan2(b.y-a.y,b.x-a.x)};
+  }
+
   canvas.addEventListener('pointerdown',event => {
     if (event.button!==0 || pointers.size===2) return;
     canvas.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId,canvasPoint(event));
+    if (pointers.size===2) gesture={...fingerPair(),distance:camera.distance,yaw:camera.yaw};
   });
   canvas.addEventListener('pointermove',event => {
     const old=pointers.get(event.pointerId);
     if (!old) return;
     const point=canvasPoint(event);
-    if (pointers.size===2) {
-      const [a,b]=pointers.values();
-      const other=a===old?b:a;
-      setDistance(camera.distance*Math.max(1,length(old,other))/Math.max(1,length(point,other)));
-    } else if (rotating) {
-      camera.yaw-=(point.x-old.x)*.009;
-      camera.tilt=clamp(camera.tilt+(point.y-old.y)*.006,.4,1.38);
-    } else {
-      translate(old,point);
-    }
     pointers.set(event.pointerId,point);
+    if (pointers.size===1) {
+      translate(old,point);
+      return;
+    }
+    const pair=fingerPair();
+    // Distance and angle share one baseline, so a pinch can also turn the map.
+    setDistance(gesture.distance*Math.max(12,gesture.span)/Math.max(12,pair.span));
+    if (gesture.span>=12 && pair.span>=12) camera.yaw=gesture.yaw+pair.angle-gesture.angle;
   });
   for (const name of ['pointerup','pointercancel','lostpointercapture']) {
-    canvas.addEventListener(name,event => pointers.delete(event.pointerId));
+    canvas.addEventListener(name,event => {
+      if (pointers.delete(event.pointerId)) gesture=null;
+    });
   }
   canvas.addEventListener('wheel',event => {
     event.preventDefault();
     setDistance(camera.distance*Math.exp(event.deltaY*.001));
   },{passive:false});
   canvas.addEventListener('keydown',event=>{
+    if (event.shiftKey && (event.key==='ArrowLeft' || event.key==='ArrowRight')) {
+      event.preventDefault();
+      camera.yaw+=(event.key==='ArrowLeft'?-1:1)*Math.PI/8;
+      return;
+    }
     const delta={ArrowLeft:[36,0],ArrowRight:[-36,0],ArrowUp:[0,36],ArrowDown:[0,-36]}[event.key];
     if (!delta) return;
     event.preventDefault();
     const centre={x:canvas.clientWidth/2,y:canvas.clientHeight/2};
     translate(centre,{x:centre.x+delta[0],y:centre.y+delta[1]});
   });
-  return {setDistance,setRotation:value=>{rotating=value;}};
+  return setDistance;
 }
 
 return {length,clamp,buildCityGeometry,detailedConventionBuildings,conventionCorner,createRenderer,cameraPose,projectPoint,resizeCanvas,cameraControls,defaultCamera};

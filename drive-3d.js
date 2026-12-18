@@ -9,7 +9,7 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
   if (!gl) return null;
 
   let followedTruck=null, freeCenter=null;
-  const {setDistance,setRotation}=cameraControls(canvas,camera,()=>{
+  const setDistance=cameraControls(canvas,camera,()=>{
     if (followedTruck && !freeCenter) freeCenter={x:followedTruck.x,y:followedTruck.y};
   });
   function followTruck() {
@@ -139,7 +139,7 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
   }
 
   return {
-    useMap, draw, setRotation,
+    useMap, draw,
     zoom:factor=>setDistance(camera.distance*factor),
     rotate:()=>{camera.yaw+=Math.PI/4;},
     reset:()=>{followTruck();Object.assign(camera,followCamera);}
