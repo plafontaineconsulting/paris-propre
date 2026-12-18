@@ -4,9 +4,9 @@
 
 Jeu de simulation/gestion ludique et humoristique du service de collecte des déchets à Paris. Les Parisiens doivent pouvoir reconnaître leur propre rue. Le joueur gère ses tournées, ses camions, ses dépôts/centres, son budget et la satisfaction des habitants. Événements : bouchons, travaux, grèves, pannes, absentéisme, jours de forte production de déchets, tourisme, marchés, concerts, météo, encombrants, rats et bad buzz. Équilibrer plaisir, accessibilité et profondeur ; intégrer progressivement environnement, recyclage, nuisances et climat social. Éviter toute confusion avec un service officiel de la mairie.
 
-Choix validés : commencer par une application web installable (PWA), accessible sur iPhone et ordinateur ; carte réelle de Paris ; préférence pour vraie 3D mais jeu léger ; nom Paris Propre !. Pas de programmation demandée au propriétaire. Publication App Store éventuelle dans un second temps.
+Choix validés : commencer par une application web installable (PWA), accessible sur iPhone et ordinateur ; carte réelle de Paris en vue du dessus ; nom Paris Propre !. Pas de programmation demandée au propriétaire. Publication App Store éventuelle dans un second temps.
 
-Orientations proposées, à confirmer par tests : secteur Convention (15e) d'abord, puis les 20 arrondissements ; 3D low-poly, vue stratégique/quartier/rue, recherche par nom de rue et à terme numéro ; TypeScript, MapLibre GL JS + Three.js comme piste, pas comme obligation ; hébergement statique Cloudflare Pages gratuit au départ ; sauvegarde locale exportable ; aucun compte obligatoire, serveur permanent ni cartographie payante. Budget initial cible inférieur à 50 euros (hors temps humain). Modèle économique et langues additionnelles non décidés. Ne pas acheter de domaine ni engager de frais sans validation.
+Orientations proposées, à confirmer par tests : secteur Convention (15e) d'abord, puis les 20 arrondissements ; recherche par nom de rue et à terme numéro ; hébergement statique Cloudflare Pages gratuit au départ ; sauvegarde locale exportable ; aucun compte obligatoire, serveur permanent ni cartographie payante. Budget initial cible inférieur à 50 euros (hors temps humain). Modèle économique et langues additionnelles non décidés. Ne pas acheter de domaine ni engager de frais sans validation.
 
 ## État réel v0.1
 
@@ -228,7 +228,7 @@ L’îlot et ses abords gagnent des balcons en fer forgé, des devantures color�
 
 Chrome a vérifié le rendu et les commandes WebGL, le passage du camion au carrefour réel et le retour au plan. La scène enrichie affiche 32 646 triangles de terrain et de volumes, contre 25 928 avant cette passe. Les détails voisins utilisent des façades simplifiées. Le rendu à 390 et 500 px a été testé, ainsi que l’accès à l’essai sur le lien Wi-Fi. La fluidité reste à mesurer sur l’iPhone physique.
 
-## Lieux emblématiques lors de l’extension de Paris
+## Lieux emblématiques lors de l’extension de Paris — intention de la v0.7
 
 Les principaux repères auront une silhouette et des détails faits sur mesure lorsque la carte atteindra leur secteur. Les emplacements, les emprises et les rues d’approche viendront de données vérifiées. Les ressources d’architecture seront préparées hors ligne avec leur provenance et leur licence. L’objectif est de reconnaître chaque lieu depuis une rue jouable, en vue haute et derrière un camion en mouvement.
 
@@ -273,9 +273,15 @@ Le WebGL reprend les façades, mansardes, toits de zinc, trottoirs et végétati
 
 Chrome sous Windows a vérifié la carte et les affectations à 320 et 390 px, les 80 itinéraires avec retour, une collecte aux Invalides avec vidage et plein au dépôt, l’ouverture des neuf visites WebGL, la reprise d’une sauvegarde v0.8 et d’une sauvegarde étendue, le cache hors connexion sur localhost et l’ouverture de la version servie sur le réseau Wi-Fi. Le rendu et les images par seconde sur Safari iPhone restent à vérifier sur l’appareil.
 
+## v0.9.1 — Un plan en 2D
+
+Le propriétaire a retiré la 3D après l’essai sur iPhone, où elle ralentissait le jeu sans bénéfice pour les tournées. Le plan du dessus devient l’unique vue. Il conserve les rues des deux arrondissements, le pincement, le déplacement, la rotation et la sélection des camions. Les neuf lieux restent accessibles par **Secteurs › Repères sur le plan**. Le jeu et son cache embarquent les données utiles au plan. Les fichiers de la scène WebGL et du relief, ainsi que les positions dédiées aux arbres et aux traversées 3D, sont retirés. Les anciennes sauvegardes se rouvrent sur le plan.
+
+Chrome sous Windows a vérifié le rendu, le zoom tactile simulé et le déplacement à 320 et 390 px, les repères sur le plan, une collecte aux Invalides avec retour au dépôt, la reprise d’une sauvegarde v0.9 et le rechargement hors ligne. Les tests ont constaté zéro appel à WebGL. La recompilation a reproduit les fichiers cartographiques à l’octet près. La fluidité de cette version sur l’iPhone physique reste à mesurer.
+
 ## Suite indicative
 
-Valider sur l’iPhone physique la fluidité du suivi dans les rues denses et la lisibilité des repères 3D. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.
+Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.
 
 ## Points de vigilance
 

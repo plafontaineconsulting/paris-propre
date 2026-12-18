@@ -8,7 +8,9 @@ Pour régénérer la carte depuis la racine du projet, enregistrer la réponse d
 
 Le script projette les coordonnées en mètres, conserve des segments entre les nœuds routiers à l’intérieur du secteur, filtre certaines interdictions d’accès et préserve le sens unique. Les bâtiments proviennent des contours fermés OSM et leurs hauteurs sont estimées lorsqu’elles sont absentes. Le prototype omet les bâtiments représentés uniquement par des relations, les restrictions de virage et les règles de circulation conditionnelles. Les poubelles, le dépôt et les tournées relèvent de la simulation.
 
-## Îlot Convention–Vaugirard
+## Îlot Convention–Vaugirard — historique
+
+Ce décor et son script de préparation sont consultables dans le commit local de la v0.9 (`e9cdfa6`).
 
 `convention-block.js` délimite l’îlot bordé par les rues de la Convention, de Vaugirard, Dombasle et Olivier-de-Serres. Les limites et indices d’emprises proviennent du même extrait et restent sous ODbL 1.0. Pour régénérer cet index après la carte principale, lancer `python scripts/prepare_convention_block.py` à la racine du projet. Les formes des toits, les fenêtres et les corniches ajoutées relèvent de la direction artistique du jeu.
 
@@ -30,7 +32,7 @@ Le script vérifie que le premier extrait reproduit la base Convention publiée,
 
 ## Les 15ᵉ et 7ᵉ arrondissements
 
-Les [limites d’arrondissements](https://opendata.paris.fr/explore/dataset/arrondissements/) et les [quartiers administratifs](https://opendata.paris.fr/explore/dataset/quartier_paris/) viennent de la Ville de Paris (Paris Data, ODbL 1.0). Les routes, les emprises, les parcs, les positions de végétation et des traversées et le fleuve proviennent des contributeurs OpenStreetMap (ODbL 1.0). Ces extraits ont été récupérés le 18 décembre 2026. Les deux bases dérivées sont livrées sous ODbL 1.0 dans [paris-network.js](paris-network.js) et [paris-buildings.js](paris-buildings.js).
+Les [limites d’arrondissements](https://opendata.paris.fr/explore/dataset/arrondissements/) et les [quartiers administratifs](https://opendata.paris.fr/explore/dataset/quartier_paris/) viennent de la Ville de Paris (Paris Data, ODbL 1.0). Les routes, les emprises, les parcs et le fleuve proviennent des contributeurs OpenStreetMap (ODbL 1.0). Ces extraits ont été récupérés le 18 décembre 2026. Les deux bases dérivées sont livrées sous ODbL 1.0 dans [paris-network.js](paris-network.js) et [paris-buildings.js](paris-buildings.js).
 
 Pour reconstruire la version à l’identique, utiliser les archives du 18 décembre 2026 pour les 25 tuiles et les deux relations de la Seine, ainsi que les extraits Convention et Georges-Brassens datés plus haut. La propriété `tiles` de `paris-network.js` énumère les rectangles dans l’ordre longitude ouest, latitude sud, longitude est, latitude nord. Écrire cette liste dans `tuiles/tiles.json`. Enregistrer chaque réponse XML de `https://api.openstreetmap.org/api/0.6/map?bbox=ouest,sud,est,nord` dans le dossier `tuiles` sous un nom distinct terminé par `.osm`. Enregistrer les réponses [2191006](https://api.openstreetmap.org/api/0.6/relation/2191006/full) et [3238606](https://api.openstreetmap.org/api/0.6/relation/3238606/full) dans `tuiles/seine-2191006.xml` et `tuiles/seine-3238606.xml`. L’extrémité des polygones du fleuve est découpée aux limites du décor.
 
@@ -40,4 +42,4 @@ Pour les limites, utiliser les réponses JSON de l’API Paris Data `/api/explor
 
 Les fichiers distribués conservent l’état de la version. Les API publiques renvoient des données à jour. Une nouvelle compilation doit porter la date de ses extraits et vérifier l’intégrité des anciens indices.
 
-La simulation filtre les grandes voies et les rues locales accessibles aux véhicules selon les tags disponibles et conserve les sens uniques. Les restrictions de virage, les conditions temporaires, les niveaux des ponts et tunnels et certains bâtiments cartographiés uniquement en multipolygone sont simplifiés ou absents. Les bacs, le dépôt, les détails architecturaux et les modèles des monuments sont des éléments de jeu. Les traversées sont dessinées à partir de positions cartographiées avec une largeur et une orientation déduites. Les hauteurs manquantes sont estimées. La tour Montparnasse et la façade de l’École militaire reprennent leurs principales caractéristiques extérieures documentées. [Ville de Paris](https://www.paris.fr/pages/a-chacun-sa-tour-montparnasse-33232), [OPPIC](https://www.oppic.fr/IMG/pdf/oppic_ra_23_bd-v6_def.pdf#page=48).
+La simulation filtre les grandes voies et les rues locales accessibles aux véhicules selon les tags disponibles et conserve les sens uniques. Les restrictions de virage, les conditions temporaires, les niveaux des ponts et tunnels et certains bâtiments cartographiés uniquement en multipolygone sont simplifiés ou absents. Les bacs et le dépôt sont des éléments de jeu. Les repères des monuments indiquent leur position sur le plan. Les hauteurs manquantes sont estimées dans les données historiques des emprises.

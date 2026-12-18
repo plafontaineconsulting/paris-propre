@@ -80,12 +80,7 @@ h3 {font-size:16px;margin-bottom:7px}
   display:flex;align-items:center;justify-content:space-between;gap:4px;
 }
 .map-toolbar>* {pointer-events:auto}
-.map-toolbar .map-views {
-  margin:0;padding:3px;gap:2px;background:#fffcf6f5;border-radius:18px;
-  box-shadow:0 3px 10px #33235335;
-}
 .map-toolbar button {min-width:42px;padding:5px 9px;background:#f8f2fd;color:var(--ink)}
-.map-toolbar .map-views button.selected {background:#0d8469;color:white}
 .map-toolbar [data-open-page=search] {background:#fffaf6;box-shadow:0 3px 10px #33235335}
 .map-toolbar .i-search {filter:brightness(.63) saturate(1.4)}
 .tag {
@@ -100,10 +95,8 @@ h3 {font-size:16px;margin-bottom:7px}
 .tools button {min-width:44px;height:44px;padding:4px 7px;color:var(--ink);background:transparent}
 .tools button.selected {background:#d7f0e5;color:#165542}
 .tools #plus,.tools #minus,.tools #center {font-size:20px;line-height:1}
-.tools #relief {font-size:10px}
 #hint {position:absolute;left:8px;bottom:26px;max-width:65%;pointer-events:none}
 #mapCredit {position:absolute;z-index:4;left:8px;bottom:5px;padding:2px 4px;background:#fffaf3;color:#4a3c64;border-radius:4px;font-size:10px}
-#drive-layer .drive-street {bottom:47px}
 .map-quick {display:grid;gap:4px;color:#fff;padding:1px 2px}
 .dispatch-status {display:flex;justify-content:space-between;gap:7px;color:#e5d7f9;font-size:11px}
 .dispatch-status strong {color:#fff}
@@ -175,7 +168,7 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 .log li::marker {color:var(--green)}
 .searchrow {display:flex;gap:6px}
 .searchrow input {min-width:0;flex:1;border:1px solid #c1afcf;border-radius:8px;padding:7px;background:white;font-size:16px;color:var(--ink)}
-.scene-link,.text-link {color:#4b3481;font-weight:750}
+.text-link {color:#4b3481;font-weight:750}
 .attribution {font-size:11px;color:var(--subtle);margin-top:7px}
 .toast {
   position:fixed;z-index:10;bottom:calc(63px + env(safe-area-inset-bottom));left:50%;
@@ -303,8 +296,7 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 #quickCrew[data-reason=off] {background:#e6d9fc;color:#41305f}
 #auto[data-staffed=false] {background:#ffe0a2;color:#51381f}
 #auto[data-staffed=false] .i-play {display:none}
-#tourTrucks button[data-staffed=false]::before,
-#drive-layer .drive-truck[data-staffed=false]::after {
+#tourTrucks button[data-staffed=false]::before {
   content:"!";position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;
   width:13px;height:13px;border-radius:50%;border:1px solid #6b481e;background:#ffe0a2;
   color:#583819;font-size:10px;font-weight:850;line-height:1;

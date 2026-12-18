@@ -1,10 +1,7 @@
-PARIS PROPRE ! — prototype 0.1
+PARIS PROPRE ! — v0.9.1
 
-1. TESTER : ouvrir index.html dans Chrome ou Firefox sur ordinateur. Le quartier fictif est utilisable sans réseau. Les sauvegardes peuvent être indisponibles lorsque le fichier est ouvert directement, selon le navigateur.
-2. JOUER : sélectionner un camion puis un rond de déchets, ou activer Collecte auto. Accélérer le temps, vider le camion au dépôt, acheter un camion. Les chiffres sont des paramètres fictifs de jeu.
-3. CARTE REELLE : cliquer sur Charger les vraies rues. Le prototype appelle l'API Overpass publique d'OpenStreetMap pour un petit secteur du 15e. Une connexion est nécessaire ; le service externe peut être indisponible ou limiter les appels. L'extraction réelle n'a pas été vérifiée dans l'environnement de développement. Ne pas utiliser cette API publique comme infrastructure permanente du jeu.
-4. MISE EN LIGNE : décompresser l'archive, créer un projet Cloudflare Pages en mode Direct Upload et déposer les fichiers contenus dans le dossier, notamment index.html à la racine. Aucune compilation nécessaire. Ouvrir l'adresse HTTPS fournie sur Safari iPhone. Pour installer : Partager > Sur l'écran d'accueil. Cette opération est à effectuer depuis votre compte. Le déploiement n'a pas été réalisé ni testé sur iPhone.
-5. PWA : manifest.webmanifest, sw.js et deux icônes inclus. L'installation et le mode hors connexion nécessitent un hébergement HTTPS ; la carte réelle n'est disponible hors connexion que si elle a été mise en cache localement. Pas de compte joueur ni de serveur applicatif.
-6. LIMITES : rendu 2,5D isométrique sur Canvas, pas de véritable moteur 3D WebGL. Pas de simulation détaillée des bouchons, grèves, équipes ou centres réels ; les travaux modifient seulement la vitesse. Les restrictions routières et les hauteurs sont simplifiées. Le mode fictif ne représente aucune rue réelle. Les données de la vraie carte sont distinctes et sous ODbL : https://www.openstreetmap.org/copyright. Prévoir attribution et distribution de la base dérivée conformément à la licence pour une mise en production.
-7. TESTS : syntaxe JavaScript et fonctionnement de la collecte automatique dans Chromium, affichage à largeur 390 px sans débordement horizontal. Les vraies données OSM, l'installation PWA, Safari iPhone et la performance en conditions réelles restent à tester.
-8. SUITE : prétraitement et stockage statique des vraies données de Paris, puis rendu MapLibre/Three.js si les performances le permettent ; développement progressif des règles de gestion et d'une direction artistique originale.
+Ouvrir index.html pour jouer sur le plan des 15e et 7e. Le bouton
+« Ouvrir les deux arrondissements » se trouve dans Secteurs.
+
+Pour les commandes, les essais iPhone et les sauvegardes, voir README.md.
+Pour les sources cartographiques et leurs licences, voir data/README.md.

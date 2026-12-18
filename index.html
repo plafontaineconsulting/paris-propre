@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css?v=0.9"><link rel="stylesheet" href="app-ui.css?v=0.9"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.9.1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -23,14 +23,8 @@
   <section id="mapPage" data-page="map" class="workspace map-workspace" aria-label="Carte et tournée">
     <div class="scene">
       <canvas id="map" aria-label="Carte interactive du jeu"></canvas>
-      <canvas id="drive-map" hidden tabindex="0" aria-label="Vue 3D de la tournée en cours"></canvas>
-      <div id="drive-layer" hidden></div>
       <div class="map-toolbar">
         <button data-open-page="search" aria-label="Chercher une poubelle" title="Chercher une poubelle"><span class="p2-icon i-search" aria-hidden="true"></span></button>
-        <div class="map-views" aria-label="Vue de la carte">
-          <button id="planView" class="selected" aria-pressed="true">Plan</button>
-          <button id="driveView" aria-label="Suivre en 3D" aria-pressed="false">3D</button>
-        </div>
       </div>
       <div class="map-meta"><div class="tag" id="mode">Quartier fictif · démo</div><div class="tag"><span id="collected"></span> collectées</div><div class="tag work-stop" id="workStopTag" hidden></div></div>
       <div class="tools" aria-label="Commandes de la carte">
@@ -84,7 +78,7 @@
         <button id="openSectorPicker">Affectations</button>
       </div>
       <section id="cityService" class="panel city-service" hidden>
-        <div class="actions"><button id="wholeCityPlan">Vue d’ensemble</button><button id="openLandmarks">Repères 3D</button></div>
+        <div class="actions"><button id="wholeCityPlan">Vue d’ensemble</button><button id="openLandmarks">Repères sur le plan</button></div>
         <div id="cityOpening">
           <p>Les huit quartiers du 15ᵉ et du 7ᵉ en une fois. 2 400 € d’aide · réservoirs élargis à 80 L.</p>
           <button id="openCityService" class="primary">Ouvrir les deux arrondissements</button>
@@ -98,7 +92,7 @@
       <dialog id="landmarkPicker" aria-labelledby="landmarkTitle">
         <div class="page-title"><h3 id="landmarkTitle">Repères de Paris</h3><button id="closeLandmarks" aria-label="Fermer">×</button></div>
         <select id="landmarkChoice" aria-label="Monument"></select>
-        <div class="actions"><button id="landmarkPlan">Sur le plan</button><button id="landmark3d" class="primary">Voir en 3D</button></div>
+        <div class="actions"><button id="landmarkPlan" class="primary">Afficher</button></div>
       </dialog>
       <section id="sectorAdvice" class="sector-advice" aria-labelledby="sectorAdviceTitle" hidden>
         <div class="advice-head"><span id="sectorAdviceStatus" class="advice-status"></span><h3 id="sectorAdviceTitle"></h3></div>
@@ -307,10 +301,10 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.1</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
-      <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
-        <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
+      <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
+        <button id="rotate">Tourner la carte</button>
       </div></section>
       <p class="attribution"><a class="text-link" href="https://www.openstreetmap.org/copyright">© contributeurs OpenStreetMap · ODbL</a>. Jeu indépendant de la Ville de Paris. Collecte et trafic simulés.</p>
     </div>
@@ -328,7 +322,7 @@
   <button id="openMailBanner"><strong id="mailBannerSender"></strong><span id="mailBannerTitle"></span></button>
   <button id="closeMailBanner" aria-label="Fermer la notification">×</button>
 </div>
-<script src="data/convention.js"></script><script src="data/brassens.js?v=0.8"></script><script src="data/convention-block.js?v=0.7.3"></script><script src="traffic.js?v=0.9"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.9"></script><script src="fleet-budget.js?v=0.9"></script><script src="data/paris-network.js?v=0.9"></script><script src="data/paris-buildings.js?v=0.9"></script><script src="landmarks.js?v=0.9"></script><script src="sectors.js?v=0.9"></script><script src="service-mail.js?v=0.9"></script><script src="city-3d.js?v=0.9"></script><script src="drive-3d.js?v=0.9"></script><script>
+<script src="data/convention.js"></script><script src="data/brassens.js?v=0.8"></script><script src="traffic.js?v=0.9"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.9"></script><script src="fleet-budget.js?v=0.9"></script><script src="data/paris-network.js?v=0.9.1"></script><script src="data/paris-buildings.js?v=0.9"></script><script src="landmarks.js?v=0.9.1"></script><script src="sectors.js?v=0.9"></script><script src="service-mail.js?v=0.9"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), planContext=canvas.getContext('2d');
 const planBackground=document.createElement('canvas');
@@ -361,6 +355,32 @@ let map, mode='demo', game, selected=0, speed=1, angle=0, zoom=1, pan={x:0,y:0},
 function seeded(seed){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
 function makeMap(nodes,edges,buildings,kind){const adj=nodes.map(()=>[]);for(const e of edges){if(e.a===e.b)continue;const d=dist(nodes[e.a],nodes[e.b]);adj[e.a].push({to:e.b,d});if(!e.one)adj[e.b].push({to:e.a,d});}return {nodes,edges,buildings,adj,kind}}
 function demo(){let nodes=[],edges=[],buildings=[],rnd=seeded(71);for(let y=0;y<7;y++)for(let x=0;x<8;x++)nodes.push({x:(x-3.5)*95+(y%3-1)*12,y:(y-3)*90+(x%2)*8});for(let y=0;y<7;y++)for(let x=0;x<8;x++){let a=y*8+x;if(x<7)edges.push({a,b:a+1,name:'Rue démo '+(y+1),major:y===3});if(y<6)edges.push({a,b:a+8,name:'Avenue démo '+(x+1),major:x===3});if(x<7&&y<6){let p=nodes[a];if((x===2&&y===2)||(x===5&&y===4))continue;for(let i=0;i<4;i++){let bx=p.x+17+(i%2)*31,by=p.y+16+Math.floor(i/2)*30;buildings.push({p:[{x:bx,y:by},{x:bx+24,y:by},{x:bx+24,y:by+22},{x:bx,y:by+22}],h:15+rnd()*24,c:i%3})}}}return makeMap(nodes,edges,buildings,'demo')}
+function centreOf(points) {
+  return points.reduce((center,p)=>({x:center.x+p.x/points.length,y:center.y+p.y/points.length}),{x:0,y:0});
+}
+
+function spatialIndex(items, position, stride=200) {
+  const tiles=new Map();
+  const tile=value=>Math.floor(value/stride);
+  const corners=(x,y)=>(x+':'+y);
+  for (const item of items) {
+    const p=position(item), key=corners(tile(p.x),tile(p.y));
+    if (!tiles.has(key)) tiles.set(key,[]);
+    tiles.get(key).push({item,p});
+  }
+  return (center,radius)=>{
+    const nearby=[];
+    for (let x=tile(center.x-radius);x<=tile(center.x+radius);x++) {
+      for (let y=tile(center.y-radius);y<=tile(center.y+radius);y++) {
+        for (const {item,p} of tiles.get(corners(x,y))??[]) {
+          if (Math.abs(p.x-center.x)<=radius && Math.abs(p.y-center.y)<=radius) nearby.push(item);
+        }
+      }
+    }
+    return nearby;
+  };
+}
+
 function convention() {
   const data = window.CONVENTION_MAP;
   if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.edges) ||
@@ -380,22 +400,12 @@ function convention() {
     hasParis?[...localBuildings,...window.PARIS_BUILDINGS]:localBuildings,'real');
   district.id=data.id;
   district.baseNodeCount=data.nodes.length;
-  district.baseEdgeCount=data.edges.length;
-  district.baseBuildingCount=data.buildings.length;
-  district.localEdgeCount=localEdges.length;
-  district.localBuildingCount=localBuildings.length;
   district.hasBrassens=hasBrassens;
   district.paris=hasParis?paris:null;
-  district.scenery=hasParis?paris.scenery:[];
   district.parks=hasBrassens?extension.parks:[];
-  district.localParkCount=district.parks.length;
   if (hasParis) {
-    const {centreOf,spatialIndex}=window.City3D;
     district.parks=[...district.parks,...paris.parks];
-    district.renderRoads=[...district.edges,...district.scenery];
-    district.roadsNear=spatialIndex(district.renderRoads,edge=>centreOf([district.nodes[edge.a],district.nodes[edge.b]]));
-    district.treesNear=spatialIndex(paris.trees??[],point=>point);
-    district.crossingsNear=spatialIndex(paris.crossings??[],point=>point);
+    district.roadsNear=spatialIndex([...district.edges,...paris.scenery],edge=>centreOf([district.nodes[edge.a],district.nodes[edge.b]]));
     district.buildingsNear=spatialIndex(district.buildings,b=>centreOf(b.p));
     const localParks=district.parks.filter(park=>!park.water);
     const water=district.parks.filter(park=>park.water);
@@ -490,7 +500,7 @@ function addTruck(pay,price=fleetBudget.TRUCK_COST) {
   if (pay) finance.post(game,'achats',price);
   const position=map.nodes[game.depot];
   const truck={node:game.depot,x:position.x,y:position.y,load:0,route:[],target:null,auto:false,
-    heading:0,fuel:tankCapacity(),driver:null};
+    fuel:tankCapacity(),driver:null};
   fleetBudget.prepareTruck(game,truck);
   game.trucks.push(truck);
   if (pay) {
@@ -787,7 +797,6 @@ function advanceTruck(truck, remaining) {
     if (range-movement<.000001) truck.fuel=0;
     metres+=movement;
     if (distance>.001) {
-      truck.heading=Math.atan2(position.y-truck.y,position.x-truck.x);
       truck.x+=(position.x-truck.x)*movement/distance;
       truck.y+=(position.y-truck.y)*movement/distance;
     }
@@ -1466,10 +1475,8 @@ function updateCrewRoster() {
   }));
 }
 
-let relief = false;
-
 function mapScale(width, height) {
-  return Math.min(width / 860, height / (relief ? 510 : 780));
+  return Math.min(width / 860, height / 780);
 }
 
 function fit() {
@@ -1477,85 +1484,43 @@ function fit() {
   truckPan=null;
   pan = {x: 0, y: 0};
   zoom = 1;
-  angle = relief ? -.28 : 0;
+  angle = 0;
 }
 
-function project(p, z = 0) {
+function project(p) {
   const c = Math.cos(angle), s = Math.sin(angle);
   const x = p.x * c - p.y * s;
   const y = p.x * s + p.y * c;
-  const screenY = relief ? y * .58 - z : y;
-  return {x: view.w / 2 + pan.x + x * view.k, y: view.h / 2 + pan.y + screenY * view.k};
+  return {x: view.w / 2 + pan.x + x * view.k, y: view.h / 2 + pan.y + y * view.k};
 }
 
-function toggleRelief() {
-  const rect = canvas.getBoundingClientRect();
-  const oldScale = mapScale(rect.width, rect.height);
-  const oldTilt = relief ? .58 : 1;
-  relief = !relief;
-  const newScale = mapScale(rect.width, rect.height);
-  const newTilt = relief ? .58 : 1;
-  const oldZoom = zoom;
-  zoom = clamp(zoom * oldScale / newScale, .5, 4);
-  const ratio = newScale * zoom / (oldScale * oldZoom);
-  pan = {x: pan.x * ratio, y: pan.y * ratio * newTilt / oldTilt};
-  $('relief').setAttribute('aria-pressed', String(relief));
-  $('relief').classList.toggle('selected', relief);
-}
-
-function depth(p){return p.x*Math.sin(angle)+p.y*Math.cos(angle)}function poly(p,fill,stroke){if(!p.length)return;ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.6;ctx.stroke()}}function line(a,b,color,w){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke()}function label(s,x,y,size=11,fill='#25433a'){ctx.font='600 '+size+'px system-ui';ctx.textAlign='center';ctx.fillStyle=fill;ctx.fillText(s,x,y)}function circle(p,r,color,stroke){ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
-function drawBuilding(b){let base=b.p.map(p=>project(p)),roof=b.p.map(p=>project(p,b.h));let order=b.p.map((p,i)=>({i,d:(depth(p)+depth(b.p[(i+1)%b.p.length]))/2})).sort((a,b)=>a.d-b.d);for(let {i} of order){let j=(i+1)%base.length;poly([base[i],base[j],roof[j],roof[i]],['#c9b392','#b7ab92','#d1bda3'][i%3],'#a79c87')}poly(roof,['#697c83','#899499','#a47f6f'][b.c%3],'#5d6e72');if(view.k>1.15){let c=roof.reduce((a,p)=>({x:a.x+p.x/roof.length,y:a.y+p.y/roof.length}),{x:0,y:0});circle(c,1.3,'#b9b8a9')}}
+function poly(p,fill,stroke){if(!p.length)return;ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.6;ctx.stroke()}}function line(a,b,color,w){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke()}function label(s,x,y,size=11,fill='#25433a'){ctx.font='600 '+size+'px system-ui';ctx.textAlign='center';ctx.fillStyle=fill;ctx.fillText(s,x,y)}function circle(p,r,color,stroke){ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
 function drawTruck(t, i) {
   const active = i === selected;
   const tone=fleetBudget.marker(game,t);
   const ground = project(t);
-  if (relief) drawTruckBody(t, active);
-  const badge = relief ? project(t, 13 * Math.max(1, 1.4 / view.k)) : {x:ground.x, y:ground.y - 14};
+  const badge = {x:ground.x, y:ground.y - 14};
   // The number stays tappable even when two trucks share the same position.
   const neighbors=game.trucks.filter(other=>other.x===t.x && other.y===t.y);
   badge.x+=(neighbors.indexOf(t)-(neighbors.length-1)/2)*31;
   const radius=active ? 14 : 11;
-  if (relief) {
-    line(ground,badge,'#fffdf5',3);
-    circle(badge,radius,tone.color,active?'#b9ffde':'#fffdf5');
-    label(String(i+1),badge.x,badge.y+4,12,'white');
-  } else {
-    if (active) circle(badge,radius+4,'#7ae8c89c');
-    ctx.beginPath();
-    ctx.arc(badge.x,badge.y,radius,Math.PI*.78,Math.PI*2.22);
-    ctx.lineTo(badge.x,badge.y+radius+7);
-    ctx.closePath();
-    ctx.fillStyle=tone.color;
-    ctx.fill();
-    ctx.strokeStyle='#fff';
-    ctx.lineWidth=2.4;
-    ctx.stroke();
-    label(String(i+1),badge.x,badge.y+3,active?15:12,'#fff');
-  }
+  if (active) circle(badge,radius+4,'#7ae8c89c');
+  ctx.beginPath();
+  ctx.arc(badge.x,badge.y,radius,Math.PI*.78,Math.PI*2.22);
+  ctx.lineTo(badge.x,badge.y+radius+7);
+  ctx.closePath();
+  ctx.fillStyle=tone.color;
+  ctx.fill();
+  ctx.strokeStyle='#fff';
+  ctx.lineWidth=2.4;
+  ctx.stroke();
+  label(String(i+1),badge.x,badge.y+3,active?15:12,'#fff');
   if (!hasTruckTeam(game,t)) {
     const warning={x:badge.x+radius-1,y:badge.y-radius+1};
     circle(warning,6,'#ffe0a2','#5b3e20');
     label('!',warning.x,warning.y+3,9,'#69401a');
   }
   hit.push({kind:'truck', i, x:badge.x, y:badge.y, r:radius + 5});
-}
-
-function drawTruckBody(t, active) {
-  const a = t.heading, c = Math.cos(a), s = Math.sin(a);
-  const point = (x, y) => ({x: t.x + x*c - y*s, y: t.y + x*s + y*c});
-  const size = Math.max(1, 1.4 / view.k);
-  const body = [point(-8*size,-5*size), point(8*size,-5*size),
-    point(8*size,5*size), point(-8*size,5*size)];
-  const base = body.map(p => project(p));
-  const top = body.map(p => project(p, 7*size));
-  poly([base[0], base[1], top[1], top[0]], '#155f4c');
-  poly([base[1], base[2], top[2], top[1]], '#153b30');
-  poly([base[2], base[3], top[3], top[2]], '#20765b');
-  poly(top, active ? '#42c58e' : '#279873', '#164e3e');
-  const cab = [point(8*size,-5*size), point(14*size,-5*size),
-    point(14*size,5*size), point(8*size,5*size)];
-  poly(cab.map(p => project(p, 5*size)), '#f2eade', '#59675e');
-
 }
 
 function drawTruckRoute(truck,active) {
@@ -1570,11 +1535,11 @@ function drawTruckRoute(truck,active) {
   ctx.strokeStyle='#fffdf8';
   ctx.lineWidth=active?10:6;
   ctx.stroke();
-  ctx.strokeStyle=active?(relief?'#166a58':'#00a887'):'#786ba2';
+  ctx.strokeStyle=active?'#00a887':'#786ba2';
   ctx.lineWidth=active?6:3;
   ctx.stroke();
   ctx.setLineDash([]);
-  if (active && !relief) drawRouteArrows(points);
+  if (active) drawRouteArrows(points);
 }
 
 function drawRouteArrows(points) {
@@ -1602,10 +1567,10 @@ function drawRouteArrows(points) {
 function projectPointOnPlan(p) { return project(p); }
 
 function mapWindow() {
-  const x=-pan.x/view.k, y=-pan.y/(view.k*(relief?.58:1));
+  const x=-pan.x/view.k, y=-pan.y/view.k;
   const c=Math.cos(angle), s=Math.sin(angle);
   const center={x:x*c+y*s,y:y*c-x*s};
-  const radius=Math.hypot(view.w+160,(view.h+180)/(relief?.58:1))/(2*view.k);
+  const radius=Math.hypot(view.w+160,view.h+180)/(2*view.k);
   return {center,radius};
 }
 
@@ -1632,28 +1597,17 @@ function drawRoads(roads) {
     stroke(true,12,1.15,'#fffdfd');
     return;
   }
-  stroke(false,15,5,relief?'#a9ab8c':'#d3c7e4');
-  stroke(true,23,8,relief?'#a9ab8c':'#c6b8db');
-  stroke(false,12,3.5,relief?'#fffdf2':'#fffdfd');
-  stroke(true,20,6,relief?'#fff2c2':'#fffdfd');
+  stroke(false,15,5,'#d3c7e4');
+  stroke(true,23,8,'#c6b8db');
+  stroke(false,12,3.5,'#fffdfd');
+  stroke(true,20,6,'#fffdfd');
 }
 
 function drawBuildings(width, height, footprints) {
-  if (!relief) {
-    for (const b of footprints) {
-      const first = project(b.p[0]);
-      if (first.x < -150 || first.y < -150 || first.x > width+150 || first.y > height+150) continue;
-      poly(b.p.map(p => project(p)), ['#daccf0','#cdbce6','#e1d4ef'][b.c], '#baaad5');
-    }
-    return;
-  }
-  const buildings = footprints.map(b => ({
-    b, depth: b.p.reduce((sum, p) => sum + depth(p), 0) / b.p.length
-  })).sort((a, b) => a.depth - b.depth);
-  for (const {b} of buildings) {
-    const p = project(b.p[0]);
-    if (p.x < -150 || p.y < -150 || p.x > width+150 || p.y > height+150) continue;
-    drawBuilding(b);
+  for (const b of footprints) {
+    const first = project(b.p[0]);
+    if (first.x < -150 || first.y < -150 || first.x > width+150 || first.y > height+150) continue;
+    poly(b.p.map(projectPointOnPlan), ['#daccf0','#cdbce6','#e1d4ef'][b.c], '#baaad5');
   }
 }
 
@@ -1737,7 +1691,7 @@ function drawTow() {
 }
 
 function drawPlanBackground(width,height,dpr,overview) {
-  const key=[width,height,dpr,view.k,pan.x,pan.y,angle,relief].join(':');
+  const key=[width,height,dpr,view.k,pan.x,pan.y,angle].join(':');
   if (planBackgroundMap!==map || planBackgroundKey!==key) {
     if (planBackground.width!==width || planBackground.height!==height) {
       planBackground.width=width;
@@ -1746,7 +1700,7 @@ function drawPlanBackground(width,height,dpr,overview) {
     ctx=planBackgroundContext;
     try {
       ctx.setTransform(dpr,0,0,dpr,0,0);
-      ctx.fillStyle=relief?'#cbdcb1':'#fff1db';
+      ctx.fillStyle='#fff1db';
       ctx.fillRect(0,0,view.w,view.h);
       const {center,radius}=mapWindow();
       const roads=map.roadsNear?.(center,radius)??map.edges;
@@ -1758,14 +1712,9 @@ function drawPlanBackground(width,height,dpr,overview) {
         }
       }
       for (const park of parks) poly(park.p.map(projectPointOnPlan),
-        park.island?'#fff1db':park.water?'#9dc8de':relief?'#9ebd7d':'#b8d7a4',park.water?'#74a7c7':'#82a479');
-      if (relief) {
-        drawRoads(roads);
-        drawBuildings(view.w,view.h,footprints);
-      } else {
-        drawBuildings(view.w,view.h,footprints);
-        drawRoads(roads);
-      }
+        park.island?'#fff1db':park.water?'#9dc8de':'#b8d7a4',park.water?'#74a7c7':'#82a479');
+      drawBuildings(view.w,view.h,footprints);
+      drawRoads(roads);
       if (!overview) {
         drawStreetLabels(roads);
         const points=[...landmarks,{name:'Parc Georges-Brassens',...sectors.AREAS[2].center}];
@@ -1952,75 +1901,13 @@ canvas.addEventListener('wheel', event => {
   anchorZoom(zoom * Math.exp(-event.deltaY * .001), point, point);
 }, {passive:false});
 
-let driving = false;
-let drivingView = null;
-const drivingCanvas = $('drive-map');
-const drivingLayer = $('drive-layer');
-
-function setDriving(enabled,site=null) {
-  if (enabled === driving) return;
-  if (enabled) {
-    try {
-      drivingView ??= window.createDrivingView({
-        canvas:drivingCanvas, overlay:drivingLayer, hasTruckTeam,
-        onAction:dispatchAt,
-        onLoss() {
-          setDriving(false);
-          notice('Vue 3D interrompue. La tournée continue sur le plan.');
-        }
-      });
-      if (!drivingView) throw Error('WebGL indisponible');
-      const truck=game.trucks[selected];
-      drivingView.reset();
-      drivingView.useMap(map,Boolean(game.sectorService?.brassensOpen || map.nodes[truck.node].sector==='brassens'),
-        site??(game.sectorService?.fullCity?truck:null));
-    } catch (error) {
-      console.warn('Vue 3D indisponible',error);
-      notice('Vue 3D indisponible. La tournée reste visible sur le plan.');
-      return;
-    }
-    if (relief) toggleRelief();
-  }
-  driving=enabled;
-  if (!enabled) drivingView?.reset();
-  canvas.hidden=enabled;
-  drivingCanvas.hidden=!enabled;
-  drivingLayer.hidden=!enabled;
-  $('relief').hidden=enabled;
-  $('planView').setAttribute('aria-pressed',String(!enabled));
-  $('driveView').setAttribute('aria-pressed',String(enabled));
-  $('planView').classList.toggle('selected',!enabled);
-  $('driveView').classList.toggle('selected',enabled);
-  $('hint').textContent=enabled
-    ? 'Glisse à un doigt. Pince ou pivote à deux doigts.'
-    : 'Touche une poubelle pour choisir un camion.';
-  $('center').setAttribute('aria-label',enabled?'Recentrer 3D':'Recentrer');
-  $('center').title=enabled?'Recentrer 3D':'Recentrer';
-}
-
-$('planView').onclick=()=>{
-  setDriving(false);
-  if (relief) toggleRelief();
-};
-$('driveView').onclick=()=>setDriving(true);
-$('plus').onclick=()=>{
-  if (driving) drivingView.zoom(.8);
-  else zoom=clamp(zoom*1.25,map.paris ? .10 : .5,4);
-};
-$('minus').onclick=()=>{
-  if (driving) drivingView.zoom(1.25);
-  else zoom=clamp(zoom/1.25,map.paris ? .10 : .5,4);
-};
+$('plus').onclick=()=>{ zoom=clamp(zoom*1.25,map.paris ? .10 : .5,4); };
+$('minus').onclick=()=>{ zoom=clamp(zoom/1.25,map.paris ? .10 : .5,4); };
 $('rotate').onclick=()=>{
   openPage('map');
-  if (driving) drivingView.rotate();
-  else angle+=Math.PI/4;
+  angle+=Math.PI/4;
 };
-$('relief').onclick=()=>{openPage('map');toggleRelief();};
-$('center').onclick=()=>{
-  if (driving) drivingView.reset();
-  else fit();
-};
+$('center').onclick=fit;
 $('auto').onclick=()=>{
   const truck=game.trucks[selected];
   if (!hasTruckTeam(game,truck)) return openSelectedPlanning();
@@ -2193,7 +2080,6 @@ function focusOnMap(point,scale=2.4) {
   followsTow=false;
   truckPan=null;
   openPage('map');
-  if (driving) setDriving(false);
   zoom=scale;
   pan={x:0,y:0};
   const rect=canvas.getBoundingClientRect();
@@ -2555,8 +2441,6 @@ $('wholeCityPlan').onclick=()=>{
   const center={x:(minX+maxX)/2,y:(minY+maxY)/2};
   const width=maxX-minX+400, height=maxY-minY+650;
   openPage('map');
-  if (driving) setDriving(false);
-  if (relief) toggleRelief();
   angle=0;
   const rect=canvas.getBoundingClientRect();
   const scale=Math.min(rect.width/width,rect.height/height)/mapScale(rect.width,rect.height);
@@ -2571,15 +2455,6 @@ $('landmarkPlan').onclick=()=>{
   $('landmarkPicker').close();
   if (site) focusOnMap(site,1.6);
 };
-$('landmark3d').onclick=()=>{
-  const site=landmarks.find(item=>item.id===$('landmarkChoice').value);
-  $('landmarkPicker').close();
-  if (!site) return;
-  focusOnMap(site,1.6);
-  setDriving(true,site);
-  if (driving) drivingView.lookAt(site,game.trucks[selected]);
-};
-
 function setSpeedMenu(open) {
   $('speeds').hidden=!open;
   $('clockToggle').setAttribute('aria-expanded',String(open));
@@ -2669,17 +2544,7 @@ function frame(now) {
   const dt=clamp((now-last)/1000,0,.1);
   last=now;
   tick(dt);
-  if (!$('mapPage').hidden) {
-    if (driving) {
-      try {
-        drivingView.draw(map,game,selected);
-      } catch (error) {
-        console.warn('Vue 3D interrompue',error);
-        setDriving(false);
-        notice('Vue 3D interrompue. La tournée continue sur le plan.');
-      }
-    } else draw(now);
-  }
+  if (!$('mapPage').hidden) draw(now);
   if (now-uiAt>450) {
     uiAt=now;
     updateUI();

@@ -163,19 +163,12 @@ def build(tiles, quarters, districts, convention_raw, brassens_raw, date):
     old_buildings={frozenset((p["x"],p["y"]) for p in b["p"]) for b in base["buildings"]+prior["buildings"]}
     lookup={ref:i for i,ref in enumerate(verified["nodeRefs"]+prior_refs["nodeRefs"])}
     coords={}
-    mapped_trees=set()
-    mapped_crossings=set()
     ways={}
     for path in sorted(tiles.glob("*.osm")):
         root=ET.parse(path).getroot()
         for node in root.findall("node"):
             ref=node.get("id")
             coords[ref]=(float(node.get("lon")),float(node.get("lat")))
-            tags={tag.get("k"):tag.get("v") for tag in node.findall("tag")}
-            if tags.get("natural")=="tree":
-                mapped_trees.add(ref)
-            if tags.get("highway")=="crossing" and tags.get("crossing") not in {"unmarked","no"} and tags.get("crossing:markings")!="no":
-                mapped_crossings.add(ref)
         for way in root.findall("way"):
             oid=int(way.get("id"))
             if oid in ways:
@@ -238,20 +231,6 @@ def build(tiles, quarters, districts, convention_raw, brassens_raw, date):
         if (tags.get("leisure")=="park" and osm!=43324060) or water:
             parks.append({"p":points,"name":tags.get("name",""),"water":water})
 
-    trees=[project(*coords[ref]) for ref in sorted(mapped_trees)
-           if sector_of(coords[ref]) or close_to_landmark(coords[ref])]
-    crossing_nodes={lookup[ref] for ref in mapped_crossings if ref in lookup}
-    crossing_directions={}
-    for e in (*edges,*scenery):
-        a,b=e["a"],e["b"]
-        p,q=nodes[a],nodes[b]
-        dx,dy=q["x"]-p["x"],q["y"]-p["y"]
-        span=math.hypot(dx,dy)
-        for node in crossing_nodes.intersection((a,b)):
-            if span>crossing_directions.get(node,(0,None))[0]:
-                crossing_directions[node]=(span,{"x":nodes[node]["x"],"y":nodes[node]["y"],
-                    "dx":round(dx/span,4),"dy":round(dy/span,4),"width":13 if e["major"] else 8})
-    crossings=[crossing_directions[node][1] for node in sorted(crossing_directions)]
     river,river_sources=seine(tiles)
     if not river:
         raise ValueError("Extraits des relations de la Seine absents.")
@@ -281,7 +260,7 @@ def build(tiles, quarters, districts, convention_raw, brassens_raw, date):
         print(area["name"],area["reachable"],area["maxTour"])
     return {"baseId":base["id"],"baseCount":initial,"retrieved":date,"license":"ODbL-1.0",
             "tiles":json.loads((tiles/"tiles.json").read_text()),"waterSources":river_sources,"areas":areas,"districts":district_boundaries,
-            "nodes":nodes[initial:],"edges":edges[previous_edges:],"scenery":scenery,"parks":parks,"trees":trees,"crossings":crossings},buildings
+            "nodes":nodes[initial:],"edges":edges[previous_edges:],"scenery":scenery,"parks":parks},buildings
 
 
 if __name__=="__main__":

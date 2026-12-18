@@ -1,10 +1,9 @@
-const CACHE = 'ppp-shell-v36';
+const CACHE = 'ppp-shell-v37';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './data/convention.js', './data/brassens.js?v=0.8', './data/convention-block.js?v=0.7.3',
-  './data/paris-network.js?v=0.9', './data/paris-buildings.js?v=0.9', './landmarks.js?v=0.9',
-  './scene-3d.html', './scene-3d.css', './scene-3d.js?v=0.9',
-  './city-3d.js?v=0.9', './traffic.js?v=0.9', './fleet-budget.js?v=0.9', './sectors.js?v=0.9', './service-mail.js?v=0.9', './finance.js?v=0.9', './crews.js?v=0.6.2', './drive-3d.js?v=0.9', './drive-3d.css?v=0.9', './app-ui.css?v=0.9', './ui/plan-p2.png'
+  './icon-192.png', './icon-512.png', './data/convention.js', './data/brassens.js?v=0.8',
+  './data/paris-network.js?v=0.9.1', './data/paris-buildings.js?v=0.9', './landmarks.js?v=0.9.1',
+  './traffic.js?v=0.9', './fleet-budget.js?v=0.9', './sectors.js?v=0.9', './service-mail.js?v=0.9', './finance.js?v=0.9', './crews.js?v=0.6.2', './app-ui.css?v=0.9.1', './ui/plan-p2.png'
 ];
 
 self.addEventListener('install', event => {
