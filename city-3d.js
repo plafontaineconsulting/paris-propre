@@ -358,7 +358,7 @@ function conventionCorner(map,transform=p=>p) {
 }
 
 function drawCornerGround(mesh,nodes,scene) {
-  const paving=[.89,.83,.73], curb=[.69,.67,.64], asphalt=[.43,.47,.52], crossingPaint=[.96,.94,.87];
+  const paving=[.89,.83,.73], curb=[.69,.67,.64], asphalt=[.43,.47,.52];
   for (const [a,b,major] of scene.streets) road(mesh,nodes[a],nodes[b],major?21:14,0,paving);
   for (const [a,b,major] of scene.streets) road(mesh,nodes[a],nodes[b],major?14.4:9.4,0,curb);
   for (const [a,b,major] of scene.streets) road(mesh,nodes[a],nodes[b],major?13.5:8.5,0,asphalt);
@@ -374,7 +374,12 @@ function drawCornerGround(mesh,nodes,scene) {
     quad(mesh,[x-.97,0,y-.97],[x+.97,0,y-.97],[x+.97,0,y+.97],[x-.97,0,y+.97],[.40,.41,.38]);
     quad(mesh,[x-.75,0,y-.75],[x+.75,0,y-.75],[x+.75,0,y+.75],[x-.75,0,y+.75],[.50,.44,.34]);
   }
-  for (const {x,y,dx,dy,width} of scene.crossings) {
+  drawCrossings(mesh,scene.crossings);
+}
+
+function drawCrossings(mesh,crossings) {
+  const crossingPaint=[.96,.94,.87];
+  for (const {x,y,dx,dy,width} of crossings) {
     const point=(along,side)=>[x+dx*along-dy*side,0,y+dy*along+dx*side];
     for (let side=-width/2+.5;side<width/2-.4;side+=1.35) {
       quad(mesh,point(-1.5,side),point(1.5,side),point(1.5,side+.68),point(-1.5,side+.68),crossingPaint);
@@ -481,13 +486,39 @@ function chamferedTruckBody() {
   return new Float32Array(mesh);
 }
 
-function buildCityGeometry(nodes,edges,buildings,extent,corner=null,parks=[]) {
+function centreOf(points) {
+  return points.reduce((center,p)=>({x:center.x+p.x/points.length,y:center.y+p.y/points.length}),{x:0,y:0});
+}
+
+function spatialIndex(items, position, stride=200) {
+  const tiles=new Map();
+  const tile=value=>Math.floor(value/stride);
+  const corners=(x,y)=>(x+':'+y);
+  for (const item of items) {
+    const p=position(item), key=corners(tile(p.x),tile(p.y));
+    if (!tiles.has(key)) tiles.set(key,[]);
+    tiles.get(key).push({item,p});
+  }
+  return (center,radius)=>{
+    const nearby=[];
+    for (let x=tile(center.x-radius);x<=tile(center.x+radius);x++) {
+      for (let y=tile(center.y-radius);y<=tile(center.y+radius);y++) {
+        for (const {item,p} of tiles.get(corners(x,y))??[]) {
+          if (Math.abs(p.x-center.x)<=radius && Math.abs(p.y-center.y)<=radius) nearby.push(item);
+        }
+      }
+    }
+    return nearby;
+  };
+}
+
+function buildCityGeometry(nodes,edges,buildings,extent,corner=null,parks=[],landmarks=[],streetscape=null) {
   const terrain=[], solids=[], shadows=[];
   quad(terrain,[-extent,0,-extent],[extent,0,-extent],
     [extent,0,extent],[-extent,0,extent],colors.ground);
 
-  for (const {p} of parks) {
-    for (const [a,b,c] of roofTriangles(p)) triangle(terrain,xyz(a,0),xyz(b,0),xyz(c,0),[.58,.73,.47]);
+  for (const {p,water,island} of parks) {
+    for (const [a,b,c] of roofTriangles(p)) triangle(terrain,xyz(a,0),xyz(b,0),xyz(c,0),island?colors.ground:water?[.34,.62,.75]:[.58,.73,.47]);
   }
 
   // The footprint of every sidewalk goes under every street surface.
@@ -497,19 +528,25 @@ function buildCityGeometry(nodes,edges,buildings,extent,corner=null,parks=[]) {
   for (const major of [false,true]) {
     for (const edge of edges) {
       if (Boolean(edge.major)!==major) continue;
-      road(terrain,nodes[edge.a],nodes[edge.b],major?15:9,0,major?colors.main:colors.local);
+      const asphalt=streetscape?(major?[.60,.63,.66]:[.67,.68,.68]):(major?colors.main:colors.local);
+      road(terrain,nodes[edge.a],nodes[edge.b],major?15:9,0,asphalt);
     }
   }
 
+  if (streetscape) {
+    drawCrossings(terrain,streetscape.crossings);
+    streetscape.trees.forEach((point,i)=>drawTree(solids,shadows,point,i));
+  }
   if (corner) {
     drawCornerGround(terrain,nodes,corner);
     corner.trees.forEach((point,i)=>drawTree(solids,shadows,point,i));
     corner.lamps?.forEach(point=>drawLamp(solids,point));
     corner.bollards?.forEach(point=>drawBollard(solids,point));
   }
+  for (const landmark of landmarks) window.ParisLandmarks.sculpt(solids,terrain,landmark);
   let buildingCount=0, detailedCount=0, mansardCount=0, streetWallCount=0;
-  for (const {p,h,c,detailed,streetWall} of buildings) {
-    if (corner && streetWall) {
+  for (const {p,h,c,detailed,streetWall,frontPoint} of buildings) {
+    if (streetWall) {
       const cap=roofTriangles(p);
       if (cap.length) {
         townFacade(solids,p,h,colors.facades[c],-1,null,c,true);
@@ -519,7 +556,7 @@ function buildCityGeometry(nodes,edges,buildings,extent,corner=null,parks=[]) {
         continue;
       }
     }
-    const style=detailed ? stylizeBuilding(solids,p,h,c,corner) : null;
+    const style=detailed ? stylizeBuilding(solids,p,h,c,frontPoint?{junction:frontPoint}:corner) : null;
     if (style) {
       if (corner) drawBuildingShade(shadows,p,h);
       detailedCount++;
@@ -651,7 +688,7 @@ function cameraPose(camera,width,height,center={x:0,y:0}) {
   const s=Math.sin(camera.yaw), c=Math.cos(camera.yaw), rise=Math.sin(camera.tilt), ground=Math.cos(camera.tilt);
   const field=1.85;
   return {
-    Eye:[center.x+(camera.panX??0)+s*ground*camera.distance, rise*camera.distance+5,
+    Eye:[center.x+(camera.panX??0)+s*ground*camera.distance, rise*camera.distance+(center.h??0)+5,
       center.y+(camera.panY??0)+c*ground*camera.distance],
     Right:[c,0,-s], Up:[-s*rise,ground,-c*rise], Forward:[-s*ground,-rise,-c*ground],
     Scale:[field*Math.min(height/width,1),field*Math.min(width/height,1)]
@@ -680,7 +717,7 @@ function resizeCanvas(canvas,gl) {
 }
 
 function cameraControls(canvas,camera,onPan=()=>{}) {
-  const setDistance=distance => {camera.distance=clamp(distance,85,480);};
+  const setDistance=distance => {camera.distance=clamp(distance,85,camera.maxDistance??480);};
   const pointers=new Map();
   let gesture=null;
 
@@ -766,5 +803,5 @@ function cameraControls(canvas,camera,onPan=()=>{}) {
   return setDistance;
 }
 
-return {length,clamp,buildCityGeometry,detailedConventionBuildings,conventionCorner,createRenderer,cameraPose,projectPoint,resizeCanvas,cameraControls,defaultCamera};
+return {length,clamp,centreOf,spatialIndex,buildCityGeometry,detailedConventionBuildings,conventionCorner,createRenderer,cameraPose,projectPoint,resizeCanvas,cameraControls,defaultCamera};
 })();

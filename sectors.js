@@ -4,7 +4,8 @@ window.Sectors=(()=>{
   const AREAS=[
     {id:'convention',name:'Convention',center:{x:0,y:95}},
     {id:'lecourbe',name:'Lecourbe',center:{x:-100,y:-225}},
-    {id:'brassens',name:'Georges-Brassens',center:{x:324,y:662}}
+    {id:'brassens',name:'Georges-Brassens',center:{x:324,y:662}},
+    ...(window.PARIS_NETWORK?.areas??[])
   ];
   const GOAL=5;
   const REWARD=240;
@@ -16,7 +17,8 @@ window.Sectors=(()=>{
 
   function isOpen(game,id) {
     return id==='convention' || (id==='lecourbe' && Boolean(game.sectorService?.lecourbeOpen)) ||
-      (id==='brassens' && Boolean(game.sectorService?.brassensOpen));
+      (id==='brassens' && Boolean(game.sectorService?.brassensOpen)) ||
+      (id?.startsWith('paris-') && Boolean(game.sectorService?.fullCity));
   }
 
   function recordEmpty(game,index) {

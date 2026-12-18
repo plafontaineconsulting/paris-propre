@@ -263,9 +263,19 @@ Les essais Chrome ont vérifié une collecte dans les nouvelles rues, le plein a
 
 Le périmètre couvre cette première tranche du 15e. L’extension se poursuivra par raccordements successifs, avec essais sur iPhone avant d’ouvrir le 7e.
 
+## v0.9 — Les 15ᵉ et 7ᵉ arrondissements
+
+Le propriétaire a demandé une livraison commune pour les deux arrondissements, avec le style de l’îlot et des monuments reconnaissables. La carte et les quartiers administratifs proviennent des bases OpenStreetMap et Paris Data. Le réseau ajoute 7 329 segments jouables et 40 jonctions vers la carte précédente. Le dépôt de Convention garde son indice et les anciennes rues, collectes et sauvegardes restent réutilisables. Le plan montre les limites officielles et la Seine. Au niveau des arrondissements, les repères regroupent les bacs urgents par quartier.
+
+L’ouverture en une fois ajoute 80 bacs simulés, dix par quartier administratif. Le jeu verse une aide de 2 400 €, augmente l’autonomie à 80 L après le plein au dépôt et relève la limite de la flotte à 12. Le retour au dépôt est toujours pris en compte avant le départ. Les tournées conservent les équipes, le garage et le système de recommandation existants. La longueur maximale mesurée pour les nouveaux bacs est de 9,32 km aller-retour hors bouchon.
+
+Le WebGL reprend les façades, mansardes, toits de zinc, trottoirs et végétation de l’îlot sur les bâtiments proches de la caméra. Le niveau de détail diminue avec la distance. La carte embarque aussi des positions OpenStreetMap d’arbres et de traversées et choisit les objets les plus proches pour le rendu. Le plan met en cache son fond tant que la caméra reste fixe. Neuf modèles stylisés ont des cadrages dédiés. Arc de Triomphe, Concorde, Grand Palais et Louvre sont accessibles comme repères de rive droite, aux abords des extraits de décor. Les tournées restent dans le périmètre des deux arrondissements. Ces choix et les restrictions de circulation modélisées sont documentés dans [data/README.md](data/README.md).
+
+Chrome sous Windows a vérifié la carte et les affectations à 320 et 390 px, les 80 itinéraires avec retour, une collecte aux Invalides avec vidage et plein au dépôt, l’ouverture des neuf visites WebGL, la reprise d’une sauvegarde v0.8 et d’une sauvegarde étendue, le cache hors connexion sur localhost et l’ouverture de la version servie sur le réseau Wi-Fi. Le rendu et les images par seconde sur Safari iPhone restent à vérifier sur l’appareil.
+
 ## Suite indicative
 
-V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : valider la répartition des camions sur Convention et Lecourbe avant d’étendre le service à d’autres secteurs. V0.8 : étendre le 15e par secteurs raccordés et vérifier les trajets au dépôt. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+Valider sur l’iPhone physique la fluidité du suivi dans les rues denses et la lisibilité des repères 3D. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.
 
 ## Points de vigilance
 

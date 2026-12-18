@@ -26,8 +26,8 @@ window.Finance = (() => {
     game.finance.totals[column]+=amount;
   }
 
-  function fill(truck) {
-    truck.fuel=TANK;
+  function fill(truck,capacity=TANK) {
+    truck.fuel=capacity;
   }
 
   function useFuel(truck, metres) {

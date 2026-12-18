@@ -19,7 +19,7 @@ def inside_extension(position):
     return west <= lon <= east and south <= lat <= north
 
 
-def build(base, extract, date):
+def build(base, extract, date, *, include_refs=False):
     root = ET.parse(extract).getroot()
     bounds = root.find("bounds")
     if root.tag != "osm" or bounds is None or tuple(
@@ -83,9 +83,12 @@ def build(base, extract, date):
 
     if len(shared) < 3 or len(new_edges) < 50 or not parks:
         raise ValueError("Il manque des raccords OSM ou le contour du parc.")
-    return {"baseId": base["id"], "source": SOURCE, "retrieved": date, "license": "ODbL-1.0",
+    result = {"baseId": base["id"], "source": SOURCE, "retrieved": date, "license": "ODbL-1.0",
             "nodes": new_nodes, "edges": new_edges, "buildings": buildings, "parks": parks,
             "sharedNodes": len(shared)}
+    if include_refs:
+        result["nodeRefs"] = list(lookup)[base_count:]
+    return result
 
 
 if __name__ == "__main__":

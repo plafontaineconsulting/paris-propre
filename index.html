@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.8"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css?v=0.9"><link rel="stylesheet" href="app-ui.css?v=0.9"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -39,7 +39,7 @@
         <button id="center" aria-label="Recentrer" title="Recentrer">⌖</button>
       </div>
       <div class="tag" id="hint">Touche une poubelle pour choisir un camion.</div>
-      <a id="mapCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+      <div id="mapCredit" aria-label="Sources cartographiques"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://opendata.paris.fr/explore/dataset/arrondissements/" target="_blank" rel="noopener">Paris Data</a></div>
       <button id="drawerBackdrop" tabindex="-1" aria-label="Fermer la liste des camions" hidden></button>
       <div class="truck-drawer" id="truckDrawer" aria-labelledby="truckDrawerTitle" role="dialog" hidden>
         <div class="drawer-head"><h3 id="truckDrawerTitle">Choisir un camion</h3><button id="closeTruckDrawer">Fermer</button></div>
@@ -83,6 +83,23 @@
         <h2 id="sectorsTitle">Secteurs</h2>
         <button id="openSectorPicker">Affectations</button>
       </div>
+      <section id="cityService" class="panel city-service" hidden>
+        <div class="actions"><button id="wholeCityPlan">Vue d’ensemble</button><button id="openLandmarks">Repères 3D</button></div>
+        <div id="cityOpening">
+          <p>Les huit quartiers du 15ᵉ et du 7ᵉ en une fois. 2 400 € d’aide · réservoirs élargis à 80 L.</p>
+          <button id="openCityService" class="primary">Ouvrir les deux arrondissements</button>
+        </div>
+        <div id="cityDistricts" hidden>
+          <select id="cityArea" aria-label="Quartier du 15ᵉ ou du 7ᵉ"></select>
+          <p id="cityAreaStatus" class="muted"></p>
+          <div class="actions"><button id="cityAreaPlan">Voir le plan</button><button id="cityAreaAssign" class="primary">Affecter</button></div>
+        </div>
+      </section>
+      <dialog id="landmarkPicker" aria-labelledby="landmarkTitle">
+        <div class="page-title"><h3 id="landmarkTitle">Repères de Paris</h3><button id="closeLandmarks" aria-label="Fermer">×</button></div>
+        <select id="landmarkChoice" aria-label="Monument"></select>
+        <div class="actions"><button id="landmarkPlan">Sur le plan</button><button id="landmark3d" class="primary">Voir en 3D</button></div>
+      </dialog>
       <section id="sectorAdvice" class="sector-advice" aria-labelledby="sectorAdviceTitle" hidden>
         <div class="advice-head"><span id="sectorAdviceStatus" class="advice-status"></span><h3 id="sectorAdviceTitle"></h3></div>
         <p id="sectorAdviceTiming"></p>
@@ -91,6 +108,7 @@
           <div><dt>Lecourbe</dt><dd id="impactLecourbe"></dd></div>
           <div hidden><dt>Brassens</dt><dd id="impactBrassens"></dd></div>
         </dl>
+        <p id="cityImpact" class="muted" hidden></p>
         <button class="primary" id="sendRelief" hidden>Confirmer le renfort</button>
       </section>
       <dialog id="sectorPicker" aria-labelledby="sectorPickerTitle">
@@ -102,6 +120,10 @@
           <button data-sector-assign="lecourbe" id="pickLecourbe">Lecourbe</button>
           <button data-sector-assign="brassens" id="pickBrassens" hidden>Georges-Brassens</button>
           <button id="clearSector" hidden>Toute la carte</button>
+        </div>
+        <div id="cityAssignment" class="actions" hidden>
+          <select id="cityAssignmentArea" aria-label="Quartier à affecter"></select>
+          <button id="cityAssignmentConfirm" class="primary">Affecter</button>
         </div>
       </dialog>
       <div class="sector-cards">
@@ -285,7 +307,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.8</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -306,9 +328,16 @@
   <button id="openMailBanner"><strong id="mailBannerSender"></strong><span id="mailBannerTitle"></span></button>
   <button id="closeMailBanner" aria-label="Fermer la notification">×</button>
 </div>
-<script src="data/convention.js"></script><script src="data/brassens.js?v=0.8"></script><script src="data/convention-block.js?v=0.7.3"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.7"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="sectors.js?v=0.8"></script><script src="service-mail.js?v=0.7.1"></script><script src="city-3d.js?v=0.8"></script><script src="drive-3d.js?v=0.8"></script><script>
+<script src="data/convention.js"></script><script src="data/brassens.js?v=0.8"></script><script src="data/convention-block.js?v=0.7.3"></script><script src="traffic.js?v=0.9"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.9"></script><script src="fleet-budget.js?v=0.9"></script><script src="data/paris-network.js?v=0.9"></script><script src="data/paris-buildings.js?v=0.9"></script><script src="landmarks.js?v=0.9"></script><script src="sectors.js?v=0.9"></script><script src="service-mail.js?v=0.9"></script><script src="city-3d.js?v=0.9"></script><script src="drive-3d.js?v=0.9"></script><script>
 'use strict';
-const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id), canvas=$('map'), planContext=canvas.getContext('2d');
+const planBackground=document.createElement('canvas');
+const planBackgroundContext=planBackground.getContext('2d');
+let ctx=planContext, planBackgroundKey=null, planBackgroundMap=null;
+function setText(id,text) {
+  const element=$(id);
+  if (element.textContent!==text) element.textContent=text;
+}
 const fleetBudget=window.FleetBudget;
 const finance=window.Finance;
 const crews=window.Crews;
@@ -320,6 +349,7 @@ const hasTruckTeam=crews.hasTeam ?? ((game,truck)=>{
 const mail=window.ServiceMail;
 const sectors=window.Sectors;
 const TRUCK_SPEED=29;
+const CITY_TANK=80;
 let openedMail=null, mailPage=0;
 let mailQueue=[], bannerMessage=null, bannerTimer;
 const preciseMoney=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
@@ -339,14 +369,39 @@ function convention() {
   }
   const extension=window.BRASSENS_MAP;
   const hasBrassens=extension?.baseId===data.id;
-  const district=hasBrassens ? makeMap([...data.nodes,...extension.nodes],[...data.edges,...extension.edges],
-    [...data.buildings,...extension.buildings],'real') : makeMap(data.nodes,data.edges,data.buildings,'real');
+  const paris=window.PARIS_NETWORK;
+  const hasParis=hasBrassens && paris?.baseId===data.id &&
+    paris.baseCount===data.nodes.length+extension.nodes.length && Array.isArray(window.PARIS_BUILDINGS);
+  const localNodes=hasBrassens?[...data.nodes,...extension.nodes]:data.nodes;
+  const localEdges=hasBrassens?[...data.edges,...extension.edges]:data.edges;
+  const localBuildings=hasBrassens?[...data.buildings,...extension.buildings]:data.buildings;
+  const district=makeMap(hasParis?[...localNodes,...paris.nodes]:localNodes,
+    hasParis?[...localEdges,...paris.edges]:localEdges,
+    hasParis?[...localBuildings,...window.PARIS_BUILDINGS]:localBuildings,'real');
   district.id=data.id;
   district.baseNodeCount=data.nodes.length;
   district.baseEdgeCount=data.edges.length;
   district.baseBuildingCount=data.buildings.length;
+  district.localEdgeCount=localEdges.length;
+  district.localBuildingCount=localBuildings.length;
   district.hasBrassens=hasBrassens;
+  district.paris=hasParis?paris:null;
+  district.scenery=hasParis?paris.scenery:[];
   district.parks=hasBrassens?extension.parks:[];
+  district.localParkCount=district.parks.length;
+  if (hasParis) {
+    const {centreOf,spatialIndex}=window.City3D;
+    district.parks=[...district.parks,...paris.parks];
+    district.renderRoads=[...district.edges,...district.scenery];
+    district.roadsNear=spatialIndex(district.renderRoads,edge=>centreOf([district.nodes[edge.a],district.nodes[edge.b]]));
+    district.treesNear=spatialIndex(paris.trees??[],point=>point);
+    district.crossingsNear=spatialIndex(paris.crossings??[],point=>point);
+    district.buildingsNear=spatialIndex(district.buildings,b=>centreOf(b.p));
+    const localParks=district.parks.filter(park=>!park.water);
+    const water=district.parks.filter(park=>park.water);
+    const parksNear=spatialIndex(localParks,park=>centreOf(park.p));
+    district.parksNear=(center,radius)=>[...water,...parksNear(center,radius)];
+  }
   return district;
 }
 function depotForMap() {
@@ -389,7 +444,7 @@ function makeBins(depot,limit,sector=null,existing=[]) {
     (a,b)=>dist(b.node,map.nodes[depot])-dist(a.node,map.nodes[depot]));
   const bins=[];
   const rnd=seeded(sector==='brassens'?311:sector==='lecourbe'?173:98);
-  const autonomy=finance.metresLeft({fuel:finance.TANK});
+  const autonomy=finance.metresLeft({fuel:game?.sectorService?.fullCity?CITY_TANK:finance.TANK});
   for (const {node,id} of candidates) {
     if (bins.length>=limit) break;
     if ([...existing,...bins].some(bin=>dist(map.nodes[bin.node],node)<58)) continue;
@@ -427,13 +482,15 @@ function newGame() {
   updateUI();
 }
 
+function tankCapacity() { return game.sectorService?.fullCity?CITY_TANK:finance.TANK; }
+
 function addTruck(pay,price=fleetBudget.TRUCK_COST) {
-  if (game.trucks.length>=fleetBudget.MAX_TRUCKS) {notice('Maximum de 5 camions.');return false;}
+  if (game.trucks.length>=fleetBudget.limit(game)) {notice('Flotte complète.');return false;}
   if (pay && (game.happy<=0 || game.budget<price)) {notice('Budget insuffisant pour cet achat.');return false;}
   if (pay) finance.post(game,'achats',price);
   const position=map.nodes[game.depot];
   const truck={node:game.depot,x:position.x,y:position.y,load:0,route:[],target:null,auto:false,
-    heading:0,fuel:finance.TANK,driver:null};
+    heading:0,fuel:tankCapacity(),driver:null};
   fleetBudget.prepareTruck(game,truck);
   game.trucks.push(truck);
   if (pay) {
@@ -534,7 +591,7 @@ function resumeTrip(truck) {
     startCollection(truck,stop.idx,route,stop.manual);
     return;
   }
-  if (truck.load>0 || truck.fuel<finance.TANK-.01) assign(truck,'depot',0,true);
+  if (truck.load>0 || truck.fuel<tankCapacity()-.01) assign(truck,'depot',0,true);
 }
 
 function assign(truck,kind,index,quiet=false,endOfShift=false) {
@@ -601,10 +658,10 @@ function dispatchWaitingBins() {
     }
     // A parked truck can prepare for the request by unloading or refuelling.
     if (game.trucks.some(truck=>truck.target?.kind==='depot' || truck.returnRequested)) continue;
-    if (!fuelSafeRoute(game.depot,game.bins[index].node,finance.metresLeft({fuel:finance.TANK}))) continue;
+    if (!fuelSafeRoute(game.depot,game.bins[index].node,finance.metresLeft({fuel:game?.sectorService?.fullCity?CITY_TANK:finance.TANK}))) continue;
     for (const truck of game.trucks) {
       if (truck.target || truck.route.length || truck.suspendedStops?.length || collectionBlock(truck)) continue;
-      if (truck.load<=0 && truck.fuel>=finance.TANK-.01) continue;
+      if (truck.load<=0 && truck.fuel>=tankCapacity()-.01) continue;
       if (assign(truck,'depot',0,true)) break;
     }
   }
@@ -630,10 +687,10 @@ function arrive(truck) {
   if (target.kind==='depot') {
     truck.returnRequested=false;
     if (truck.load>0) log('Camion vidé : '+Math.round(truck.load*10)+' kg.');
-    if (truck.fuel<finance.TANK-.01) log('Plein effectué au dépôt.');
+    if (truck.fuel<tankCapacity()-.01) log('Plein effectué au dépôt.');
     truck.load=0;
     truck.driver=null;
-    finance.fill(truck);
+    finance.fill(truck,tankCapacity());
   } else {
     const bin=game.bins[target.idx];
     const collected=Math.min(100-truck.load,bin.amount);
@@ -680,7 +737,7 @@ function auto(truck) {
   for (const choice of choices) {
     if (assign(truck,'bin',choice.i,true)) return;
   }
-  if (truck.load>0 || truck.fuel<finance.TANK-.01) assign(truck,'depot',0,true);
+  if (truck.load>0 || truck.fuel<tankCapacity()-.01) assign(truck,'depot',0,true);
 }
 function refreshRoutes() {
   let changed=0;
@@ -764,7 +821,8 @@ function tick(dt) {
   crews.recordShifts(game,previousTime,game.time);
   for (const bin of game.bins) bin.amount=clamp(bin.amount+dt*.065,0,100);
   const full=game.bins.filter(bin=>bin.amount>90).length;
-  game.happy=clamp(game.happy+dt*(.008-full*.004),0,100);
+  const backlog=game.sectorService?.fullCity?full*34/game.bins.length:full;
+  game.happy=clamp(game.happy+dt*(.008-backlog*.004),0,100);
   updateTraffic();
   const messages=mail.advance(game);
   if (messages.length) {
@@ -936,7 +994,8 @@ function updateUI() {
   updateBinPanel();
   if (game.sectorService && !$('sectorsPage').hidden) updateSectors();
   const mapLabel=mode==='demo'?'Quartier fictif · démo':
-    sectors.isOpen(game,'brassens')?'Paris réel · 3 secteurs':
+    game.sectorService?.fullCity?'Paris réel · 15ᵉ et 7ᵉ':
+      sectors.isOpen(game,'brassens')?'Paris réel · 3 secteurs':
       sectors.isOpen(game,'lecourbe')?'Convention · Lecourbe':'Paris réel · Convention';
   if ($('mode').textContent!==mapLabel) $('mode').textContent=mapLabel;
   $('budget').textContent=money(game.budget);
@@ -1212,7 +1271,7 @@ $('openMailBanner').onclick=()=>{
 };
 
 function updateFleetBudget() {
-  const {TRUCK_COST,EXPRESS_COST,EXTRA_COST_PER_HOUR,MAX_TRUCKS}=fleetBudget;
+  const {TRUCK_COST,EXPRESS_COST,EXTRA_COST_PER_HOUR}=fleetBudget;
   const reserve=$('reserveStatus');
   const shortfall=Math.max(0,Math.ceil(EXPRESS_COST-game.budget));
   reserve.textContent=shortfall
@@ -1220,7 +1279,7 @@ function updateFleetBudget() {
     : 'Réserve suffisante pour un dépannage express ('+money(EXPRESS_COST)+').';
   reserve.classList.toggle('reserve-short',shortfall>0);
 
-  const full=game.trucks.length>=MAX_TRUCKS;
+  const full=game.trucks.length>=fleetBudget.limit(game);
   $('hire').disabled=full || game.happy<=0 || game.budget<=0;
   $('hire').textContent=full?'Flotte complète':'Ajouter un camion';
   $('hire').setAttribute('aria-expanded',String(purchaseReview));
@@ -1279,7 +1338,8 @@ function updateFinances(truck) {
   }
   const liters=truck.fuel>0 && truck.fuel<.05?'< 0,1':truck.fuel.toLocaleString('fr-FR',{maximumFractionDigits:1});
   const autonomy=Math.floor(finance.metresLeft(truck)/10)*10;
-  $('tankLabel').textContent='Carburant · '+liters+' / '+finance.TANK+' L · '+autonomy+' m d’autonomie';
+  $('tankLabel').textContent='Carburant · '+liters+' / '+tankCapacity()+' L · '+autonomy+' m d’autonomie';
+  $('tankGauge').max=tankCapacity();
   $('tankGauge').value=truck.fuel;
   $('routeFuel').textContent=truck.outOfFuel?'Panne sèche · remorquage au dépôt.':truck.route.length
     ? 'Trajet restant : '+euro(finance.fuelMoney(routeDistance(truck,truck.route)))+' de carburant estimé.'
@@ -1539,9 +1599,19 @@ function drawRouteArrows(points) {
   ctx.lineWidth=1.5;
   ctx.stroke();
 }
-function drawRoads() {
+function projectPointOnPlan(p) { return project(p); }
+
+function mapWindow() {
+  const x=-pan.x/view.k, y=-pan.y/(view.k*(relief?.58:1));
+  const c=Math.cos(angle), s=Math.sin(angle);
+  const center={x:x*c+y*s,y:y*c-x*s};
+  const radius=Math.hypot(view.w+160,(view.h+180)/(relief?.58:1))/(2*view.k);
+  return {center,radius};
+}
+
+function drawRoads(roads) {
   // Stroke each class together so junctions have no seams between segments.
-  const segments = map.edges.map(edge => ({
+  const segments = roads.map(edge => ({
     major: edge.major, a: project(map.nodes[edge.a]), b: project(map.nodes[edge.b])
   })).filter(({a,b})=>Math.max(a.x,b.x)>-60 && Math.min(a.x,b.x)<view.w+60 &&
     Math.max(a.y,b.y)>-60 && Math.min(a.y,b.y)<view.h+60);
@@ -1557,22 +1627,27 @@ function drawRoads() {
     ctx.strokeStyle = color;
     ctx.stroke();
   }
+  if (view.k<.15) {
+    stroke(false,6,.45,'#e1d6e8');
+    stroke(true,12,1.15,'#fffdfd');
+    return;
+  }
   stroke(false,15,5,relief?'#a9ab8c':'#d3c7e4');
   stroke(true,23,8,relief?'#a9ab8c':'#c6b8db');
   stroke(false,12,3.5,relief?'#fffdf2':'#fffdfd');
   stroke(true,20,6,relief?'#fff2c2':'#fffdfd');
 }
 
-function drawBuildings(width, height) {
+function drawBuildings(width, height, footprints) {
   if (!relief) {
-    for (const b of map.buildings) {
+    for (const b of footprints) {
       const first = project(b.p[0]);
       if (first.x < -150 || first.y < -150 || first.x > width+150 || first.y > height+150) continue;
       poly(b.p.map(p => project(p)), ['#daccf0','#cdbce6','#e1d4ef'][b.c], '#baaad5');
     }
     return;
   }
-  const buildings = map.buildings.map(b => ({
+  const buildings = footprints.map(b => ({
     b, depth: b.p.reduce((sum, p) => sum + depth(p), 0) / b.p.length
   })).sort((a, b) => a.depth - b.depth);
   for (const {b} of buildings) {
@@ -1591,11 +1666,11 @@ function drawTraffic() {
   }
 }
 
-function drawStreetLabels() {
+function drawStreetLabels(roads) {
   const labels=new Map();
   const featured=new Set(['Rue de la Convention','Rue de Vaugirard','Rue des Morillons','Rue de Dantzig','Rue Brancion']);
   ctx.font='650 11px system-ui';
-  for (const edge of map.edges) {
+  for (const edge of roads) {
     if (!edge.name || (!edge.major && zoom<1.6)) continue;
     const a=project(map.nodes[edge.a]),b=project(map.nodes[edge.b]);
     const span=dist(a,b),x=(a.x+b.x)/2,y=(a.y+b.y)/2;
@@ -1661,6 +1736,75 @@ function drawTow() {
   label('Dépanneuse',badge.x,badge.y-16,12,'#642f10');
 }
 
+function drawPlanBackground(width,height,dpr,overview) {
+  const key=[width,height,dpr,view.k,pan.x,pan.y,angle,relief].join(':');
+  if (planBackgroundMap!==map || planBackgroundKey!==key) {
+    if (planBackground.width!==width || planBackground.height!==height) {
+      planBackground.width=width;
+      planBackground.height=height;
+    }
+    ctx=planBackgroundContext;
+    try {
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.fillStyle=relief?'#cbdcb1':'#fff1db';
+      ctx.fillRect(0,0,view.w,view.h);
+      const {center,radius}=mapWindow();
+      const roads=map.roadsNear?.(center,radius)??map.edges;
+      const footprints=view.k<.18 && map.paris?[]:map.buildingsNear?.(center,radius)??map.buildings;
+      const parks=map.parksNear?.(center,radius+320)??map.parks??[];
+      if (overview) {
+        for (const district of map.paris.districts) for (const ring of district.rings) {
+          poly(ring.map(projectPointOnPlan),district.number===15?'#eee0f3':'#e5e9f8','#aa92c7');
+        }
+      }
+      for (const park of parks) poly(park.p.map(projectPointOnPlan),
+        park.island?'#fff1db':park.water?'#9dc8de':relief?'#9ebd7d':'#b8d7a4',park.water?'#74a7c7':'#82a479');
+      if (relief) {
+        drawRoads(roads);
+        drawBuildings(view.w,view.h,footprints);
+      } else {
+        drawBuildings(view.w,view.h,footprints);
+        drawRoads(roads);
+      }
+      if (!overview) {
+        drawStreetLabels(roads);
+        const points=[...landmarks,{name:'Parc Georges-Brassens',...sectors.AREAS[2].center}];
+        for (const place of points) {
+          if (!map.paris && place!==points.at(-1)) continue;
+          const pin=project(place);
+          if (pin.x>30 && pin.x<view.w-30 && pin.y>35 && pin.y<view.h-35) {
+            circle(pin,3,'#6d5086','#fff');
+            label(place.name,pin.x,pin.y-8,11,'#44355c');
+          }
+        }
+      }
+      planBackgroundMap=map;
+      planBackgroundKey=key;
+    } finally {
+      ctx=planContext;
+    }
+  }
+  ctx.drawImage(planBackground,0,0,width/dpr,height/dpr);
+}
+
+function drawAreaPins() {
+  const counts=new Map();
+  if (game.sectorService.fullCity) {
+    for (const bin of game.bins) {
+      if (bin.amount>=80) counts.set(bin.sector,(counts.get(bin.sector)??0)+1);
+    }
+  }
+  map.paris.areas.forEach((area,i)=>{
+    const point=project(area.center);
+    if (point.x<17 || point.x>view.w-17 || point.y<30 || point.y>view.h-20) return;
+    const urgency=counts.get(area.id)??0;
+    circle(point,urgency?9:4,urgency?'#ae432d':'#735994','#fff');
+    if (urgency) label(urgency,point.x,point.y+3,9,'white');
+    label(area.name,point.x,point.y-12,9,'#4e3b69');
+    hit.push({kind:'area',i,x:point.x,y:point.y,r:15});
+  });
+}
+
 function draw(now=performance.now()) {
   const r = canvas.getBoundingClientRect();
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -1682,34 +1826,22 @@ function draw(now=performance.now()) {
       applyTruckPan(now);
     }
   }
-  ctx.fillStyle = relief ? '#cbdcb1' : '#fff1db';
-  ctx.fillRect(0, 0, r.width, r.height);
-  hit = [];
-  if (!map) return;
-  for (const park of map.parks??[]) poly(park.p.map(point=>project(point)),relief?'#9ebd7d':'#b8d7a4','#82a479');
-  if (relief) {
-    drawRoads();
-    drawBuildings(r.width, r.height);
-  } else {
-    drawBuildings(r.width, r.height);
-    drawRoads();
-  }
+  hit=[];
+  if (!map || view.k<=0) return;
+  const overview=Boolean(map.paris && zoom<.45);
+  drawPlanBackground(width,height,dpr,overview);
   drawTraffic();
 game.trucks.forEach((truck, i) => { if (i !== selected) drawTruckRoute(truck, false); });
 drawTruckRoute(game.trucks[selected], true);
-drawStreetLabels();
-if (map.parks?.length) {
-  const centre=project(sectors.AREAS.find(area=>area.id==='brassens').center);
-  if (centre.x>5 && centre.x<view.w-5 && centre.y>20 && centre.y<view.h-25) {
-    label('Parc Georges-Brassens',centre.x,centre.y,11,'#365437');
-  }
-}
+if (overview) drawAreaPins();
 const depot=project(map.nodes[game.depot]);
 circle(depot,12,'#405f69','#fff');
 label('D',depot.x,depot.y+4,12,'white');
 hit.push({kind:'depot',x:depot.x,y:depot.y,r:16});
 for (const [i,bin] of game.bins.entries()) {
+  if (overview) break;
   const point=project(map.nodes[bin.node]);
+  if (point.x< -20 || point.x>view.w+20 || point.y< -20 || point.y>view.h+20) continue;
   const color=bin.amount>80?'#d75b45':bin.amount>45?'#f3b347':'#2b9471';
   if (selectedBin===i || game.binRequests.includes(i)) circle(point,12,'#ffc460','#653619');
   circle(point,9,color,'#fffdf5');
@@ -1743,7 +1875,7 @@ function pointerPair() {
 function anchorZoom(nextZoom, from, to, startZoom = zoom, startPan = pan) {
   const rect = canvas.getBoundingClientRect();
   const cx = rect.width / 2, cy = rect.height / 2;
-  zoom = clamp(nextZoom, .5, 4);
+  zoom = clamp(nextZoom, map?.paris ? .075 : .5, 4);
   const ratio = zoom / startZoom;
   pan = {
     x: to.x - cx - (from.x - cx - startPan.x) * ratio,
@@ -1768,6 +1900,7 @@ function tapMap(point) {
 
 function dispatchAt(kind,index) {
   if (kind==='truck') return selectTruck(index);
+  if (kind==='area') return focusOnMap(map.paris.areas[index].center,1.05);
   const truck=game.trucks[selected];
   if (kind==='depot') requestDepot(truck);
   else showBin(index);
@@ -1824,7 +1957,7 @@ let drivingView = null;
 const drivingCanvas = $('drive-map');
 const drivingLayer = $('drive-layer');
 
-function setDriving(enabled) {
+function setDriving(enabled,site=null) {
   if (enabled === driving) return;
   if (enabled) {
     try {
@@ -1837,7 +1970,10 @@ function setDriving(enabled) {
         }
       });
       if (!drivingView) throw Error('WebGL indisponible');
-      drivingView.useMap(map,Boolean(game.sectorService?.brassensOpen || map.nodes[game.trucks[selected].node].sector==='brassens'));
+      const truck=game.trucks[selected];
+      drivingView.reset();
+      drivingView.useMap(map,Boolean(game.sectorService?.brassensOpen || map.nodes[truck.node].sector==='brassens'),
+        site??(game.sectorService?.fullCity?truck:null));
     } catch (error) {
       console.warn('Vue 3D indisponible',error);
       notice('Vue 3D indisponible. La tournée reste visible sur le plan.');
@@ -1846,6 +1982,7 @@ function setDriving(enabled) {
     if (relief) toggleRelief();
   }
   driving=enabled;
+  if (!enabled) drivingView?.reset();
   canvas.hidden=enabled;
   drivingCanvas.hidden=!enabled;
   drivingLayer.hidden=!enabled;
@@ -1868,11 +2005,11 @@ $('planView').onclick=()=>{
 $('driveView').onclick=()=>setDriving(true);
 $('plus').onclick=()=>{
   if (driving) drivingView.zoom(.8);
-  else zoom=clamp(zoom*1.25,.5,4);
+  else zoom=clamp(zoom*1.25,map.paris ? .10 : .5,4);
 };
 $('minus').onclick=()=>{
   if (driving) drivingView.zoom(1.25);
-  else zoom=clamp(zoom/1.25,.5,4);
+  else zoom=clamp(zoom/1.25,map.paris ? .10 : .5,4);
 };
 $('rotate').onclick=()=>{
   openPage('map');
@@ -2085,6 +2222,7 @@ $('restore').onclick = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey()));
     if (!saved || saved.mode !== mode) return notice('Aucune sauvegarde pour ce quartier.');
+    if (saved.game.sectorService?.fullCity && !map.paris) return notice('Carte complète indisponible. Recharge la page.');
     if (saved.game.sectorService?.brassensOpen && !map.hasBrassens) {
       return notice('Carte de Georges-Brassens indisponible. Recharge la page avant de reprendre.');
     }
@@ -2200,7 +2338,9 @@ function updateSectorAdvice(reports) {
   const advice=stop || finished?null:sectors.reinforcement(game,reports,(truck,index)=>sectorDeparture(truck,index,bins));
   const ready=advice?.ready;
   const setText=(id,text)=>{if ($(id).textContent!==text) $(id).textContent=text;};
-  $('sectorImpact').hidden=!ready;
+  const fullCity=Boolean(game.sectorService.fullCity);
+  $('sectorImpact').hidden=!ready || fullCity;
+  $('cityImpact').hidden=!ready || !fullCity;
   $('sendRelief').hidden=!ready;
   if (!advice) {
     article.dataset.state=stop?'waiting':'quiet';
@@ -2224,7 +2364,9 @@ function updateSectorAdvice(reports) {
   setText('sectorAdviceStatus','Renfort conseillé');
   setText('sectorAdviceTitle','Camion '+(advice.ready.index+1)+' → '+sectorName(advice.target.id));
   setText('sectorAdviceTiming',advice.ready.reason);
-  for (const area of sectors.AREAS) {
+  if (fullCity) setText('cityImpact',advice.impact.filter(item=>item.before!==item.after)
+    .map(item=>item.name+' '+item.before+' → '+item.after).join(' · ')+' en service');
+  for (const area of sectors.AREAS.slice(0,3)) {
     const id='impact'+area.id[0].toUpperCase()+area.id.slice(1);
     const entry=advice.impact.find(item=>item.id===area.id);
     $(id).parentElement.hidden=!entry;
@@ -2265,8 +2407,10 @@ function updateSectors() {
     .map(area=>({id:area.id,...sectors.status(game,area.id)}));
   reports.sort((a,b)=>b.urgent/(b.staffed+1)-a.urgent/(a.staffed+1) || b.fill-a.fill);
   updateSectorAdvice(reports);
+  updateCityService(reports);
   for (const report of reports) {
     const card=document.querySelector('[data-sector="'+report.id+'"]');
+    if (!card) continue;
     const priority=report===reports[0] && report.urgent>0;
     card.dataset.priority=String(priority);
     card.querySelector('[data-priority]').hidden=!priority;
@@ -2320,6 +2464,10 @@ function openBrassens() {
 $('openLecourbe').onclick=openLecourbe;
 $('openBrassens').onclick=openBrassens;
 $('openSectorPicker').onclick=()=>$('sectorPicker').showModal();
+$('cityAssignmentConfirm').onclick=()=>{
+  assignSector(selected,$('cityAssignmentArea').value);
+  $('sectorPicker').close();
+};
 $('closeSectorPicker').onclick=()=>$('sectorPicker').close();
 $('sectorTruck').onchange=event=>selectTruck(Number(event.target.value));
 $('clearSector').onclick=()=>{
@@ -2335,7 +2483,7 @@ $('sendRelief').onclick=()=>{
   }
   assignSector(proposal.index,proposal.area);
 };
-for (const area of sectors.AREAS) {
+for (const area of sectors.AREAS.slice(0,3)) {
   const card=document.querySelector('[data-sector="'+area.id+'"]');
   card.querySelector('[data-sector-map]').onclick=()=>focusOnMap(area.center,1.8);
   $('sectorPicker').querySelector('[data-sector-assign="'+area.id+'"]').onclick=()=>{
@@ -2343,6 +2491,94 @@ for (const area of sectors.AREAS) {
     $('sectorPicker').close();
   };
 }
+
+function updateCityService(reports) {
+  $('cityService').hidden=!map.paris;
+  if (!map.paris) return;
+  const open=Boolean(game.sectorService.fullCity);
+  $('cityOpening').hidden=open;
+  $('cityDistricts').hidden=!open;
+  $('cityService').closest('[data-page]').classList.toggle('full-city',open);
+  $('cityAssignment').hidden=!open;
+  const picker=$('cityArea');
+  if (!picker.options.length) {
+    const start=document.createElement('optgroup');
+    start.label='Secteurs de départ';
+    for (const area of sectors.AREAS.slice(0,3)) start.append(new Option(area.name,area.id));
+    picker.append(start);
+    for (const district of [15,7]) {
+      const group=document.createElement('optgroup');
+      group.label=district+'ᵉ arrondissement';
+      for (const area of map.paris.areas.filter(item=>item.district===district)) group.append(new Option(area.name,area.id));
+      picker.append(group);
+    }
+    $('cityAssignmentArea').replaceChildren(...Array.from(picker.children,group=>group.cloneNode(true)));
+  }
+  const area=reports.find(item=>item.id===picker.value);
+  const assigned=area?game.trucks.flatMap((truck,index)=>truck.sector===area.id?[index+1]:[]):[];
+  setText('cityAreaStatus',area?area.urgent+' bacs urgents · '+(assigned.length?
+    'Camions '+assigned.join(', ')+' ('+area.staffed+' en service)':'Aucun camion affecté'):'');
+  setText('cityAreaAssign','Affecter camion '+(selected+1));
+}
+
+function openCityService() {
+  if (!map.paris || game.sectorService.fullCity) return;
+  if (!sectors.isOpen(game,'lecourbe')) openLecourbe();
+  if (!sectors.isOpen(game,'brassens')) openBrassens();
+  const rnd=seeded(1615);
+  for (const area of map.paris.areas) {
+    game.bins.push(...area.sites.map(node=>({node,sector:area.id,amount:18+rnd()*46})));
+  }
+  game.sectorService.fullCity=true;
+  for (const truck of game.trucks) {
+    if (truck.node===game.depot && !truck.target && !truck.route.length) finance.fill(truck,tankCapacity());
+  }
+  finance.post(game,'aides',2400);
+  mail.quietAfterUnlock(game);
+  log('15ᵉ et 7ᵉ ouverts · 2 400 € d’aide municipale.');
+  notice('Les deux arrondissements sont ouverts.');
+  updateUI();
+}
+
+$('openCityService').onclick=openCityService;
+$('cityArea').onchange=updateUI;
+$('cityAreaPlan').onclick=()=>{
+  const area=sectors.AREAS.find(item=>item.id===$('cityArea').value);
+  if (area) focusOnMap(area.center,1.05);
+};
+$('cityAreaAssign').onclick=()=>assignSector(selected,$('cityArea').value);
+$('wholeCityPlan').onclick=()=>{
+  if (!map.paris) return;
+  const all=map.paris.districts.flatMap(item=>item.rings.flat());
+  const minX=Math.min(...all.map(p=>p.x)),maxX=Math.max(...all.map(p=>p.x));
+  const minY=Math.min(...all.map(p=>p.y)),maxY=Math.max(...all.map(p=>p.y));
+  const center={x:(minX+maxX)/2,y:(minY+maxY)/2};
+  const width=maxX-minX+400, height=maxY-minY+650;
+  openPage('map');
+  if (driving) setDriving(false);
+  if (relief) toggleRelief();
+  angle=0;
+  const rect=canvas.getBoundingClientRect();
+  const scale=Math.min(rect.width/width,rect.height/height)/mapScale(rect.width,rect.height);
+  focusOnMap(center,scale);
+};
+const landmarks=window.ParisLandmarks?.catalog??[];
+$('landmarkChoice').replaceChildren(...landmarks.map(site=>new Option(site.name,site.id)));
+$('openLandmarks').onclick=()=>$('landmarkPicker').showModal();
+$('closeLandmarks').onclick=()=>$('landmarkPicker').close();
+$('landmarkPlan').onclick=()=>{
+  const site=landmarks.find(item=>item.id===$('landmarkChoice').value);
+  $('landmarkPicker').close();
+  if (site) focusOnMap(site,1.6);
+};
+$('landmark3d').onclick=()=>{
+  const site=landmarks.find(item=>item.id===$('landmarkChoice').value);
+  $('landmarkPicker').close();
+  if (!site) return;
+  focusOnMap(site,1.6);
+  setDriving(true,site);
+  if (driving) drivingView.lookAt(site,game.trucks[selected]);
+};
 
 function setSpeedMenu(open) {
   $('speeds').hidden=!open;

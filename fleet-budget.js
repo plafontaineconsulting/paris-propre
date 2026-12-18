@@ -38,8 +38,12 @@ window.FleetBudget = (() => {
     for (const truck of game.trucks) prepareTruck(game,truck);
   }
 
+  function limit(game) {
+    return game.sectorService?.fullCity?12:MAX_TRUCKS;
+  }
+
   function canBuy(game) {
-    return game.happy>0 && game.budget>=TRUCK_COST && game.trucks.length<MAX_TRUCKS;
+    return game.happy>0 && game.budget>=TRUCK_COST && game.trucks.length<limit(game);
   }
 
   function isStopped(game,truck) {
@@ -235,6 +239,6 @@ window.FleetBudget = (() => {
   }
 
   return {STARTING_BUDGET,TRUCK_COST,EXPRESS_COST,MAX_TRUCKS,EXTRA_COST_PER_HOUR,REVISION_COST,REVISION_TIME,TOW_COST,
-    prepare,prepareTruck,canBuy,isStopped,hasRevision,inGarage,riskPerKm,recordMovement,maintenancePerHour,
+    prepare,prepareTruck,canBuy,limit,isStopped,hasRevision,inGarage,riskPerKm,recordMovement,maintenancePerHour,
     finishWaitingRepair,repairExpress,promoteFuelStop,towPrice,startTow,advanceTow,revisionBlock,bookRevision,enterGarage,finishRevision,marker};
 })();

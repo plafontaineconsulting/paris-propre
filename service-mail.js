@@ -91,7 +91,7 @@ window.ServiceMail=(()=>{
       queue(game,'mechanic',{truck:index,condition:Math.floor(truck.condition)});
     });
 
-    if (now>=18 && !mail.mayorSent && game.trucks.length<5) {
+    if (now>=18 && !mail.mayorSent && game.trucks.length<window.FleetBudget.limit(game)) {
       mail.mayorSent=true;
       queue(game,'mayor',{pending:true,responseWindow:150});
     }
@@ -144,7 +144,7 @@ window.ServiceMail=(()=>{
       text:'La mairie couvre 600 € sur le prix du camion. L’offre expire à l’heure indiquée.',
       actions:[{id:'accept',label:'Accepter · 300 €',
           effect:'300 € débités maintenant, puis 54 €/h d’entretien. Le camion arrive au dépôt, prêt à recevoir une équipe.',
-          disabled:game.budget<AID_PRICE || game.trucks.length>=5 || game.happy<=0},
+          disabled:game.budget<AID_PRICE || game.trucks.length>=window.FleetBudget.limit(game) || game.happy<=0},
         {id:'decline',label:'Décliner',effect:'Aucun achat ni dépense. Sans réponse, l’offre expire de la même façon.'}]};
     if (message.type==='union') return {sender,title:'Préavis de grève',
       text:'Les équipes demandent une pause ou une prime. Les camions déjà en route terminent leur trajet.',

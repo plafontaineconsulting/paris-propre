@@ -6,3 +6,6 @@
 #drive-layer .drive-truck[aria-pressed=true]{z-index:3;box-shadow:0 0 0 2px #183e38}
 #drive-layer .drive-street{position:absolute;bottom:57px;left:10px;max-width:80%;background:#fffcf0;padding:4px 8px;border-radius:5px;font-size:11px;color:#183e38}
 #map[hidden],#drive-map[hidden],#drive-layer[hidden],#drive-layer [hidden],#relief[hidden]{display:none}
+
+.visiting-landmark .map-meta, .visiting-landmark #hint { display:none; }
+.visiting-landmark #drive-layer .drive-street { bottom:34px; font-size:14px; }

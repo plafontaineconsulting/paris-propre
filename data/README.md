@@ -27,3 +27,17 @@ Pour refaire la préparation, utiliser les deux extraits archivés, celui de Con
     python scripts/prepare_brassens.py convention.osm brassens.osm 2026-12-18
 
 Le script vérifie que le premier extrait reproduit la base Convention publiée, puis ajoute les nouveaux indices et assemble huit raccords par les identifiants des nœuds OSM existants. L’API fournit des données à jour à chaque téléchargement. Pour rejouer avec ces dates, les deux bases dérivées sont livrées dans le jeu.
+
+## Les 15ᵉ et 7ᵉ arrondissements
+
+Les [limites d’arrondissements](https://opendata.paris.fr/explore/dataset/arrondissements/) et les [quartiers administratifs](https://opendata.paris.fr/explore/dataset/quartier_paris/) viennent de la Ville de Paris (Paris Data, ODbL 1.0). Les routes, les emprises, les parcs, les positions de végétation et des traversées et le fleuve proviennent des contributeurs OpenStreetMap (ODbL 1.0). Ces extraits ont été récupérés le 18 décembre 2026. Les deux bases dérivées sont livrées sous ODbL 1.0 dans [paris-network.js](paris-network.js) et [paris-buildings.js](paris-buildings.js).
+
+Pour reconstruire la version à l’identique, utiliser les archives du 18 décembre 2026 pour les 25 tuiles et les deux relations de la Seine, ainsi que les extraits Convention et Georges-Brassens datés plus haut. La propriété `tiles` de `paris-network.js` énumère les rectangles dans l’ordre longitude ouest, latitude sud, longitude est, latitude nord. Écrire cette liste dans `tuiles/tiles.json`. Enregistrer chaque réponse XML de `https://api.openstreetmap.org/api/0.6/map?bbox=ouest,sud,est,nord` dans le dossier `tuiles` sous un nom distinct terminé par `.osm`. Enregistrer les réponses [2191006](https://api.openstreetmap.org/api/0.6/relation/2191006/full) et [3238606](https://api.openstreetmap.org/api/0.6/relation/3238606/full) dans `tuiles/seine-2191006.xml` et `tuiles/seine-3238606.xml`. L’extrémité des polygones du fleuve est découpée aux limites du décor.
+
+Pour les limites, utiliser les réponses JSON de l’API Paris Data `/api/explore/v2.1/catalog/datasets/{identifiant}/records`. Pour `arrondissements`, filtrer sur `c_ar in (7,15)`, limite 20. Pour `quartier_paris`, filtrer sur `c_ar in (7,15)`, limite 20. Enregistrer les réponses avec leur enveloppe `results` dans `arrondissements.json` et `quartiers.json`. Puis lancer depuis la racine du projet.
+
+    python scripts/prepare_paris_7_15.py tuiles quartiers.json arrondissements.json convention.osm brassens.osm 2026-12-18
+
+Les fichiers distribués conservent l’état de la version. Les API publiques renvoient des données à jour. Une nouvelle compilation doit porter la date de ses extraits et vérifier l’intégrité des anciens indices.
+
+La simulation filtre les grandes voies et les rues locales accessibles aux véhicules selon les tags disponibles et conserve les sens uniques. Les restrictions de virage, les conditions temporaires, les niveaux des ponts et tunnels et certains bâtiments cartographiés uniquement en multipolygone sont simplifiés ou absents. Les bacs, le dépôt, les détails architecturaux et les modèles des monuments sont des éléments de jeu. Les traversées sont dessinées à partir de positions cartographiées avec une largeur et une orientation déduites. Les hauteurs manquantes sont estimées. La tour Montparnasse et la façade de l’École militaire reprennent leurs principales caractéristiques extérieures documentées. [Ville de Paris](https://www.paris.fr/pages/a-chacun-sa-tour-montparnasse-33232), [OPPIC](https://www.oppic.fr/IMG/pdf/oppic_ra_23_bd-v6_def.pdf#page=48).

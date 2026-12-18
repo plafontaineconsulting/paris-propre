@@ -68,7 +68,7 @@ function buildDistrict(data) {
 
   const buildings=detailedConventionBuildings(data).map(b=>({...b,p:b.p.map(localPoint)}))
     .filter(b=>b.p.some(p=>radius(p)<200));
-  const geometry=buildCityGeometry(nodes,edges,buildings.map(b=>({...b,detailed:false})),250);
+  const geometry=buildCityGeometry(nodes,edges,buildings.map(b=>({...b,detailed:false,streetWall:false})),250);
   const corner=conventionCorner(data,localPoint);
   const detailed=block ? buildCityGeometry(nodes,edges,buildings,250,corner) : null;
   if (detailed) detailed.atmosphere=.56;
