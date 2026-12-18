@@ -23,7 +23,7 @@
   <section id="mapPage" data-page="map" class="workspace map-workspace" aria-label="Carte et tournée">
     <div class="scene">
       <canvas id="map" aria-label="Carte interactive du jeu"></canvas>
-      <canvas id="drive-map" hidden aria-label="Vue 3D de la tournée en cours"></canvas>
+      <canvas id="drive-map" hidden tabindex="0" aria-label="Vue 3D de la tournée en cours"></canvas>
       <div id="drive-layer" hidden></div>
       <div class="map-toolbar">
         <button data-open-page="search" aria-label="Chercher une poubelle" title="Chercher une poubelle"><span class="p2-icon i-search" aria-hidden="true"></span></button>
@@ -37,6 +37,7 @@
         <button id="plus" aria-label="Zoomer">+</button>
         <button id="minus" aria-label="Dézoomer">−</button>
         <button id="center" aria-label="Recentrer" title="Recentrer">⌖</button>
+        <button id="orbitView" aria-label="Tourner la vue" title="Tourner la vue" aria-pressed="false" hidden>↻</button>
       </div>
       <div class="tag" id="hint">Touche une poubelle pour choisir un camion.</div>
       <a id="mapCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
@@ -275,7 +276,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.7.3</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.7.4</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -296,7 +297,7 @@
   <button id="openMailBanner"><strong id="mailBannerSender"></strong><span id="mailBannerTitle"></span></button>
   <button id="closeMailBanner" aria-label="Fermer la notification">×</button>
 </div>
-<script src="data/convention.js"></script><script src="data/convention-block.js?v=0.7.3"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.7"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="sectors.js?v=0.7.2"></script><script src="service-mail.js?v=0.7.1"></script><script src="city-3d.js?v=0.7.3"></script><script src="drive-3d.js?v=0.7.3"></script><script>
+<script src="data/convention.js"></script><script src="data/convention-block.js?v=0.7.3"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.7"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="sectors.js?v=0.7.2"></script><script src="service-mail.js?v=0.7.1"></script><script src="city-3d.js?v=0.7.4"></script><script src="drive-3d.js?v=0.7.4"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
 const fleetBudget=window.FleetBudget;
@@ -1819,12 +1820,13 @@ function setDriving(enabled) {
   drivingCanvas.hidden=!enabled;
   drivingLayer.hidden=!enabled;
   $('relief').hidden=enabled;
+  $('orbitView').hidden=!enabled;
   $('planView').setAttribute('aria-pressed',String(!enabled));
   $('driveView').setAttribute('aria-pressed',String(enabled));
   $('planView').classList.toggle('selected',!enabled);
   $('driveView').classList.toggle('selected',enabled);
   $('hint').textContent=enabled
-    ? 'Glisse pour tourner la vue.'
+    ? ($('orbitView').getAttribute('aria-pressed')==='true'?'Glisse pour tourner la vue.':'Glisse pour déplacer la vue.')
     : 'Touche une poubelle pour choisir un camion.';
   $('center').setAttribute('aria-label',enabled?'Recentrer 3D':'Recentrer');
   $('center').title=enabled?'Recentrer 3D':'Recentrer';
@@ -1835,6 +1837,13 @@ $('planView').onclick=()=>{
   if (relief) toggleRelief();
 };
 $('driveView').onclick=()=>setDriving(true);
+$('orbitView').onclick=()=>{
+  const rotate=$('orbitView').getAttribute('aria-pressed')!=='true';
+  $('orbitView').setAttribute('aria-pressed',String(rotate));
+  $('orbitView').classList.toggle('selected',rotate);
+  drivingView.setRotation(rotate);
+  $('hint').textContent=rotate?'Glisse pour tourner la vue.':'Glisse pour déplacer la vue.';
+};
 $('plus').onclick=()=>{
   if (driving) drivingView.zoom(.8);
   else zoom=clamp(zoom*1.25,.5,4);

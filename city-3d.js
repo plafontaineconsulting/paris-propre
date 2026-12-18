@@ -11,7 +11,7 @@ const colors = {
 const length = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const clamp = (x, low, high) => Math.max(low, Math.min(high, x));
 const cross = (a,b,c) => (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x);
-const defaultCamera = {yaw: .36, tilt: .91, distance: 335};
+const defaultCamera = {yaw: .36, tilt: .91, distance: 335, panX:0, panY:0};
 
 function triangle(mesh, a, b, c, color) {
   mesh.push(...a, ...color, ...b, ...color, ...c, ...color);
@@ -647,7 +647,8 @@ function cameraPose(camera,width,height,center={x:0,y:0}) {
   const s=Math.sin(camera.yaw), c=Math.cos(camera.yaw), rise=Math.sin(camera.tilt), ground=Math.cos(camera.tilt);
   const field=1.85;
   return {
-    Eye:[center.x+s*ground*camera.distance, rise*camera.distance+5, center.y+c*ground*camera.distance],
+    Eye:[center.x+(camera.panX??0)+s*ground*camera.distance, rise*camera.distance+5,
+      center.y+(camera.panY??0)+c*ground*camera.distance],
     Right:[c,0,-s], Up:[-s*rise,ground,-c*rise], Forward:[-s*ground,-rise,-c*ground],
     Scale:[field*Math.min(height/width,1),field*Math.min(width/height,1)]
   };
@@ -674,27 +675,62 @@ function resizeCanvas(canvas,gl) {
   return {width,height};
 }
 
-function orbitControls(canvas,camera) {
+function cameraControls(canvas,camera,onPan=()=>{}) {
   const setDistance=distance => {camera.distance=clamp(distance,85,480);};
   const pointers=new Map();
+  let rotating=false;
+
+  function groundAt(point,width,height) {
+    const pose=cameraPose(camera,width,height);
+    const u=(2*point.x/width-1)/pose.Scale[0], v=(1-2*point.y/height)/pose.Scale[1];
+    const ray=pose.Forward.map((value,i)=>value+u*pose.Right[i]+v*pose.Up[i]);
+    if (ray[1]>-.18) return null;
+    const scale=-pose.Eye[1]/ray[1];
+    return {x:pose.Eye[0]+ray[0]*scale,y:pose.Eye[2]+ray[2]*scale};
+  }
+
+  function translate(from,to) {
+    const {clientWidth:width,clientHeight:height}=canvas;
+    if (!width || !height) return;
+    let ground=groundAt(from,width,height);
+    let target=groundAt(to,width,height);
+    if (!ground || !target) {
+      // Near the horizon, measure the drag around the centre of the view.
+      const centre={x:width/2,y:height/2};
+      ground=groundAt(centre,width,height);
+      target=groundAt({x:centre.x+to.x-from.x,y:centre.y+to.y-from.y},width,height);
+    }
+    if (!ground || !target) return;
+    const dx=ground.x-target.x, dy=ground.y-target.y;
+    if (Math.hypot(dx,dy)<.001) return;
+    onPan();
+    camera.panX=clamp((camera.panX??0)+dx,-650,650);
+    camera.panY=clamp((camera.panY??0)+dy,-650,650);
+  }
+
+  function canvasPoint(event) {
+    const bounds=canvas.getBoundingClientRect();
+    return {x:event.clientX-bounds.left,y:event.clientY-bounds.top};
+  }
+
   canvas.addEventListener('pointerdown',event => {
-    if (event.button!==0) return;
+    if (event.button!==0 || pointers.size===2) return;
     canvas.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    pointers.set(event.pointerId,canvasPoint(event));
   });
   canvas.addEventListener('pointermove',event => {
     const old=pointers.get(event.pointerId);
     if (!old) return;
-    const point={x:event.clientX,y:event.clientY};
-    if (pointers.size===1) {
+    const point=canvasPoint(event);
+    if (pointers.size===2) {
+      const [a,b]=pointers.values();
+      const other=a===old?b:a;
+      setDistance(camera.distance*Math.max(1,length(old,other))/Math.max(1,length(point,other)));
+    } else if (rotating) {
       camera.yaw-=(point.x-old.x)*.009;
       camera.tilt=clamp(camera.tilt+(point.y-old.y)*.006,.4,1.38);
     } else {
-      const [first,second]=pointers.keys();
-      const other=pointers.get(first===event.pointerId ? second : first);
-      if (event.pointerId===first || event.pointerId===second) {
-        setDistance(camera.distance*Math.max(1,length(old,other))/Math.max(1,length(point,other)));
-      }
+      translate(old,point);
     }
     pointers.set(event.pointerId,point);
   });
@@ -705,8 +741,15 @@ function orbitControls(canvas,camera) {
     event.preventDefault();
     setDistance(camera.distance*Math.exp(event.deltaY*.001));
   },{passive:false});
-  return setDistance;
+  canvas.addEventListener('keydown',event=>{
+    const delta={ArrowLeft:[36,0],ArrowRight:[-36,0],ArrowUp:[0,36],ArrowDown:[0,-36]}[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const centre={x:canvas.clientWidth/2,y:canvas.clientHeight/2};
+    translate(centre,{x:centre.x+delta[0],y:centre.y+delta[1]});
+  });
+  return {setDistance,setRotation:value=>{rotating=value;}};
 }
 
-return {length,clamp,buildCityGeometry,detailedConventionBuildings,conventionCorner,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,defaultCamera};
+return {length,clamp,buildCityGeometry,detailedConventionBuildings,conventionCorner,createRenderer,cameraPose,projectPoint,resizeCanvas,cameraControls,defaultCamera};
 })();

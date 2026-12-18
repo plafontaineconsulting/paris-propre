@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const canvas = $('city');
 const {length, clamp, buildCityGeometry, detailedConventionBuildings, conventionCorner, createRenderer,
-  cameraPose, projectPoint, resizeCanvas, orbitControls, defaultCamera} = window.City3D;
+  cameraPose, projectPoint, resizeCanvas, cameraControls, defaultCamera} = window.City3D;
 const showcaseCamera={...defaultCamera,yaw:-.58,tilt:.82,distance:225};
 const streetCamera={...defaultCamera,yaw:-.98,tilt:.58,distance:102};
 const camera={...streetCamera};
@@ -173,7 +173,12 @@ document.addEventListener('visibilitychange',() => {
   if (!document.hidden && render && !gl.isContextLost()) request=requestAnimationFrame(frame);
 });
 
-const setDistance=orbitControls(canvas,camera);
+const {setDistance,setRotation}=cameraControls(canvas,camera);
+$('orbit').onclick=()=>{
+  const rotate=$('orbit').getAttribute('aria-pressed')!=='true';
+  $('orbit').setAttribute('aria-pressed',String(rotate));
+  setRotation(rotate);
+};
 $('near').onclick=() => setDistance(camera.distance*.8);
 $('far').onclick=() => setDistance(camera.distance/.8);
 function preset(close) {

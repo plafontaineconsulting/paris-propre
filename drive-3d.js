@@ -2,13 +2,21 @@
 'use strict';
 
 window.createDrivingView = function createDrivingView({canvas, overlay, onAction, onLoss, hasTruckTeam=()=>true}) {
-  const {buildCityGeometry,detailedConventionBuildings,conventionCorner,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,length} = window.City3D;
-  const followCamera = {yaw:.36, tilt:.84, distance:178};
+  const {buildCityGeometry,detailedConventionBuildings,conventionCorner,createRenderer,cameraPose,projectPoint,resizeCanvas,cameraControls,length} = window.City3D;
+  const followCamera = {yaw:.36, tilt:.84, distance:178, panX:0, panY:0};
   const camera = {...followCamera};
   const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
   if (!gl) return null;
 
-  const setDistance=orbitControls(canvas,camera);
+  let followedTruck=null, freeCenter=null;
+  const {setDistance,setRotation}=cameraControls(canvas,camera,()=>{
+    if (followedTruck && !freeCenter) freeCenter={x:followedTruck.x,y:followedTruck.y};
+  });
+  function followTruck() {
+    freeCenter=null;
+    camera.panX=0;
+    camera.panY=0;
+  }
   const markers=new Map();
   const street=document.createElement('span');
   street.className='drive-street';
@@ -72,7 +80,11 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
     if (!size) return;
     const {width,height}=size;
     const followed=game.trucks[selected];
-    const pose=cameraPose(camera,width,height,followed);
+    if (followed!==followedTruck) {
+      followTruck();
+      followedTruck=followed;
+    }
+    const pose=cameraPose(camera,width,height,freeCenter||followed);
     const key=followed.node+':'+followed.route.join(',');
     if (key!==routeKey) {
       const points=followed.route.length?[map.nodes[followed.node],...followed.route.map(id=>map.nodes[id])]:[];
@@ -127,9 +139,9 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
   }
 
   return {
-    useMap, draw,
+    useMap, draw, setRotation,
     zoom:factor=>setDistance(camera.distance*factor),
     rotate:()=>{camera.yaw+=Math.PI/4;},
-    reset:()=>Object.assign(camera,followCamera)
+    reset:()=>{followTruck();Object.assign(camera,followCamera);}
   };
 };

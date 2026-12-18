@@ -241,6 +241,12 @@ Les principaux repères auront une silhouette et des détails faits sur mesure l
 
 Les bâtiments ordinaires utiliseront des règles de façade à partir des emprises réelles. Les monuments auront plusieurs niveaux de détail pour conserver leur silhouette au loin et limiter le nombre de surfaces dessinées sur iPhone.
 
+## v0.7.4 — Déplacement dans la vue 3D
+
+Le propriétaire a mesuré 30 images/s sur son iPhone avec le décor enrichi. Dans les deux vues 3D, glisser à un doigt déplace désormais la caméra sur le sol. **Tourner** active la rotation et le pincement conserve le zoom. Dans **Tournées**, la vue reste sur le point exploré pendant que le camion avance. **Recentrer** reprend le suivi et sélectionner un autre camion le suit immédiatement. Dans la scène d’essai, **Carrefour** et **Vue de l’îlot** ramènent la caméra à leur cadrage initial.
+
+Chrome a vérifié le déplacement horizontal et vertical dans les deux scènes, le pincement, la rotation, le clavier et la reprise du suivi. Le plan 2D reste déplaçable. Les liens Wi-Fi servent la v0.7.4. Les nouveaux gestes restent à essayer sur l’iPhone physique.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : valider la répartition des camions sur Convention et Lecourbe avant d’étendre le service à d’autres secteurs. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
