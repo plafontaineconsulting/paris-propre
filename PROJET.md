@@ -140,9 +140,17 @@ La sélection déplace le plan vers le camion en conservant le zoom. Les repère
 
 Les essais Chrome à 390 et 500 px ont vérifié le recrutement et la réaffectation, le repos obligatoire y compris après minuit, la sauvegarde, l’absence de double départ, le déplacement de caméra et les quatre états. Le repli sans WebGL a été relancé. L’usage tactile et la lisibilité des couleurs restent à confirmer sur iPhone.
 
+## v0.6 — Messagerie, événements et grèves
+
+Le propriétaire a validé sur iPhone le recentrage des camions et les couleurs d’état. La messagerie réunit les alertes et les décisions dans une boîte de réception avec compteur de messages non lus. Le journal des incidents reste dans son onglet.
+
+Le chef mécanicien signale le passage d’un camion sous 30 % et ouvre son garage. Le comité local peut signaler des bacs débordants et demander une priorité temporaire en collecte automatique. La mairie propose de financer 600 € sur un camion de 900 €. Le syndicat peut demander une pause de 30 minutes de jeu ou une prime de 180 €. Un refus ou une absence de réponse dans les délais déclenche une grève d’1 h 30 de jeu. Pause et grève suspendent les nouveaux départs de collecte. Les trajets déjà engagés se terminent et le dépôt reste accessible. Les primes et les achats figurent dans la caisse. Les messages, réponses et interruptions sont enregistrés avec la partie.
+
+Les essais Chrome à 500 et 390 px ont vérifié les alertes, la boîte de réception, le passage au garage ou à la carte, le cofinancement à 300 €, les trois réponses au syndicat, l’expiration du préavis, le maintien d’un trajet en cours, la reprise et la sauvegarde. La lisibilité et l’équilibre des délais restent à essayer sur iPhone.
+
 ## Suite indicative
 
-V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : événements, grèves, humour et satisfaction. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 

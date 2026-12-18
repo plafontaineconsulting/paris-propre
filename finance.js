@@ -7,7 +7,7 @@ window.Finance = (() => {
   const PRICE_PER_LITRE=2;
   const WAGE_CYCLE=60;  // 120 minutes on the game clock
   const FUEL_CYCLE=45;  // 90 minutes on the game clock
-  const columns=['collecte','salaires','carburant','entretien','achats','depannages','revisions','recrutement'];
+  const columns=['collecte','salaires','carburant','entretien','achats','depannages','revisions','recrutement','primes'];
 
   function prepare(game) {
     game.finance ??= {

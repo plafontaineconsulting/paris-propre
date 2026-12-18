@@ -5,7 +5,7 @@
   <div class="brand-row">
     <div class="brand"><span class="p2-icon" aria-hidden="true"></span><h1>Paris Propre !</h1></div>
     <div class="header-actions">
-      <button id="newsPageButton" type="button" data-open-page="news">Journal</button>
+      <button id="newsPageButton" type="button" data-open-page="news">Messages <span id="messageBadge" hidden></span></button>
       <button type="button" data-open-page="menu">Menu</button>
     </div>
   </div>
@@ -32,7 +32,7 @@
           <button id="driveView" aria-label="Suivre en 3D" aria-pressed="false">3D</button>
         </div>
       </div>
-      <div class="map-meta"><div class="tag" id="mode">Quartier fictif · démo</div><div class="tag"><span id="collected"></span> collectées</div></div>
+      <div class="map-meta"><div class="tag" id="mode">Quartier fictif · démo</div><div class="tag"><span id="collected"></span> collectées</div><div class="tag work-stop" id="workStopTag" hidden></div></div>
       <div class="tools" aria-label="Commandes de la carte">
         <button id="plus" aria-label="Zoomer">+</button>
         <button id="minus" aria-label="Dézoomer">−</button>
@@ -147,6 +147,7 @@
       <dt>Dépannages express</dt><dd data-ledger="depannages"></dd>
       <dt>Révisions</dt><dd data-ledger="revisions"></dd>
       <dt>Recrutements</dt><dd data-ledger="recrutement"></dd>
+      <dt>Primes</dt><dd data-ledger="primes"></dd>
     </dl></section></div>
     </div>
   </section>
@@ -169,8 +170,29 @@
 
   <section class="workspace manage-workspace" data-page="news" hidden aria-labelledby="newsTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="newsTitle">Journal</h2><button data-open-page="map">Retour à la carte</button></div>
-      <section class="panel"><p class="event" id="event">Bienvenue ! Les premières poubelles vous attendent.</p><p id="trafficStatus" class="muted" role="status">Trafic fluide</p><button id="focusTraffic" hidden>Voir le bouchon</button><ul id="log" class="log"></ul></section>
+      <div class="page-title"><h2 id="newsTitle">Messages</h2><button data-open-page="map">Retour à la carte</button></div>
+      <div class="segmented" aria-label="Messages et journal">
+        <button data-open-panel="inbox" aria-pressed="true">Réception</button>
+        <button data-open-panel="journal" aria-pressed="false">Journal</button>
+      </div>
+      <div data-panel="inbox">
+        <div id="inboxListView">
+          <div id="messageList" class="message-list" aria-label="Boîte de réception"></div>
+          <div class="mail-pages" id="mailPages" hidden>
+            <button id="mailNewer">Précédents</button><span id="mailPageNumber"></span><button id="mailOlder">Suivants</button>
+          </div>
+        </div>
+        <section id="messageDetail" class="panel message-detail" hidden>
+          <button id="backMessages">← Réception</button>
+          <div class="message-sender" id="messageSender"></div>
+          <h3 id="messageTitle"></h3>
+          <p id="messageText"></p>
+          <p class="muted" id="messageDeadline"></p>
+          <p class="mail-reply" id="messageReply" hidden></p>
+          <div class="actions" id="messageActions"></div>
+        </section>
+      </div>
+      <div data-panel="journal" hidden><section class="panel"><p class="event" id="event">Bienvenue ! Les premières poubelles vous attendent.</p><p id="trafficStatus" class="muted" role="status">Trafic fluide</p><button id="focusTraffic" hidden>Voir le bouchon</button><ul id="log" class="log"></ul></section></div>
     </div>
   </section>
 
@@ -186,7 +208,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.5.9</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -202,12 +224,14 @@
   <button data-open-page="cash"><span class="icon-label"><span class="p2-icon i-coins" aria-hidden="true"></span><span>Caisse</span></span></button>
 </nav>
 <div id="toast" class="toast" role="status"></div>
-<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js"></script><script src="finance.js"></script><script src="fleet-budget.js"></script><script src="city-3d.js"></script><script src="drive-3d.js"></script><script>
+<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js"></script><script src="finance.js"></script><script src="fleet-budget.js"></script><script src="service-mail.js"></script><script src="city-3d.js"></script><script src="drive-3d.js"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
 const fleetBudget=window.FleetBudget;
 const finance=window.Finance;
 const crews=window.Crews;
+const mail=window.ServiceMail;
+let openedMail=null, mailPage=0;
 const preciseMoney=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
 const tonnes=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
 let purchaseReview=false;
@@ -256,11 +280,11 @@ function depotForMap() {
 function path(a,b,jam=null) {
   return window.Traffic.findRoute(map.adj,a,b,jam);
 }
-function newGame(){let depot=depotForMap();let candidates=map.nodes.map((n,i)=>i).filter(i=>i!==depot&&map.adj[i].length>0).sort((a,b)=>dist(map.nodes[b],map.nodes[depot])-dist(map.nodes[a],map.nodes[depot]));let bins=[],rnd=seeded(98);for(const i of candidates){if(bins.length>=22)break;if(bins.some(b=>dist(map.nodes[b.node],map.nodes[i])<58)||path(depot,i)===null||path(i,depot)===null)continue;bins.push({node:i,amount:35+rnd()*60})}if(!bins.length)throw Error('Réseau non accessible');game={budget:fleetBudget.STARTING_BUDGET,happy:80,collected:0,time:0,depot,bins,trucks:[],event:'Bienvenue ! Les premières poubelles vous attendent.',logs:[],nextEvent:50,nextJam:16,jam:null,jamCount:0};fleetBudget.prepare(game);finance.prepare(game);purchaseReview=false;selected=0;addTruck(false);addTruck(false);crews.prepare(game);speed=1;syncSpeed();fit();updateUI()}
-function addTruck(pay) {
-  if (game.trucks.length>=fleetBudget.MAX_TRUCKS) return notice('Maximum de 5 camions.');
-  if (pay && !fleetBudget.canBuy(game)) return notice('Budget insuffisant pour cet achat.');
-  if (pay) finance.post(game,'achats',fleetBudget.TRUCK_COST);
+function newGame(){let depot=depotForMap();let candidates=map.nodes.map((n,i)=>i).filter(i=>i!==depot&&map.adj[i].length>0).sort((a,b)=>dist(map.nodes[b],map.nodes[depot])-dist(map.nodes[a],map.nodes[depot]));let bins=[],rnd=seeded(98);for(const i of candidates){if(bins.length>=22)break;if(bins.some(b=>dist(map.nodes[b.node],map.nodes[i])<58)||path(depot,i)===null||path(i,depot)===null)continue;bins.push({node:i,amount:35+rnd()*60})}if(!bins.length)throw Error('Réseau non accessible');game={budget:fleetBudget.STARTING_BUDGET,happy:80,collected:0,time:0,depot,bins,trucks:[],event:'Bienvenue ! Les premières poubelles vous attendent.',logs:[],nextEvent:50,nextJam:16,jam:null,jamCount:0};fleetBudget.prepare(game);finance.prepare(game);mail.prepare(game);openedMail=null;mailPage=0;purchaseReview=false;selected=0;addTruck(false);addTruck(false);crews.prepare(game);speed=1;syncSpeed();fit();updateUI()}
+function addTruck(pay,price=fleetBudget.TRUCK_COST) {
+  if (game.trucks.length>=fleetBudget.MAX_TRUCKS) {notice('Maximum de 5 camions.');return false;}
+  if (pay && (game.happy<=0 || game.budget<price)) {notice('Budget insuffisant pour cet achat.');return false;}
+  if (pay) finance.post(game,'achats',price);
   const position=map.nodes[game.depot];
   const truck={node:game.depot,x:position.x,y:position.y,load:0,route:[],target:null,auto:false,
     heading:0,fuel:finance.TANK,driver:null};
@@ -273,6 +297,7 @@ function addTruck(pay) {
     notice('Camion prêt au dépôt. Affecte-lui une équipe.');
     updateUI();
   }
+  return true;
 }
 function log(s){game.logs.unshift(s);game.logs=game.logs.slice(0,5)}function notice(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2300)}
 function routeDistance(position, route) {
@@ -308,6 +333,7 @@ function assign(truck,kind,index,quiet=false,endOfShift=false) {
   if (fleetBudget.inGarage(game,truck)) return reject('Ce camion est en révision.');
   if (kind==='bin' && fleetBudget.hasRevision(game,truck)) return reject('Ce camion doit rentrer pour sa révision.');
   if (truck.route.length || truck.target) return reject('Ce camion est déjà en tournée.');
+  if (kind==='bin' && mail.blocked(game)) return reject('Aucun nouveau départ : '+game.mail.stop.kind+' en cours.');
   if (kind==='bin' && truck.load>=100) return reject('Camion plein : retour au dépôt.');
   const crew=crews.active(game,truck);
   const noDrive=kind==='depot' && truck.node===game.depot;
@@ -354,7 +380,13 @@ function auto(truck) {
     assign(truck,'depot',0,true);
     return;
   }
-  const choices=game.bins.map((bin,i)=>({i,bin,score:bin.amount-dist(truck,map.nodes[bin.node])*.09}))
+  const priority=game.bins[game.mail.priorityBin];
+  const focus=priority ? map.nodes[priority.node] : null;
+  const choices=game.bins.map((bin,i)=>{
+    const point=map.nodes[bin.node];
+    const urgent=focus && mail.givesPriority(game,bin,dist(point,focus)<110);
+    return {i,bin,score:bin.amount-dist(truck,point)*.09+(urgent?35:0)};
+  })
     .filter(x=>x.bin.amount>12 && !game.trucks.some(other=>other!==truck && other.target?.kind==='bin' && other.target.idx===x.i))
     .sort((a,b)=>b.score-a.score);
   for (const choice of choices) {
@@ -432,6 +464,8 @@ function tick(dt) {
   const full=game.bins.filter(bin=>bin.amount>90).length;
   game.happy=clamp(game.happy+dt*(.008-full*.004),0,100);
   updateTraffic();
+  const messages=mail.advance(game);
+  if (messages.length) notice('Message · '+messages[messages.length-1]);
   const repaired=fleetBudget.finishWaitingRepair(game);
   if (repaired!==null) log('Camion '+(repaired+1)+' remis en route par le dépannage gratuit.');
   const serviced=fleetBudget.finishRevision(game);
@@ -444,7 +478,7 @@ function tick(dt) {
     if (fleetBudget.isStopped(game,truck) || fleetBudget.inGarage(game,truck)) continue;
     if (fleetBudget.hasRevision(game,truck) || crews.needsReturn(game,truck)) {
       if (!truck.target) assign(truck,'depot',0,true,true);
-    } else if (crews.active(game,truck)) auto(truck);
+    } else if (crews.active(game,truck) && !mail.blocked(game)) auto(truck);
     metres+=advanceTruck(truck,dt);
   }
   for (const {column,amount} of finance.advance(game,dt,metres,fleetBudget.maintenancePerHour(game.trucks.length))) {
@@ -595,12 +629,107 @@ function updateUI() {
   const traffic=game.jam?'🚧 Bouchon simulé · '+game.jam.name:'Trafic fluide';
   if ($('trafficStatus').textContent!==traffic) $('trafficStatus').textContent=traffic;
   $('focusTraffic').hidden=!game.jam;
-  $('newsPageButton').classList.toggle('attention',Boolean(game.jam || game.breakdown));
+  const pending=game.mail.messages.some(message=>message.pending);
+  $('newsPageButton').classList.toggle('attention',pending || Boolean(game.jam || game.breakdown));
+  const stop=mail.blocked(game) ? game.mail.stop : null;
+  $('workStopTag').hidden=!stop;
+  if (stop) {
+    $('workStopTag').textContent=(stop.kind==='grève'?'Grève':'Pause équipes')+' · '+Math.ceil((stop.until-game.time)*2)+' min';
+  }
+  updateMessages();
   updateFleetBudget();
   updateFinances(truck);
   updateGarage(truck);
   updateCrews(truck);
   updateCrewRoster();
+}
+
+function messageTime(time) {
+  const ticks=360+Math.floor(time*2), minutes=ticks%1440;
+  return 'J'+(1+Math.floor(ticks/1440))+' · '+String(Math.floor(minutes/60)).padStart(2,'0')+
+    ':'+String(minutes%60).padStart(2,'0');
+}
+
+function answerMail(message,choice) {
+  const ok=mail.respond(game,message,choice,price=>addTruck(true,price),amount=>finance.post(game,'primes',amount));
+  if (!ok) {
+    notice('Cette réponse n’est plus disponible.');
+    updateUI();
+    return;
+  }
+  if (choice==='garage') {
+    selectTruck(message.truck);
+    openPage('fleet');
+    showPanel(document.querySelector('[data-open-panel=garage]'));
+  } else if (choice==='map') {
+    focusOnMap(map.nodes[game.bins[message.bin].node]);
+  } else {
+    log('Réponse envoyée · '+mail.describe(game,message).sender+'.');
+    updateUI();
+  }
+}
+
+function updateMessages() {
+  const messages=game.mail.messages;
+  const unread=messages.filter(message=>!message.read).length;
+  $('messageBadge').hidden=!unread;
+  $('messageBadge').textContent=String(unread);
+  if ($('messageList').closest('[data-page]').hidden) return;
+  const message=messages.find(item=>item.id===openedMail);
+  $('messageDetail').hidden=!message;
+  $('inboxListView').hidden=Boolean(message);
+  if (message) {
+    const {sender,title,text,actions}=mail.describe(game,message);
+    $('messageSender').textContent=sender+' · '+messageTime(message.time);
+    $('messageTitle').textContent=title;
+    $('messageText').textContent=text;
+    const due=message.pending && message.due!=null;
+    $('messageDeadline').hidden=!due;
+    if (due) $('messageDeadline').textContent='Réponse avant '+messageTime(message.due)+' · '+
+      Math.max(0,Math.ceil((message.due-game.time)*2))+' min de jeu';
+    $('messageReply').hidden=!message.reply;
+    $('messageReply').textContent=message.reply;
+    const choices=actions.filter(action=>message.pending || action.id==='garage');
+    const group=$('messageActions'), key=message.id+':'+JSON.stringify(choices);
+    if (group.dataset.state!==key) {
+      group.dataset.state=key;
+      group.replaceChildren(...choices.map((action,i)=>{
+        const button=document.createElement('button');
+        button.textContent=action.label;
+        button.disabled=Boolean(action.disabled);
+        if (i===0) button.className='primary';
+        button.onclick=()=>answerMail(message,action.id);
+        return button;
+      }));
+    }
+    return;
+  }
+  const pages=Math.max(1,Math.ceil(messages.length/3));
+  mailPage=clamp(mailPage,0,pages-1);
+  $('mailPages').hidden=pages===1;
+  $('mailPageNumber').textContent=(mailPage+1)+' / '+pages;
+  $('mailNewer').disabled=mailPage===0;
+  $('mailOlder').disabled=mailPage===pages-1;
+  const slice=messages.slice(mailPage*3,mailPage*3+3), list=$('messageList');
+  const key=slice.map(item=>[item.id,item.read,item.pending].join(':')).join('|');
+  if (list.dataset.state===key) return;
+  list.dataset.state=key;
+  list.replaceChildren(...slice.map(item=>{
+    const button=document.createElement('button'), title=document.createElement('strong');
+    const sender=document.createElement('span');
+    const detail=mail.describe(game,item);
+    button.className='mail-row';
+    button.dataset.unread=String(!item.read);
+    sender.textContent=detail.sender+' · '+messageTime(item.time)+(item.pending?' · À traiter':'');
+    title.textContent=detail.title;
+    button.append(sender,title);
+    button.onclick=()=>{
+      item.read=true;
+      openedMail=item.id;
+      updateMessages();
+    };
+    return button;
+  }));
 }
 
 function updateFleetBudget() {
@@ -1305,6 +1434,9 @@ $('restore').onclick = () => {
     game.jamCount ??= 0;
     game.nextJam ??= game.time+16;
     fleetBudget.prepare(game);
+    mail.prepare(game);
+    openedMail=null;
+    mailPage=0;
     crews.prepare(game);
       finance.prepare(game);
     purchaseReview=false;
@@ -1356,6 +1488,15 @@ document.querySelectorAll('[data-open-page]').forEach(button=>{
 document.querySelectorAll('[data-open-panel]').forEach(button=>{
   button.onclick=()=>showPanel(button);
 });
+$('newsPageButton').onclick=()=>{
+  openedMail=null;
+  mailPage=0;
+  openPage('news');
+  showPanel(document.querySelector('[data-open-panel=inbox]'));
+};
+$('backMessages').onclick=()=>{openedMail=null;updateMessages();};
+$('mailNewer').onclick=()=>{mailPage--;updateMessages();};
+$('mailOlder').onclick=()=>{mailPage++;updateMessages();};
 $('clockToggle').onclick=()=>setSpeedMenu($('speeds').hidden);
 $('skipIntro').onclick=hideIntro;
 $('allTrucks').onclick=()=>setTruckDrawer($('truckDrawer').hidden);
