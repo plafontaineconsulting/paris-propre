@@ -3,7 +3,8 @@
 
 window.createDrivingView = function createDrivingView({canvas, overlay, onAction, onLoss, hasTruckTeam=()=>true}) {
   const {buildCityGeometry,detailedConventionBuildings,conventionCorner,createRenderer,cameraPose,projectPoint,resizeCanvas,orbitControls,length} = window.City3D;
-  const camera = {yaw:.36, tilt:.92, distance:205};
+  const followCamera = {yaw:.36, tilt:.84, distance:178};
+  const camera = {...followCamera};
   const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
   if (!gl) return null;
 
@@ -28,7 +29,9 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
     if (map===currentMap && render) return;
     if (gl.isContextLost()) throw Error('WebGL indisponible');
     const extent=Math.max(500,...map.nodes.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))+70));
-    const geometry=buildCityGeometry(map.nodes,map.edges,detailedConventionBuildings(map),extent,conventionCorner(map));
+    const corner=conventionCorner(map);
+    const geometry=buildCityGeometry(map.nodes,map.edges,detailedConventionBuildings(map),extent,corner);
+    if (corner) geometry.atmosphere=.3;
     if (render) render.destroy();
     render=createRenderer(gl,geometry);
     currentMap=map;
@@ -127,6 +130,6 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
     useMap, draw,
     zoom:factor=>setDistance(camera.distance*factor),
     rotate:()=>{camera.yaw+=Math.PI/4;},
-    reset:()=>Object.assign(camera,{yaw:.36,tilt:.92,distance:205})
+    reset:()=>Object.assign(camera,followCamera)
   };
 };

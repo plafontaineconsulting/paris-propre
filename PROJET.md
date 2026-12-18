@@ -222,6 +222,25 @@ Si aucun renfort ne peut partir, l’écran affiche le premier départ estimable
 
 Les essais Chrome ont vérifié le choix du camion libre, le transfert du dernier camion du secteur d’origine, les délais de révision et de relève, la grève et l’absence d’équipe. Le tableau, l’impact et le bouton tiennent sans défilement à 320 × 568 et 390 × 640 sur le lien Wi-Fi. Une sauvegarde de la v0.7.1 a été reprise après mise à jour de la PWA. Safari sur iPhone reste à essayer.
 
+## v0.7.3 — Îlot Convention–Vaugirard enrichi
+
+L’îlot et ses abords gagnent des balcons en fer forgé, des devantures colorées, des soubassements, des cheminées en brique, des bordures de chaussée, des lampadaires et des bornes. Seize emprises voisines reçoivent des façades plus légères pour prolonger le style dans le champ. Les emprises, la position des rues et le graphe restent ceux de la carte embarquée. Le mobilier et les façades sont stylisés. La caméra qui suit le camion est un peu plus proche. Cette passe est visible dans **Tournées › 3D** et dans **Menu › Essai de l’îlot 3D**, avec la comparaison au même angle.
+
+Chrome a vérifié le rendu et les commandes WebGL, le passage du camion au carrefour réel et le retour au plan. La scène enrichie affiche 32 646 triangles de terrain et de volumes, contre 25 928 avant cette passe. Les détails voisins utilisent des façades simplifiées. Le rendu à 390 et 500 px a été testé, ainsi que l’accès à l’essai sur le lien Wi-Fi. La fluidité reste à mesurer sur l’iPhone physique.
+
+## Lieux emblématiques lors de l’extension de Paris
+
+Les principaux repères auront une silhouette et des détails faits sur mesure lorsque la carte atteindra leur secteur. Les emplacements, les emprises et les rues d’approche viendront de données vérifiées. Les ressources d’architecture seront préparées hors ligne avec leur provenance et leur licence. L’objectif est de reconnaître chaque lieu depuis une rue jouable, en vue haute et derrière un camion en mouvement.
+
+- **Champ-de-Mars et tour Eiffel** · mettre en scène la grande perspective et la silhouette ajourée de la tour.
+- **Invalides** · conserver le dôme et l’axe d’approche.
+- **Arc de triomphe** · dégager l’arche et sa place pour qu’on le repère depuis la tournée.
+- **Concorde** · faire ressortir l’obélisque et l’espace de la place.
+- **Grand Palais** · travailler la silhouette de la verrière et le volume de la nef.
+- **Louvre** · rendre lisibles la cour, les ailes et la pyramide.
+
+Les bâtiments ordinaires utiliseront des règles de façade à partir des emprises réelles. Les monuments auront plusieurs niveaux de détail pour conserver leur silhouette au loin et limiter le nombre de surfaces dessinées sur iPhone.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : valider la répartition des camions sur Convention et Lecourbe avant d’étendre le service à d’autres secteurs. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.

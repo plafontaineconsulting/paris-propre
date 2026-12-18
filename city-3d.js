@@ -136,21 +136,26 @@ function principalRoofWing(outline,winding) {
 
 function cornerFrontage(outline,junction) {
   if (!junction) return -1;
-  let front=-1,best=34;
+  let front=-1,best=63;
+  const winding=Math.sign(outlineArea(outline));
   for (let i=0;i<outline.length;i++) {
     const a=outline[i], b=outline[(i+1)%outline.length], size=length(a,b);
     if (size<5.2) continue;
-    const score=length(mixPoint(a,b,.5),junction)-Math.min(11,size)*.14;
+    const middle=mixPoint(a,b,.5);
+    const outward=((b.y-a.y)*(junction.x-middle.x)-(b.x-a.x)*(junction.y-middle.y))*winding/size;
+    if (outward<1) continue;
+    const score=length(middle,junction)-Math.min(11,size)*.14;
     if (score<best) { best=score; front=i; }
   }
   return front;
 }
 
-function streetAwning(mesh,a,b,sign,shade) {
+function streetAwning(mesh,a,b,sign,shade,variant) {
   const size=length(a,b);
   const nx=(b.y-a.y)/size*sign, ny=-(b.x-a.x)/size*sign;
   const half=Math.min(.46,4.2/size), left=.5-half, right=.5+half;
-  const pigments=[[.93,.34,.25],[.99,.75,.59]];
+  const pigments=[[[.73,.24,.25],[.99,.79,.64]],[[.18,.52,.45],[.82,.94,.80]],
+    [[.24,.42,.67],[.90,.90,.96]]][variant];
   function edge(t,depth,height) {
     const p=mixPoint(a,b,t);
     return [p.x+nx*depth,height,p.y+ny*depth];
@@ -163,25 +168,44 @@ function streetAwning(mesh,a,b,sign,shade) {
   }
 }
 
-function townFacade(mesh,outline,height,wall,front,junction) {
-  const window=[.26,.39,.49], cornice=[.98,.93,.84];
+function townFacade(mesh,outline,height,wall,front,junction,variant,lightweight=false) {
+  const window=[.24,.35,.45], cornice=[.98,.93,.84], iron=[.19,.25,.28];
+  const winding=Math.sign(outlineArea(outline));
   for (let i=0;i<outline.length;i++) {
     const a=outline[i], b=outline[(i+1)%outline.length], span=length(a,b);
     if (span<.01) continue;
     const shade=.78+.21*Math.abs((b.y-a.y)/span);
     const stone=wall.map(c=>c*shade), trim=cornice.map(c=>c*shade);
-    function band(t0,t1,low,high,color) {
-      const p=mixPoint(a,b,t0), q=mixPoint(a,b,t1);
-      quad(mesh,xyz(p,low),xyz(q,low),xyz(q,high),xyz(p,high),color);
+    const nx=(b.y-a.y)*winding/span, ny=-(b.x-a.x)*winding/span;
+    function frame(t,h,depth) {
+      const p=mixPoint(a,b,t);
+      return [p.x+nx*depth,h,p.y+ny*depth];
     }
-    const bays=Math.min(8,Math.floor(span/3.5));
-    const courses=Math.max(1,Math.min(6,Math.round((height-3.1)/3.2)));
+    function band(t0,t1,low,high,color,depth=0) {
+      quad(mesh,frame(t0,low,depth),frame(t1,low,depth),frame(t1,high,depth),frame(t0,high,depth),color);
+    }
+    const bays=Math.min(lightweight?5:8,Math.floor(span/3.5));
+    const courses=Math.max(1,Math.min(lightweight?4:6,Math.round((height-3.1)/3.2)));
     const plinth=height<7?1.6:2.6, eaves=height-.42;
+    if (lightweight) {
+      // Neighbouring buildings need the window rhythm, without splitting the wall into each bay.
+      band(0,1,0,plinth,stone.map(c=>c*.86));
+      band(0,1,plinth,eaves,stone);
+      band(0,1,eaves,height,trim);
+      const step=(eaves-plinth)/courses;
+      for (let floor=0;floor<courses;floor++) {
+        const base=plinth+floor*step;
+        for (let bay=0;bay<bays;bay++) {
+          band((bay+.31)/bays,(bay+.69)/bays,base+step*.23,base+step*.78,window,.14);
+        }
+      }
+      continue;
+    }
     band(0,1,0,.4,stone.map(c=>c*.87));
     if (!bays || height<7) band(0,1,.4,eaves,stone);
     else {
       const step=(eaves-plinth)/courses;
-      const shop=i===front && junction;
+      const shop=i===front && junction && length(mixPoint(a,b,.5),junction)<48;
       if (shop) {
         const glass=[.22,.33,.32];
         band(0,1,.4,.7,stone);
@@ -192,7 +216,10 @@ function townFacade(mesh,outline,height,wall,front,junction) {
           band(left,right-.028,.7,plinth,glass);
           band(right-.028,right,.7,plinth,trim);
         }
-        streetAwning(mesh,a,b,Math.sign(outlineArea(outline)),shade);
+        const fascia=[[.58,.22,.23],[.17,.42,.34],[.24,.35,.59]][variant];
+        band(.1,.9,2.52,3.54,fascia,.08);
+        band(.23,.77,3.12,3.29,[.96,.79,.49],.13);
+        streetAwning(mesh,a,b,winding,shade,variant);
       }
       const inset=Math.max(.31,.5-.76*bays/span)/bays;
       let bottom=shop?plinth:.4;
@@ -204,12 +231,32 @@ function townFacade(mesh,outline,height,wall,front,junction) {
           const left=bay/bays+inset, right=(bay+1)/bays-inset;
           band(start,left,sill,lintel,stone);
           band(left,right,sill,lintel,window);
+          if (i===front && floor%2===0) {
+            const middle=(left+right)/2;
+            band(middle-.035/bays,middle+.035/bays,sill,lintel,trim,.08);
+            band(left,right,sill+(lintel-sill)*.65,sill+(lintel-sill)*.65+.08,trim,.08);
+          }
           start=right;
         }
         band(start,1,sill,lintel,stone);
         bottom=lintel;
       }
       band(0,1,bottom,eaves,stone);
+      if (!shop) band(0,1,.41,plinth,stone.map(c=>c*.87),.07);
+      band(0,1,plinth-.04,plinth+.16,trim,.10);
+      if (i===front && courses>=3) {
+        const floor=plinth+step*1.14;
+        // A projecting stone slab and an iron rail for the piano nobile.
+        quad(mesh,frame(.08,floor,.03),frame(.92,floor,.03),frame(.92,floor,.73),frame(.08,floor,.73),trim);
+        band(.08,.92,floor-.16,floor,trim,.73);
+        band(.08,.92,floor+.84,floor+.97,iron,.73);
+        const poles=Math.min(13,Math.ceil(span*.7));
+        for (let post=0;post<=poles;post++) {
+          const t=.08+.84*post/poles;
+          band(t-.038/span,t+.038/span,floor,floor+.91,iron,.73);
+        }
+        band(0,1,plinth+step*.96,plinth+step*1.04,trim,.08);
+      }
     }
     band(0,1,eaves,height,trim);
   }
@@ -247,6 +294,10 @@ function mansard(mesh,outline,eaves,top,center,zinc,front=-1) {
     quad(mesh,xyz(shoulder[i],breakHeight),xyz(shoulder[j],breakHeight),xyz(crown[j],top),xyz(crown[i],top),upper);
   }
   for (const [a,b,c] of roofTop) triangle(mesh,xyz(a,top),xyz(b,top),xyz(c,top),zinc.map(c=>Math.min(1,c+.13)));
+  if (Math.abs(outlineArea(crown))>=9) {
+    drawPost(mesh,center,4,0,.53,.42,top,top+1.85,[.63,.37,.31]);
+    drawPost(mesh,center,4,0,.55,.55,top+1.85,top+2.01,[.78,.53,.42]);
+  }
   return true;
 }
 
@@ -261,14 +312,14 @@ function stylizeBuilding(mesh,footprint,height,variant,corner) {
   const eaves=height-clamp(height*.2,2.1,5.2);
   const center=roofKernel(outline,winding);
   if (center && mansard(mesh,outline,eaves,height,center,zinc,front)) {
-    townFacade(mesh,outline,eaves,stone,front,corner?.junction);
+    townFacade(mesh,outline,eaves,stone,front,corner?.junction,variant);
     return 'mansard';
   }
   const cap=roofTriangles(outline);
   if (!cap.length) return null;
   const wing=principalRoofWing(outline,winding);
   const wallTop=wing?eaves:height;
-  townFacade(mesh,outline,wallTop,stone,front,corner?.junction);
+  townFacade(mesh,outline,wallTop,stone,front,corner?.junction,variant);
   for (const [a,b,c] of cap) triangle(mesh,xyz(a,wallTop),xyz(b,wallTop),xyz(c,wallTop),zinc);
   if (!wing) return 'facade';
   const wingCenter=mixPoint(wing[0],wing[2],.5);
@@ -279,7 +330,11 @@ function detailedConventionBuildings(map) {
   const block=window.CONVENTION_BLOCK;
   if (!block || block.mapId!==map.id || map.kind==='demo') return map.buildings;
   const selected=new Set([...block.buildings,...(block.corner?.frontages || [])]);
-  return map.buildings.map((building,i)=>selected.has(i)?{...building,detailed:true}:building);
+  const walls=new Set(block.corner?.streetWalls || []);
+  return map.buildings.map((building,i)=>{
+    if (selected.has(i)) return {...building,detailed:true};
+    return walls.has(i)?{...building,streetWall:true}:building;
+  });
 }
 
 function road(mesh, a, b, width, height, color) {
@@ -296,22 +351,61 @@ function road(mesh, a, b, width, height, color) {
 function conventionCorner(map,transform=p=>p) {
   const block=window.CONVENTION_BLOCK;
   if (!block?.corner || block.mapId!==map.id || map.kind==='demo') return null;
-  const {junction,streets,crossings,trees}=block.corner;
+  const {junction,streets,crossings,trees,lamps=[],bollards=[]}=block.corner;
   return {junction:transform(junction),streets,
     crossings:crossings.map(p=>({...p,...transform(p)})),
-    trees:trees.map(transform)};
+    trees:trees.map(transform),lamps:lamps.map(transform),bollards:bollards.map(transform)};
 }
 
 function drawCornerGround(mesh,nodes,scene) {
-  const paving=[.91,.84,.72], asphalt=[.41,.46,.54], crossingPaint=[.96,.94,.87];
+  const paving=[.89,.83,.73], curb=[.69,.67,.64], asphalt=[.43,.47,.52], crossingPaint=[.96,.94,.87];
   for (const [a,b,major] of scene.streets) road(mesh,nodes[a],nodes[b],major?21:14,0,paving);
+  for (const [a,b,major] of scene.streets) road(mesh,nodes[a],nodes[b],major?14.4:9.4,0,curb);
   for (const [a,b,major] of scene.streets) road(mesh,nodes[a],nodes[b],major?13.5:8.5,0,asphalt);
+  for (const [a,b,major] of scene.streets) {
+    const start=nodes[a], end=nodes[b], span=length(start,end);
+    if (!major || span<23) continue;
+    for (let offset=10;offset+2<span-9;offset+=7) {
+      const p=mixPoint(start,end,offset/span), q=mixPoint(start,end,(offset+2)/span);
+      road(mesh,p,q,.19,0,[.72,.72,.69]);
+    }
+  }
+  for (const {x,y} of scene.trees) {
+    quad(mesh,[x-.97,0,y-.97],[x+.97,0,y-.97],[x+.97,0,y+.97],[x-.97,0,y+.97],[.40,.41,.38]);
+    quad(mesh,[x-.75,0,y-.75],[x+.75,0,y-.75],[x+.75,0,y+.75],[x-.75,0,y+.75],[.50,.44,.34]);
+  }
   for (const {x,y,dx,dy,width} of scene.crossings) {
     const point=(along,side)=>[x+dx*along-dy*side,0,y+dy*along+dx*side];
     for (let side=-width/2+.5;side<width/2-.4;side+=1.35) {
       quad(mesh,point(-1.5,side),point(1.5,side),point(1.5,side+.68),point(-1.5,side+.68),crossingPaint);
     }
   }
+}
+
+function drawPost(mesh,p,sides,phase,base,top,low,high,color) {
+  function point(i,r,h) {
+    const angle=i*2*Math.PI/sides+phase;
+    return [p.x+Math.cos(angle)*r,h,p.y+Math.sin(angle)*r];
+  }
+  for (let i=0;i<sides;i++) {
+    const light=.76+.24*(1+Math.cos(i*2*Math.PI/sides+.7))/2;
+    quad(mesh,point(i,base,low),point(i+1,base,low),point(i+1,top,high),point(i,top,high),color.map(c=>c*light));
+    triangle(mesh,[p.x,high,p.y],point(i,top,high),point(i+1,top,high),color);
+  }
+}
+
+function drawLamp(mesh,p) {
+  const iron=[.20,.28,.27], phase=Math.PI/4;
+  drawPost(mesh,p,6,0,.29,.16,0,1.14,iron);
+  drawPost(mesh,p,6,0,.13,.075,1.14,5.45,iron);
+  drawPost(mesh,p,4,phase,.16,.34,5.37,5.61,iron);
+  drawPost(mesh,p,4,phase,.26,.38,5.56,6.12,[1,.85,.58]);
+  drawPost(mesh,p,4,phase,.41,.07,6.12,6.46,iron);
+}
+
+function drawBollard(mesh,p) {
+  drawPost(mesh,p,6,0,.17,.13,0,1.04,[.22,.30,.29]);
+  drawPost(mesh,p,6,0,.16,.125,1.04,1.20,[.56,.60,.48]);
 }
 
 function treeCanopy(mesh,p,level,rx,ry,rz,color,phase) {
@@ -406,9 +500,21 @@ function buildCityGeometry(nodes,edges,buildings,extent,corner=null) {
   if (corner) {
     drawCornerGround(terrain,nodes,corner);
     corner.trees.forEach((point,i)=>drawTree(solids,shadows,point,i));
+    corner.lamps?.forEach(point=>drawLamp(solids,point));
+    corner.bollards?.forEach(point=>drawBollard(solids,point));
   }
-  let buildingCount=0, detailedCount=0, mansardCount=0;
-  for (const {p,h,c,detailed} of buildings) {
+  let buildingCount=0, detailedCount=0, mansardCount=0, streetWallCount=0;
+  for (const {p,h,c,detailed,streetWall} of buildings) {
+    if (corner && streetWall) {
+      const cap=roofTriangles(p);
+      if (cap.length) {
+        townFacade(solids,p,h,colors.facades[c],-1,null,c,true);
+        for (const [a,b,d] of cap) triangle(solids,xyz(a,h),xyz(b,h),xyz(d,h),colors.roofs[c]);
+        buildingCount++;
+        streetWallCount++;
+        continue;
+      }
+    }
     const style=detailed ? stylizeBuilding(solids,p,h,c,corner) : null;
     if (style) {
       if (corner) drawBuildingShade(shadows,p,h);
@@ -418,7 +524,8 @@ function buildCityGeometry(nodes,edges,buildings,extent,corner=null) {
     if (style || extrude(solids,p,h,colors.facades[c],colors.roofs[c])) buildingCount++;
   }
   return {terrain:new Float32Array(terrain),solids:new Float32Array(solids),shadows:new Float32Array(shadows),
-    buildingCount,detailedCount,mansardCount,treeCount:corner?.trees.length ?? 0};
+    buildingCount,detailedCount,mansardCount,streetWallCount,treeCount:corner?.trees.length ?? 0,
+    lampCount:corner?.lamps?.length ?? 0,bollardCount:corner?.bollards?.length ?? 0};
 }
 
 const vertexSource = [

@@ -12,7 +12,7 @@ Le script projette les coordonnées en mètres, conserve des segments entre les 
 
 `convention-block.js` délimite l’îlot bordé par les rues de la Convention, de Vaugirard, Dombasle et Olivier-de-Serres. Les limites et indices d’emprises proviennent du même extrait et restent sous ODbL 1.0. Pour régénérer cet index après la carte principale, lancer `python scripts/prepare_convention_block.py` à la racine du projet. Les formes des toits, les fenêtres et les corniches ajoutées relèvent de la direction artistique du jeu.
 
-La vue rapprochée ajoute des façades stylisées sur six bâtiments voisins. Les arbres, le dessin des passages piétons, les vitrines et les stores sont des éléments de décor de jeu. Le script de l’îlot place ce décor par rapport aux vraies voies et aux emprises, sans changer le graphe routier.
+La vue rapprochée ajoute des façades stylisées sur six bâtiments voisins. Les arbres, le dessin des passages piétons, les vitrines et les stores sont des éléments de décor de jeu. Le script de l’îlot place ce décor par rapport aux vraies voies et aux emprises, sans changer le graphe routier. La v0.7.3 ajoute des lampadaires et des bornes sur des espaces dégagés, ainsi que des traitements de façades et de toits. Ces éléments constituent un décor stylisé. Le fichier contient les points de placement et les indices des emprises voisines à enrichir.
 
 ## Secteurs Convention et Lecourbe
 

@@ -65,33 +65,61 @@ def decorate_corner(data, junction, main_buildings):
 
     # These are fictional trees, placed on free pavement rather than in traffic lanes or houses.
     footprints = [b["p"] for b in data["buildings"] if any(hypot(p["x"] - origin["x"], p["y"] - origin["y"]) < 106 for p in b["p"])]
-    tree_candidates = []
-    for e in nearby:
-        a, b = nodes[e["a"]], nodes[e["b"]]
+    def free_pavement(point, clearance):
+        return not any(
+            contains(ring, point) or any(
+                segment_distance(point, u, v) < clearance
+                for u, v in zip(ring, ring[1:] + ring[:1])
+            )
+            for ring in footprints
+        ) and not any(
+            segment_distance(point, nodes[edge["a"]], nodes[edge["b"]]) < (7.4 if edge["major"] else 4.8)
+            for edge in data["edges"]
+        )
+
+    curb_candidates = []
+    for edge in nearby:
+        a, b = nodes[edge["a"]], nodes[edge["b"]]
         span = hypot(b["x"] - a["x"], b["y"] - a["y"])
-        dx, dy = ((b["x"] - a["x"]) / span, (b["y"] - a["y"]) / span) if span else (0, 0)
-        for offset in range(7, round(span - 4), 11):
-            for side in (-1, 1):
-                curb = (9.3 if e["major"] else 6.4) * side
-                p = {"x": round(a["x"] + dx * offset - dy * curb, 2),
-                     "y": round(a["y"] + dy * offset + dx * curb, 2)}
-                distance = hypot(p["x"] - origin["x"], p["y"] - origin["y"])
-                if not 14 < distance < 82:
-                    continue
-                if any(segment_distance(p, nodes[f["a"]], nodes[f["b"]]) < (7.4 if f["major"] else 4.8)
-                       for f in data["edges"]):
-                    continue
-                if any(contains(ring, p) or any(segment_distance(p, u, v) < 1.7
-                       for u, v in zip(ring, ring[1:] + ring[:1])) for ring in footprints):
-                    continue
-                tree_candidates.append((distance, p))
-    trees = []
-    for _, point in sorted(tree_candidates, key=lambda item: item[0]):
-        if any(hypot(point["x"] - p["x"], point["y"] - p["y"]) < 10 for p in trees):
+        if span < 11:
             continue
-        trees.append(point)
-        if len(trees) == 12:
-            break
+        dx, dy = (b["x"] - a["x"]) / span, (b["y"] - a["y"]) / span
+        for offset in range(7, round(span - 4), 5):
+            for side in (-1, 1):
+                curb = (9.3 if edge["major"] else 6.4) * side
+                point = {"x": round(a["x"] + dx * offset - dy * curb, 2),
+                         "y": round(a["y"] + dy * offset + dx * curb, 2)}
+                distance = hypot(point["x"] - origin["x"], point["y"] - origin["y"])
+                if 11 < distance < 82 and free_pavement(point, 1.7):
+                    curb_candidates.append((distance, point))
+
+    def space_items(candidates, limit, spacing, avoid=(), clearance=4.2):
+        items = []
+        for _, point in sorted(candidates, key=lambda item: item[0]):
+            if any(hypot(point["x"] - p["x"], point["y"] - p["y"]) < spacing for p in items):
+                continue
+            if any(hypot(point["x"] - p["x"], point["y"] - p["y"]) < clearance for p in avoid):
+                continue
+            items.append(point)
+            if len(items) == limit:
+                break
+        return items
+
+    trees = space_items([(distance, point) for distance, point in curb_candidates if distance > 14], 10, 10)
+    lamps = space_items(curb_candidates, 9, 8, trees, clearance=3.8)
+    bollards = []
+    for crossing in crossings:
+        x, y, dx, dy = (crossing[key] for key in ("x", "y", "dx", "dy"))
+        for side in (-1, 1):
+            curb = (crossing["width"] / 2 + 3.4) * side
+            for offset in (-1.9, 1.9):
+                point = {"x": round(x + dx * offset - dy * curb, 2),
+                         "y": round(y + dy * offset + dx * curb, 2)}
+                if free_pavement(point, .55) and all(
+                    hypot(point["x"] - p["x"], point["y"] - p["y"]) > 1.5
+                    for p in [*trees, *lamps, *bollards]
+                ):
+                    bollards.append(point)
     faced = set(main_buildings)
     frontages = []
     for i, building in enumerate(data["buildings"]):
@@ -104,8 +132,24 @@ def decorate_corner(data, junction, main_buildings):
         if distance < 56 and area >= 30:
             frontages.append((distance, i))
     frontages.sort()
+    detailed = [i for _, i in frontages[:6]]
+    faced.update(detailed)
+    nearby_walls = []
+    for i, building in enumerate(data["buildings"]):
+        if i in faced or building["h"] < 11:
+            continue
+        ring = building["p"]
+        center = mean(ring)
+        distance = hypot(center["x"] - origin["x"], center["y"] - origin["y"])
+        if distance >= 124:
+            continue
+        street_gap = min(segment_distance(p, nodes[e["a"]], nodes[e["b"]]) for p in ring for e in nearby)
+        if street_gap < 19:
+            nearby_walls.append((distance, i))
+    nearby_walls.sort()
     return {"junction": origin, "streets": edges, "crossings": crossings, "trees": trees,
-            "frontages": [i for _, i in frontages[:6]]}
+            "lamps": lamps, "bollards": bollards, "frontages": detailed,
+            "streetWalls": [i for _, i in nearby_walls[:16]]}
 
 
 def find_block(data):
