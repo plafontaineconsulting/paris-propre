@@ -133,7 +133,7 @@ h3 {font-size:16px;margin-bottom:7px}
 #truckList button {text-align:left;background:#44346a}
 #truckList button[aria-pressed=true] {background:#a6f0d7;color:#233c45}
 .app-nav {
-  width:min(1240px,100%);margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  width:min(1240px,100%);margin:auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:6px;
 }
 .app-nav button {background:#fff0;color:#e6d9fc;min-height:48px}
@@ -299,3 +299,22 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 .bin-panel p {margin:3px 0 6px;font-size:12px}
 .bin-panel .actions button {flex:1;padding-inline:5px}
 #binSearch {min-width:0;flex:1;padding:7px;border:1px solid #c1afcf;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+
+.sector-truck {display:flex;gap:6px;margin-bottom:8px}
+#sectorTruck {flex:1;min-width:0;border:1px solid #c1afcf;border-radius:10px;padding:7px;
+  background:#fff;color:var(--ink);font:inherit}
+.sector-cards {display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sector-card {margin:0;border-top:4px solid #8362c3}
+.sector-card[data-priority=true] {border-top-color:#bd5a28;background:#fff2df}
+.sector-heading {display:flex;align-items:center;justify-content:space-between;gap:5px}
+.sector-heading h3 {margin:0}
+.sector-heading [data-priority] {font-size:11px;font-weight:750;color:#733319;
+  background:#ffdca8;border-radius:12px;padding:3px 7px}
+.sector-card [data-demand] {font-weight:750}
+.sector-card .actions {margin-top:7px}
+@media(max-width:520px) {
+  .sector-cards {grid-template-columns:1fr}
+  .app-nav button {padding:3px 2px}
+  .app-nav .icon-label {display:flex;flex-direction:column;gap:1px}
+  .app-nav .p2-icon {width:19px;height:19px}
+}

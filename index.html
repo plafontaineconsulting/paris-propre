@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.6.5"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.7"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -70,6 +70,35 @@
         <button id="allTrucks" aria-label="Tous les camions" aria-controls="truckDrawer" aria-expanded="false" hidden>···</button>
         <button id="auto" class="primary"><span class="icon-label"><span class="p2-icon i-play" aria-hidden="true"></span><span id="autoLabel">Collecte auto</span></span></button>
         <button id="depot"><span class="icon-label"><span class="p2-icon i-depot" aria-hidden="true"></span><span id="depotLabel">Au dépôt</span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="sectorsPage" class="workspace manage-workspace" data-page="sectors" hidden aria-labelledby="sectorsTitle">
+    <div class="manager sector-manager">
+      <div class="page-title"><h2 id="sectorsTitle">Secteurs</h2><p>Dépôt commun</p></div>
+      <div class="sector-truck">
+        <select id="sectorTruck" aria-label="Camion à affecter"></select>
+        <button id="clearSector" hidden>Toute la carte</button>
+      </div>
+      <div class="sector-cards">
+        <section class="panel sector-card" data-sector="convention" aria-labelledby="conventionTitle">
+          <div class="sector-heading"><h3 id="conventionTitle">Convention</h3><span data-priority hidden>Prioritaire</span></div>
+          <p data-demand></p><p class="muted" data-coverage></p>
+          <div class="actions"><button data-sector-map>Voir le plan</button><button class="primary" data-sector-assign>Affecter le camion</button></div>
+        </section>
+        <section class="panel sector-card" data-sector="lecourbe" aria-labelledby="lecourbeTitle">
+          <div class="sector-heading"><h3 id="lecourbeTitle">Lecourbe</h3><span data-priority hidden>Prioritaire</span></div>
+          <div id="lecourbeOffer">
+            <p>La mairie verse 240 € après le vidage de 5 bacs différents.</p>
+            <div class="actions"><button data-sector-map>Voir le plan</button><button id="openLecourbe" class="primary">Ouvrir Lecourbe</button></div>
+          </div>
+          <div id="lecourbeService" hidden>
+            <p data-demand></p><p class="muted" data-coverage></p>
+            <p id="sectorGoal" class="muted"></p>
+            <div class="actions"><button data-sector-map>Voir le plan</button><button class="primary" data-sector-assign>Affecter le camion</button></div>
+          </div>
+        </section>
       </div>
     </div>
   </section>
@@ -159,6 +188,7 @@
       <div data-panel="ledger" hidden><section class="panel ledger"><h3>Dépenses et recettes</h3><dl>
       <dt>Solde de départ</dt><dd id="ledgerOpening"></dd>
       <dt>Recettes de collecte</dt><dd data-ledger="collecte"></dd>
+      <dt>Aides de la mairie</dt><dd data-ledger="aides"></dd>
       <dt>Salaires payés</dt><dd data-ledger="salaires"></dd>
       <dt>Carburant payé</dt><dd data-ledger="carburant"></dd>
       <dt>Entretien courant</dt><dd data-ledger="entretien"></dd>
@@ -227,7 +257,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.7</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.7</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -239,11 +269,12 @@
 
 <nav class="app-nav" aria-label="Navigation du jeu">
   <button data-open-page="map" aria-current="page"><span class="icon-label"><span class="p2-icon i-route" aria-hidden="true"></span><span>Tournées</span></span></button>
+  <button id="sectorsNav" data-open-page="sectors"><span class="icon-label"><span class="p2-icon i-depot" aria-hidden="true"></span><span>Secteurs</span></span></button>
   <button data-open-page="fleet"><span class="icon-label"><span class="p2-icon" aria-hidden="true"></span><span>Flotte</span></span></button>
   <button data-open-page="cash"><span class="icon-label"><span class="p2-icon i-coins" aria-hidden="true"></span><span>Caisse</span></span></button>
 </nav>
 <div id="toast" class="toast" role="status"></div>
-<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="service-mail.js"></script><script src="city-3d.js"></script><script src="drive-3d.js?v=0.6.2"></script><script>
+<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.7"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="sectors.js?v=0.7"></script><script src="service-mail.js?v=0.7"></script><script src="city-3d.js"></script><script src="drive-3d.js?v=0.6.2"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
 const fleetBudget=window.FleetBudget;
@@ -255,6 +286,7 @@ const hasTruckTeam=crews.hasTeam ?? ((game,truck)=>{
   return index>=0 && crews.SHIFTS.some((_,shift)=>crews.forSlot(game,index,shift));
 });
 const mail=window.ServiceMail;
+const sectors=window.Sectors;
 let openedMail=null, mailPage=0;
 const preciseMoney=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
 const tonnes=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -305,7 +337,49 @@ function depotForMap() {
 function path(a,b,jam=null) {
   return window.Traffic.findRoute(map.adj,a,b,jam);
 }
-function newGame(){showBin(null);let depot=depotForMap();let candidates=map.nodes.map((n,i)=>i).filter(i=>i!==depot&&map.adj[i].length>0).sort((a,b)=>dist(map.nodes[b],map.nodes[depot])-dist(map.nodes[a],map.nodes[depot]));let bins=[],rnd=seeded(98);for(const i of candidates){if(bins.length>=22)break;if(bins.some(b=>dist(map.nodes[b.node],map.nodes[i])<58)||path(depot,i)===null||path(i,depot)===null)continue;bins.push({node:i,amount:35+rnd()*60})}if(!bins.length)throw Error('Réseau non accessible');game={binRequests:[],budget:fleetBudget.STARTING_BUDGET,happy:80,collected:0,time:0,depot,bins,trucks:[],event:'Bienvenue ! Les premières poubelles vous attendent.',logs:[],nextEvent:50,nextJam:16,jam:null,jamCount:0};fleetBudget.prepare(game);finance.prepare(game);mail.prepare(game);openedMail=null;mailPage=0;purchaseReview=false;selected=0;addTruck(false);addTruck(false);crews.prepare(game);speed=1;syncSpeed();fit();updateUI()}
+function makeBins(depot,limit,sector=null,existing=[]) {
+  const candidates=map.nodes.map((node,id)=>({node,id}))
+    .filter(({node,id})=>id!==depot && map.adj[id].length && (!sector || sectors.forPoint(node)===sector))
+    .sort((a,b)=>dist(b.node,map.nodes[depot])-dist(a.node,map.nodes[depot]));
+  const bins=[];
+  const rnd=seeded(sector==='lecourbe'?173:98);
+  const autonomy=finance.metresLeft({fuel:finance.TANK});
+  for (const {node,id} of candidates) {
+    if (bins.length>=limit) break;
+    if ([...existing,...bins].some(bin=>dist(map.nodes[bin.node],node)<58)) continue;
+    const outbound=path(depot,id), inbound=path(id,depot);
+    if (!outbound || !inbound || routeDistance(map.nodes[depot],outbound)+routeDistance(node,inbound)>autonomy) continue;
+    bins.push({node:id,amount:35+rnd()*60,sector});
+  }
+  return bins;
+}
+
+function newGame() {
+  showBin(null);
+  const depot=depotForMap();
+  const real=map.kind==='real';
+  const bins=makeBins(depot,22,real?'convention':null);
+  if (!bins.length) throw Error('Réseau non accessible');
+  game={binRequests:[],budget:fleetBudget.STARTING_BUDGET,happy:80,collected:0,time:0,depot,bins,trucks:[],
+    event:'Bienvenue ! Les premières poubelles vous attendent.',logs:[],nextEvent:50,nextJam:16,jam:null,jamCount:0};
+  if (real) game.sectorService={lecourbeOpen:false,emptied:[]};
+  fleetBudget.prepare(game);
+  finance.prepare(game);
+  mail.prepare(game);
+  mail.offerExpansion(game);
+  openedMail=null;
+  mailPage=0;
+  purchaseReview=false;
+  selected=0;
+  addTruck(false);
+  addTruck(false);
+  crews.prepare(game);
+  speed=1;
+  syncSpeed();
+  fit();
+  updateUI();
+}
+
 function addTruck(pay,price=fleetBudget.TRUCK_COST) {
   if (game.trucks.length>=fleetBudget.MAX_TRUCKS) {notice('Maximum de 5 camions.');return false;}
   if (pay && (game.happy<=0 || game.budget<price)) {notice('Budget insuffisant pour cet achat.');return false;}
@@ -519,6 +593,12 @@ function arrive(truck) {
     bin.amount-=collected;
     if (bin.amount<.001) {
       game.binRequests=game.binRequests.filter(index=>index!==target.idx);
+      if (collected>0 && sectors.recordEmpty(game,target.idx)) {
+        finance.post(game,'aides',sectors.REWARD);
+        const reward='Objectif Lecourbe atteint · '+money(sectors.REWARD)+' versés par la mairie.';
+        log(reward);
+        notice(reward);
+      }
       for (const other of game.trucks) {
         if (other.suspendedStops?.length) {
           other.suspendedStops=other.suspendedStops.filter(stop=>stop.kind!=='bin' || stop.idx!==target.idx);
@@ -547,7 +627,8 @@ function auto(truck) {
     const urgent=focus && mail.givesPriority(game,bin,dist(point,focus)<110);
     return {i,bin,score:bin.amount-dist(truck,point)*.09+(urgent?35:0)};
   })
-    .filter(x=>x.bin.amount>12 && !game.trucks.some(other=>other!==truck && other.target?.kind==='bin' && other.target.idx===x.i))
+    .filter(x=>(!truck.sector || x.bin.sector===truck.sector) && x.bin.amount>12 &&
+      !game.trucks.some(other=>other!==truck && other.target?.kind==='bin' && other.target.idx===x.i))
     .sort((a,b)=>b.score-a.score);
   for (const choice of choices) {
     if (assign(truck,'bin',choice.i,true)) return;
@@ -798,6 +879,10 @@ function setTruckDrawer(open,restoreFocus=false) {
 function updateUI() {
   if (!game) return;
   updateBinPanel();
+  if (game.sectorService && !$('sectorsPage').hidden) updateSectors();
+  const mapLabel=mode==='demo'?'Quartier fictif · démo':
+    sectors.isOpen(game,'lecourbe')?'Convention · Lecourbe':'Paris réel · Convention';
+  if ($('mode').textContent!==mapLabel) $('mode').textContent=mapLabel;
   $('budget').textContent=money(game.budget);
   $('cashHeading').textContent=money(game.budget)+' en caisse';
   $('collected').textContent=tonnes.format(game.collected/1000)+' t';
@@ -884,6 +969,8 @@ function answerMail(message,choice) {
     selectTruck(message.truck);
     openPage('fleet');
     showPanel(document.querySelector('[data-open-panel=garage]'));
+  } else if (choice==='sectors') {
+    openPage('sectors');
   } else if (choice==='map') {
     focusOnMap(map.nodes[game.bins[message.bin].node]);
   } else {
@@ -912,7 +999,7 @@ function updateMessages() {
       Math.max(0,Math.ceil((message.due-game.time)*2))+' min de jeu';
     $('messageReply').hidden=!message.reply;
     $('messageReply').textContent=message.reply;
-    const choices=actions.filter(action=>message.pending || action.id==='garage');
+    const choices=actions.filter(action=>message.pending || action.id==='garage' || action.id==='sectors');
     const group=$('messageActions'), key=message.id+':'+JSON.stringify(choices);
     if (group.dataset.state!==key) {
       group.dataset.state=key;
@@ -1702,7 +1789,7 @@ function setMode(next) {
     ({map, mode, game, selected, speed} = previous);
     throw error;
   }
-  $('mode').textContent = mode === 'real' ? 'Paris réel · Convention' : 'Quartier fictif · démo';
+  $('sectorsNav').hidden=mode!=='real';
   $('mapCredit').hidden=mode!=='real';
   $('real').classList.toggle('selected', mode === 'real');
   $('demo').classList.toggle('selected', mode === 'demo');
@@ -1736,7 +1823,8 @@ function updateBinPanel() {
   if (selectedBin===null) return;
   const bin=game.bins[selectedBin];
   const assigned=headingToBin(selectedBin);
-  const title='Poubelle '+(selectedBin+1)+' · '+Math.round(bin.amount)+' %';
+  const area=sectors.AREAS.find(item=>item.id===bin.sector);
+  const title='Poubelle '+(selectedBin+1)+' · '+Math.round(bin.amount)+' %'+(area?' · '+area.name:'');
   const status=assigned?'Camion '+(game.trucks.indexOf(assigned)+1)+' en route.':
     game.binRequests.includes(selectedBin)?'Collecte en attente · dès qu’un camion peut intervenir.':'';
   if ($('binTitle').textContent!==title) $('binTitle').textContent=title;
@@ -1787,12 +1875,12 @@ function findBin() {
   showBin(index);
 }
 
-function focusOnMap(point) {
+function focusOnMap(point,scale=2.4) {
   followsTow=false;
   truckPan=null;
   openPage('map');
   if (driving) setDriving(false);
-  zoom=2.4;
+  zoom=scale;
   pan={x:0,y:0};
   const rect=canvas.getBoundingClientRect();
   view={w:rect.width,h:rect.height,k:mapScale(rect.width,rect.height)*zoom};
@@ -1821,6 +1909,11 @@ $('restore').onclick = () => {
     const saved = JSON.parse(localStorage.getItem(saveKey()));
     if (!saved || saved.mode !== mode) return notice('Aucune sauvegarde pour ce quartier.');
     game = saved.game;
+    if (mode==='real' && !game.sectorService) {
+      // Preserve bin indices and all existing trips when importing the single-map save.
+      for (const bin of game.bins) bin.sector=sectors.forPoint(map.nodes[bin.node]);
+      game.sectorService={lecourbeOpen:true,emptied:[]};
+    }
     game.binRequests ??= [];
     game.nextBinCheck=0;
     showBin(null);
@@ -1848,12 +1941,87 @@ function hideIntro() {
   $('intro').hidden=true;
 }
 
+function updateSectors() {
+  const truck=game.trucks[selected];
+  const picker=$('sectorTruck');
+  const labels=game.trucks.map((vehicle,index)=>{
+    const area=sectors.AREAS.find(item=>item.id===vehicle.sector);
+    return 'Camion '+(index+1)+(area?' · '+area.name:'');
+  });
+  const key=labels.join('|');
+  if (picker.dataset.options!==key) {
+    picker.dataset.options=key;
+    picker.replaceChildren(...labels.map((label,index)=>new Option(label,index)));
+  }
+  picker.value=String(selected);
+  $('clearSector').hidden=!truck.sector;
+  const lecourbeOpen=sectors.isOpen(game,'lecourbe');
+  $('lecourbeOffer').hidden=lecourbeOpen;
+  $('lecourbeService').hidden=!lecourbeOpen;
+  const emptied=game.sectorService.emptied.length;
+  $('sectorGoal').textContent=emptied===sectors.GOAL?'Objectif atteint · '+money(sectors.REWARD)+' reçus.':
+    'Objectif mairie · '+emptied+'/'+sectors.GOAL+' bacs différents vidés.';
+
+  const reports=sectors.AREAS.filter(area=>sectors.isOpen(game,area.id))
+    .map(area=>({id:area.id,...sectors.status(game,area.id)}));
+  reports.sort((a,b)=>b.urgent/(b.staffed+1)-a.urgent/(a.staffed+1) || b.fill-a.fill);
+  for (const report of reports) {
+    const card=document.querySelector('[data-sector="'+report.id+'"]');
+    const priority=report===reports[0] && report.urgent>0;
+    card.dataset.priority=String(priority);
+    card.querySelector('[data-priority]').hidden=!priority;
+    const demand=card.querySelector('[data-demand]');
+    const summary=report.urgent+' bac'+(report.urgent===1?' urgent':'s urgents')+' · '+Math.round(report.fill)+' % de remplissage';
+    if (demand.textContent!==summary) demand.textContent=summary;
+    const coverage=card.querySelector('[data-coverage]');
+    const working=report.staffed+' camion'+(report.staffed===1?' affecté en service':'s affectés en service');
+    if (coverage.textContent!==working) coverage.textContent=working;
+    const button=card.querySelector('[data-sector-assign]');
+    button.disabled=truck.sector===report.id && truck.auto;
+    button.textContent=button.disabled?'Camion '+(selected+1)+' affecté':'Affecter camion '+(selected+1);
+  }
+}
+
+function openLecourbe() {
+  if (!game.sectorService || game.sectorService.lecourbeOpen) return;
+  const bins=makeBins(game.depot,11,'lecourbe',game.bins);
+  if (!bins.length) return notice('Aucun trajet disponible vers Lecourbe.');
+  game.bins.push(...bins);
+  game.sectorService.lecourbeOpen=true;
+  log('Secteur Lecourbe ouvert depuis le dépôt de Convention.');
+  notice('Lecourbe ouvert. Choisis un camion pour ajouter une tournée.');
+  updateUI();
+}
+
+$('openLecourbe').onclick=openLecourbe;
+$('sectorTruck').onchange=event=>selectTruck(Number(event.target.value));
+$('clearSector').onclick=()=>{
+  game.trucks[selected].sector=null;
+  updateUI();
+};
+
+for (const area of sectors.AREAS) {
+  const card=document.querySelector('[data-sector="'+area.id+'"]');
+  for (const button of card.querySelectorAll('[data-sector-map]')) {
+    button.onclick=()=>focusOnMap(area.center,1.8);
+  }
+  card.querySelector('[data-sector-assign]').onclick=()=>{
+    if (!sectors.isOpen(game,area.id)) return;
+    const truck=game.trucks[selected];
+    truck.sector=area.id;
+    truck.auto=true;
+    notice('Camion '+(selected+1)+' affecté à '+area.name+'.');
+    updateUI();
+  };
+}
+
 function setSpeedMenu(open) {
   $('speeds').hidden=!open;
   $('clockToggle').setAttribute('aria-expanded',String(open));
 }
 
 function openPage(page) {
+  if (page==='sectors' && mode!=='real') return;
   if (page!=='map') showBin(null);
   if (page==='search') updateBinSearch();
   for (const screen of document.querySelectorAll('[data-page]')) screen.hidden=screen.dataset.page!==page;

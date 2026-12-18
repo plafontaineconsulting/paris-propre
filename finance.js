@@ -7,7 +7,7 @@ window.Finance = (() => {
   const PRICE_PER_LITRE=2;
   const WAGE_CYCLE=60;  // 120 minutes on the game clock
   const FUEL_CYCLE=45;  // 90 minutes on the game clock
-  const columns=['collecte','salaires','carburant','entretien','achats','depannages','revisions','recrutement','primes'];
+  const columns=['collecte','salaires','carburant','entretien','achats','depannages','revisions','recrutement','primes','aides'];
 
   function prepare(game) {
     game.finance ??= {
@@ -22,7 +22,7 @@ window.Finance = (() => {
   }
 
   function post(game, column, amount) {
-    game.budget+=column==='collecte' ? amount : -amount;
+    game.budget+=(column==='collecte' || column==='aides') ? amount : -amount;
     game.finance.totals[column]+=amount;
   }
 

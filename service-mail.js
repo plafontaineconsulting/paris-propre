@@ -5,7 +5,7 @@ window.ServiceMail=(()=>{
   const AID_PRICE=300, BONUS=180, PAUSE=15, STRIKE=45;
   const roles={
     dispatch:'Régulation', mechanic:'Chef mécanicien', neighborhood:'Comité local',
-    mayor:'Mairie', union:'Syndicat'
+    mayor:'Mairie', expansion:'Mairie', union:'Syndicat'
   };
 
   function send(game,type,details={}) {
@@ -27,6 +27,10 @@ window.ServiceMail=(()=>{
     game.mail={messages:[],next:1,reported:{},mayorSent:false,complaintAfter:24,
       unionAfter:36,priorityUntil:0,priorityBin:null,stop:null};
     send(game,'dispatch');
+  }
+
+  function offerExpansion(game) {
+    if (game.sectorService && !game.sectorService.lecourbeOpen) send(game,'expansion');
   }
 
   function stop(game,kind,span) {
@@ -107,6 +111,9 @@ window.ServiceMail=(()=>{
     if (message.type==='neighborhood') return {sender,title:'Des poubelles débordent',
       text:'Plusieurs bacs sont pleins, dont le bac '+(message.bin+1)+'. Les habitants demandent une tournée plus rapide.',
       actions:[{id:'priority',label:'Prioriser pendant 1 h'},{id:'map',label:'Voir le bac'},{id:'later',label:'Garder les tournées'}]};
+    if (message.type==='expansion') return {sender,title:'Étendre la collecte à Lecourbe',
+      text:'Lecourbe peut être desservi depuis le dépôt de Convention. La mairie versera 240 € si le service vide cinq bacs différents après l’ouverture.',
+      actions:[{id:'sectors',label:'Voir les secteurs'}]};
     if (message.type==='mayor') return {sender,title:'Un camion cofinancé',
       text:'La mairie propose de payer 600 € sur les 900 € du camion. Il te restera 300 € à payer. Il faudra lui affecter une équipe et prévoir son entretien.',
       actions:[{id:'accept',label:'Accepter · 300 €',disabled:game.budget<AID_PRICE || game.trucks.length>=5 || game.happy<=0},
@@ -123,6 +130,7 @@ window.ServiceMail=(()=>{
   function respond(game,message,choice,payTruck,post) {
     if (message.due!=null && game.time>=message.due) return false;
     if (choice==='garage' && message.type==='mechanic') return true;
+    if (choice==='sectors' && message.type==='expansion') return true;
     if (choice==='map' && message.type==='neighborhood') return true;
     if (!message.pending) return false;
     if (!describe(game,message).actions.some(action=>action.id===choice && !action.disabled)) return false;
@@ -150,5 +158,5 @@ window.ServiceMail=(()=>{
     return true;
   }
 
-  return {prepare,advance,blocked,givesPriority,describe,respond};
+  return {prepare,offerExpansion,advance,blocked,givesPriority,describe,respond};
 })();

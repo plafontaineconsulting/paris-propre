@@ -194,9 +194,19 @@ Les essais Chrome à 390 et 500 px ont vérifié deux détours successifs en mod
 
 Les essais Chrome à 390 et 500 px ont vérifié l’arrêt au point d’épuisement, le remorquage payé et gratuit, une seconde panne sèche, le plein sans révision, la dernière goutte à l’arrivée au dépôt et la reprise d’une sauvegarde en cours de remorquage. Les essais de panne mécanique ont aussi été relancés. Le lien Wi-Fi sert la v0.6.7. Safari sur iPhone reste à essayer.
 
+## v0.7 — Convention et Lecourbe
+
+Une nouvelle partie commence à Convention. Le secteur voisin de Lecourbe s’ouvre depuis **Secteurs** ou par le lien dans le message de la mairie. L’ouverture ajoute des bacs simulés sur les rues réelles du nord de l’extrait OpenStreetMap déjà embarqué. Les deux secteurs partagent un graphe routier, un dépôt, un garage et une caisse. Les deux tournées continuent quand le joueur consulte le plan d’un seul secteur. Les limites sont des zones de collecte du jeu.
+
+La vue **Secteurs** montre les bacs à 80 % ou plus, le remplissage et les camions affectés en service. Le secteur le plus pressant est recommandé en tenant compte des bacs urgents et du nombre de camions en service. Le joueur peut affecter un camion en un geste depuis ce panneau ou lui rendre toute la carte. Le trajet déjà engagé se termine avant les départs automatiques dans la nouvelle zone. La mairie verse 240 € à la caisse après le vidage de cinq bacs différents à Lecourbe.
+
+Les anciennes sauvegardes gardent les indices de bacs, les tournées et le dépôt. Leurs bacs existants sont regroupés par secteur et Lecourbe est déjà ouvert, puisque ces rues étaient déjà desservies. Une nouvelle partie permet de jouer le choix d’ouverture.
+
+Les essais Chrome ont vérifié l’offre de la mairie, les 11 bacs ajoutés, l’accès au dépôt sur le graphe réel, la priorité et l’affectation des camions, la collecte simultanée, le versement unique de la prime et la reprise de la partie. Les cartes des secteurs tiennent sans défilement dans les fenêtres de 320 × 568 et 390 × 640 sur le lien Wi-Fi. Une vraie sauvegarde v0.6.7 a été reprise après mise à jour de la PWA et l’écran Secteurs est accessible hors ligne. Safari sur iPhone reste à essayer.
+
 ## Suite indicative
 
-V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : valider la répartition des camions sur Convention et Lecourbe avant d’étendre le service à d’autres secteurs. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 

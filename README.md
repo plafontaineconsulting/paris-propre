@@ -1,6 +1,6 @@
 # Paris Propre !
 
-Jeu jouable v0.6.7 avec le plan P2 des rues de Convention, le suivi 3D et la gestion du service de collecte.
+Jeu jouable v0.7 avec les secteurs Convention et Lecourbe, le plan P2 et le suivi 3D.
 
 1. Ouvrir `index.html`. Dans **Tournées**, choisir le camion avec les boutons numérotés sous le plan ou en touchant son repère. Au-delà de deux camions, le bouton **···** ouvre la flotte disponible sur la carte. Le plan se recentre sur le camion choisi sans changer le zoom. Les repères et boutons montrent l’état du véhicule : vert, ambre, rose ou violet s’il est immobilisé. Toucher une poubelle pour envoyer le camion sélectionné ou celui qui peut arriver le plus vite. Le camion reprend ses destinations précédentes après un détour, même en mode manuel. Une demande attend si aucun camion ne peut partir. Un camion **Sans équipe** porte un **!**. Toucher **Affecter** pour ouvrir son planning. **Au dépôt** interrompt la collecte automatique après le ramassage en cours et programme le retour pour vider la benne et faire le plein.
 2. Toucher l’horloge pour mettre en pause ou accélérer. Depuis la carte, pincer pour zoomer, toucher **3D** pour suivre le camion sélectionné, ou la loupe pour localiser une poubelle par numéro. **Menu** contient les commandes de rotation et de relief.
@@ -8,6 +8,8 @@ Jeu jouable v0.6.7 avec le plan P2 des rues de Convention, le suivi 3D et la ges
 4. Dans **Caisse**, consulter les **Échéances**, gérer les **Achats** et choisir entre l’express à 650 € et la dépanneuse à 216 €, ou ouvrir le **Détail** des recettes et des dépenses. En cas de panne sèche, le remorquage au dépôt coûte 36 € et le camion y fait le plein.
 5. **Messages** ouvre la **Réception** du service. Le mécanicien, le comité local, la mairie et le syndicat peuvent t’écrire. Les messages à traiter affichent les réponses possibles et leur éventuelle échéance. L’onglet **Journal** conserve les incidents et le bouton **Voir le bouchon**. Le **Menu** regroupe la sauvegarde, la reprise et le choix du quartier.
 6. Dans **Menu**, ouvrir **Essai de l’îlot 3D**. Dans **Carrefour**, comparer **Décor simple** et **Îlot stylisé** au même angle. **Vue de l’îlot** reprend du recul. Utiliser **Mesurer la fluidité** pendant que le camion roule.
+
+Dans **Secteurs**, le badge **Prioritaire** indique où envoyer un renfort d’après les bacs urgents et les camions affectés en service. Ouvrir Lecourbe depuis cette vue, choisir un camion puis toucher **Affecter camion** pour lancer ses prochaines collectes dans le secteur. **Toute la carte** retire l’affectation. Les deux secteurs partagent le dépôt, le garage et la caisse.
 
 L’ouverture par double-clic ne nécessite aucune installation. Pour tester la PWA sur PC, lancer `python -m http.server 8000` dans ce dossier puis ouvrir `http://localhost:8000`. Sur iPhone, le PC et le téléphone peuvent utiliser le même réseau pour un essai Safari. Le mode hors connexion demande une adresse de test HTTPS reconnue par Safari. Aucune adresse publique n’a été créée.
 
