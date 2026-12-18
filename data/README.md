@@ -17,3 +17,13 @@ La vue rapprochée ajoute des façades stylisées sur six bâtiments voisins. Le
 ## Secteurs Convention et Lecourbe
 
 La v0.7 réutilise la même base ODbL et le même réseau routier. Le secteur de jeu Lecourbe couvre le nord de l’extrait, autour de la rue du même nom. Sa limite de service à y < -115 mètres dans la projection locale est définie par le jeu. Les bacs y sont simulés sur des nœuds accessibles à l’aller et au retour depuis le dépôt commun. Aucun nouvel extrait cartographique n’est requis.
+
+## Extension Georges-Brassens
+
+L’extrait complémentaire a été téléchargé le 18 décembre 2026 via [l’API OpenStreetMap](https://api.openstreetmap.org/api/0.6/map?bbox=2.294,48.8275,2.313,48.8374). La zone jouable ajoutée est découpée hors navigateur dans les limites 2.294, 48.8294, 2.3052, 48.8374. La base dérivée [brassens.js](brassens.js) est disponible sous ODbL 1.0, © les contributeurs OpenStreetMap. Elle contient 344 nœuds, 376 segments, 763 emprises et le contour du parc. Le dépôt et les bacs restent des éléments de simulation.
+
+Pour refaire la préparation, utiliser les deux extraits archivés, celui de Convention du 17 décembre 2026 et celui de Georges-Brassens daté ci-dessus, puis lancer la commande suivante depuis la racine du projet.
+
+    python scripts/prepare_brassens.py convention.osm brassens.osm 2026-12-18
+
+Le script vérifie que le premier extrait reproduit la base Convention publiée, puis ajoute les nouveaux indices et assemble huit raccords par les identifiants des nœuds OSM existants. L’API fournit des données à jour à chaque téléchargement. Pour rejouer avec ces dates, les deux bases dérivées sont livrées dans le jeu.

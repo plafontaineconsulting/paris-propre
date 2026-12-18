@@ -41,7 +41,7 @@ def height(tags, osm_id):
     return 19 + osm_id % 9
 
 
-def prepare(source, date):
+def prepare(source, date, *, include_refs=False):
     root = ET.parse(source).getroot()
     bounds = root.find("bounds")
     if root.tag != "osm" or bounds is None or tuple(
@@ -91,8 +91,11 @@ def prepare(source, date):
 
     if len(edges) < 10 or not buildings or not any(e["name"] == "Rue de la Convention" for e in edges):
         raise ValueError("Données de Convention insuffisantes.")
-    return {"id": "convention-" + date, "source": SOURCE, "retrieved": date,
-            "license": "ODbL-1.0", "nodes": nodes, "edges": edges, "buildings": buildings}
+    result = {"id": "convention-" + date, "source": SOURCE, "retrieved": date,
+              "license": "ODbL-1.0", "nodes": nodes, "edges": edges, "buildings": buildings}
+    if include_refs:
+        result["nodeRefs"] = list(positions)
+    return result
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.7.2"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.8"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -89,6 +89,7 @@
         <dl id="sectorImpact" class="sector-impact" aria-label="Camions en service après affectation" hidden>
           <div><dt>Convention</dt><dd id="impactConvention"></dd></div>
           <div><dt>Lecourbe</dt><dd id="impactLecourbe"></dd></div>
+          <div hidden><dt>Brassens</dt><dd id="impactBrassens"></dd></div>
         </dl>
         <button class="primary" id="sendRelief" hidden>Confirmer le renfort</button>
       </section>
@@ -99,6 +100,7 @@
         <div class="actions">
           <button data-sector-assign="convention">Convention</button>
           <button data-sector-assign="lecourbe" id="pickLecourbe">Lecourbe</button>
+          <button data-sector-assign="brassens" id="pickBrassens" hidden>Georges-Brassens</button>
           <button id="clearSector" hidden>Toute la carte</button>
         </div>
       </dialog>
@@ -117,6 +119,14 @@
             <p data-demand></p><p class="muted" data-coverage></p>
             <p id="sectorGoal" class="muted"></p>
           </div>
+        </section>
+        <section class="panel sector-card" data-sector="brassens" aria-labelledby="brassensTitle" hidden>
+          <div class="sector-heading"><h3 id="brassensTitle">Georges-Brassens</h3><span data-priority hidden>Prioritaire</span><button data-sector-map aria-label="Voir le plan de Georges-Brassens">Plan</button></div>
+          <div id="brassensOffer">
+            <p class="muted">Tournées autour du parc depuis le dépôt commun.</p>
+            <button id="openBrassens" class="primary">Ouvrir Brassens</button>
+          </div>
+          <div id="brassensService" hidden><p data-demand></p><p class="muted" data-coverage></p></div>
         </section>
       </div>
     </div>
@@ -275,7 +285,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.7.5</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.8</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -296,7 +306,7 @@
   <button id="openMailBanner"><strong id="mailBannerSender"></strong><span id="mailBannerTitle"></span></button>
   <button id="closeMailBanner" aria-label="Fermer la notification">×</button>
 </div>
-<script src="data/convention.js"></script><script src="data/convention-block.js?v=0.7.3"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.7"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="sectors.js?v=0.7.2"></script><script src="service-mail.js?v=0.7.1"></script><script src="city-3d.js?v=0.7.5"></script><script src="drive-3d.js?v=0.7.5"></script><script>
+<script src="data/convention.js"></script><script src="data/brassens.js?v=0.8"></script><script src="data/convention-block.js?v=0.7.3"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.7"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="sectors.js?v=0.8"></script><script src="service-mail.js?v=0.7.1"></script><script src="city-3d.js?v=0.8"></script><script src="drive-3d.js?v=0.8"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
 const fleetBudget=window.FleetBudget;
@@ -327,17 +337,27 @@ function convention() {
       !Array.isArray(data.buildings) || !data.nodes.length || !data.edges.length) {
     throw new Error('Carte absente ou illisible.');
   }
-  const district = makeMap(data.nodes, data.edges, data.buildings, 'real');
-  district.id = data.id;
+  const extension=window.BRASSENS_MAP;
+  const hasBrassens=extension?.baseId===data.id;
+  const district=hasBrassens ? makeMap([...data.nodes,...extension.nodes],[...data.edges,...extension.edges],
+    [...data.buildings,...extension.buildings],'real') : makeMap(data.nodes,data.edges,data.buildings,'real');
+  district.id=data.id;
+  district.baseNodeCount=data.nodes.length;
+  district.baseEdgeCount=data.edges.length;
+  district.baseBuildingCount=data.buildings.length;
+  district.hasBrassens=hasBrassens;
+  district.parks=hasBrassens?extension.parks:[];
   return district;
 }
 function depotForMap() {
-  const byCenter = map.nodes.map((node, id) => ({id, distance: Math.hypot(node.x, node.y)}))
+  const baseCount=map.baseNodeCount??map.nodes.length;
+  const byCenter = map.nodes.slice(0,baseCount).map((node, id) => ({id, distance: Math.hypot(node.x, node.y)}))
     .sort((a, b) => a.distance - b.distance);
   if (map.kind === 'demo') return byCenter[0].id;
 
-  const incoming = map.nodes.map(() => []);
-  map.adj.forEach((edges, from) => edges.forEach(({to}) => incoming[to].push(from)));
+  const baseGraph=map.adj.slice(0,baseCount).map(edges=>edges.filter(edge=>edge.to<baseCount));
+  const incoming = baseGraph.map(() => []);
+  baseGraph.forEach((edges, from) => edges.forEach(({to}) => incoming[to].push(from)));
   function visit(start, graph) {
     const seen = new Set([start]);
     for (const id of seen) {
@@ -345,7 +365,7 @@ function depotForMap() {
     }
     return seen;
   }
-  const outgoing = map.adj.map(edges => edges.map(edge => edge.to));
+  const outgoing = baseGraph.map(edges => edges.map(edge => edge.to));
   const checked = new Set();
   let best = {id: byCenter[0].id, size: 0};
   for (const {id} of byCenter) {
@@ -354,7 +374,7 @@ function depotForMap() {
     const component = [...visit(id, outgoing)].filter(other => backward.has(other));
     component.forEach(other => checked.add(other));
     if (component.length > best.size) best = {id, size: component.length};
-    if (best.size > map.nodes.length / 2) break;
+    if (best.size > baseCount / 2) break;
   }
   return best.id;
 }
@@ -363,10 +383,12 @@ function path(a,b,jam=null) {
 }
 function makeBins(depot,limit,sector=null,existing=[]) {
   const candidates=map.nodes.map((node,id)=>({node,id}))
-    .filter(({node,id})=>id!==depot && map.adj[id].length && (!sector || sectors.forPoint(node)===sector))
-    .sort((a,b)=>dist(b.node,map.nodes[depot])-dist(a.node,map.nodes[depot]));
+    .filter(({node,id})=>id!==depot && map.adj[id].length && (!sector || sectors.forPoint(node)===sector));
+  const park=sectors.AREAS.find(area=>area.id==='brassens').center;
+  candidates.sort(sector==='brassens'?(a,b)=>dist(a.node,park)-dist(b.node,park):
+    (a,b)=>dist(b.node,map.nodes[depot])-dist(a.node,map.nodes[depot]));
   const bins=[];
-  const rnd=seeded(sector==='lecourbe'?173:98);
+  const rnd=seeded(sector==='brassens'?311:sector==='lecourbe'?173:98);
   const autonomy=finance.metresLeft({fuel:finance.TANK});
   for (const {node,id} of candidates) {
     if (bins.length>=limit) break;
@@ -386,7 +408,7 @@ function newGame() {
   if (!bins.length) throw Error('Réseau non accessible');
   game={binRequests:[],budget:fleetBudget.STARTING_BUDGET,happy:80,collected:0,time:0,depot,bins,trucks:[],
     event:'Bienvenue ! Les premières poubelles vous attendent.',logs:[],nextEvent:50,nextJam:16,jam:null,jamCount:0};
-  if (real) game.sectorService={lecourbeOpen:false,emptied:[]};
+  if (real) game.sectorService={lecourbeOpen:false,brassensOpen:false,emptied:[]};
   fleetBudget.prepare(game);
   finance.prepare(game);
   mail.prepare(game);
@@ -914,7 +936,8 @@ function updateUI() {
   updateBinPanel();
   if (game.sectorService && !$('sectorsPage').hidden) updateSectors();
   const mapLabel=mode==='demo'?'Quartier fictif · démo':
-    sectors.isOpen(game,'lecourbe')?'Convention · Lecourbe':'Paris réel · Convention';
+    sectors.isOpen(game,'brassens')?'Paris réel · 3 secteurs':
+      sectors.isOpen(game,'lecourbe')?'Convention · Lecourbe':'Paris réel · Convention';
   if ($('mode').textContent!==mapLabel) $('mode').textContent=mapLabel;
   $('budget').textContent=money(game.budget);
   $('cashHeading').textContent=money(game.budget)+' en caisse';
@@ -1520,7 +1543,8 @@ function drawRoads() {
   // Stroke each class together so junctions have no seams between segments.
   const segments = map.edges.map(edge => ({
     major: edge.major, a: project(map.nodes[edge.a]), b: project(map.nodes[edge.b])
-  }));
+  })).filter(({a,b})=>Math.max(a.x,b.x)>-60 && Math.min(a.x,b.x)<view.w+60 &&
+    Math.max(a.y,b.y)>-60 && Math.min(a.y,b.y)<view.h+60);
   function stroke(major, width, minimum, color) {
     ctx.beginPath();
     for (const {major: isMajor, a, b} of segments) {
@@ -1569,7 +1593,7 @@ function drawTraffic() {
 
 function drawStreetLabels() {
   const labels=new Map();
-  const featured=new Set(['Rue de la Convention','Rue de Vaugirard']);
+  const featured=new Set(['Rue de la Convention','Rue de Vaugirard','Rue des Morillons','Rue de Dantzig','Rue Brancion']);
   ctx.font='650 11px system-ui';
   for (const edge of map.edges) {
     if (!edge.name || (!edge.major && zoom<1.6)) continue;
@@ -1662,6 +1686,7 @@ function draw(now=performance.now()) {
   ctx.fillRect(0, 0, r.width, r.height);
   hit = [];
   if (!map) return;
+  for (const park of map.parks??[]) poly(park.p.map(point=>project(point)),relief?'#9ebd7d':'#b8d7a4','#82a479');
   if (relief) {
     drawRoads();
     drawBuildings(r.width, r.height);
@@ -1673,6 +1698,12 @@ function draw(now=performance.now()) {
 game.trucks.forEach((truck, i) => { if (i !== selected) drawTruckRoute(truck, false); });
 drawTruckRoute(game.trucks[selected], true);
 drawStreetLabels();
+if (map.parks?.length) {
+  const centre=project(sectors.AREAS.find(area=>area.id==='brassens').center);
+  if (centre.x>5 && centre.x<view.w-5 && centre.y>20 && centre.y<view.h-25) {
+    label('Parc Georges-Brassens',centre.x,centre.y,11,'#365437');
+  }
+}
 const depot=project(map.nodes[game.depot]);
 circle(depot,12,'#405f69','#fff');
 label('D',depot.x,depot.y+4,12,'white');
@@ -1806,7 +1837,7 @@ function setDriving(enabled) {
         }
       });
       if (!drivingView) throw Error('WebGL indisponible');
-      drivingView.useMap(map);
+      drivingView.useMap(map,Boolean(game.sectorService?.brassensOpen || map.nodes[game.trucks[selected].node].sector==='brassens'));
     } catch (error) {
       console.warn('Vue 3D indisponible',error);
       notice('Vue 3D indisponible. La tournée reste visible sur le plan.');
@@ -2054,6 +2085,9 @@ $('restore').onclick = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey()));
     if (!saved || saved.mode !== mode) return notice('Aucune sauvegarde pour ce quartier.');
+    if (saved.game.sectorService?.brassensOpen && !map.hasBrassens) {
+      return notice('Carte de Georges-Brassens indisponible. Recharge la page avant de reprendre.');
+    }
     game = saved.game;
     if (mode==='real' && !game.sectorService) {
       // Preserve bin indices and all existing trips when importing the single-map save.
@@ -2155,7 +2189,7 @@ function sectorDeparture(truck,index,bins) {
 
 let sectorProposal=null;
 function updateSectorAdvice(reports) {
-  const visible=reports.length===2;
+  const visible=reports.length>=2;
   $('sectorAdvice').hidden=!visible;
   sectorProposal=null;
   if (!visible) return;
@@ -2190,8 +2224,11 @@ function updateSectorAdvice(reports) {
   setText('sectorAdviceStatus','Renfort conseillé');
   setText('sectorAdviceTitle','Camion '+(advice.ready.index+1)+' → '+sectorName(advice.target.id));
   setText('sectorAdviceTiming',advice.ready.reason);
-  for (const entry of advice.impact) {
-    const id=entry.id==='convention'?'impactConvention':'impactLecourbe';
+  for (const area of sectors.AREAS) {
+    const id='impact'+area.id[0].toUpperCase()+area.id.slice(1);
+    const entry=advice.impact.find(item=>item.id===area.id);
+    $(id).parentElement.hidden=!entry;
+    if (!entry) continue;
     setText(id,entry.before+' → '+entry.after+' en service');
     $(id).dataset.change=String(Math.sign(entry.after-entry.before));
   }
@@ -2212,9 +2249,17 @@ function updateSectors() {
   $('lecourbeOffer').hidden=lecourbeOpen;
   $('lecourbeService').hidden=!lecourbeOpen;
   $('pickLecourbe').hidden=!lecourbeOpen;
+  const brassensOpen=sectors.isOpen(game,'brassens');
+  document.querySelector('[data-sector=brassens]').hidden=!map.hasBrassens;
+  $('brassensOffer').hidden=brassensOpen;
+  $('brassensService').hidden=!brassensOpen;
+  $('pickBrassens').hidden=!brassensOpen;
+  $('openBrassens').disabled=!lecourbeOpen;
+  $('openBrassens').textContent=lecourbeOpen?'Ouvrir Brassens':'Après Lecourbe';
+  $('sectorsPage').classList.toggle('three-sectors',map.hasBrassens);
   const emptied=game.sectorService.emptied.length;
   $('sectorGoal').textContent=emptied===sectors.GOAL?'Objectif atteint · '+money(sectors.REWARD)+' reçus.':
-    'Objectif mairie · '+emptied+'/'+sectors.GOAL+' bacs différents vidés.';
+    'Mairie · '+emptied+'/'+sectors.GOAL+' bacs vidés.';
 
   const reports=sectors.AREAS.filter(area=>sectors.isOpen(game,area.id))
     .map(area=>({id:area.id,...sectors.status(game,area.id)}));
@@ -2226,7 +2271,7 @@ function updateSectors() {
     card.dataset.priority=String(priority);
     card.querySelector('[data-priority]').hidden=!priority;
     const demand=card.querySelector('[data-demand]');
-    const summary=report.urgent+' bac'+(report.urgent===1?' urgent':'s urgents')+' · '+Math.round(report.fill)+' % de remplissage';
+    const summary=report.urgent+' bac'+(report.urgent===1?' urgent':'s urgents')+' · '+Math.round(report.fill)+' % en moyenne';
     if (demand.textContent!==summary) demand.textContent=summary;
     const coverage=card.querySelector('[data-coverage]');
     const assigned=game.trucks.flatMap((truck,index)=>truck.sector===report.id?[index+1]:[]);
@@ -2260,7 +2305,20 @@ function assignSector(index,id) {
   updateUI();
 }
 
+function openBrassens() {
+  if (!map.hasBrassens || !sectors.isOpen(game,'lecourbe') || sectors.isOpen(game,'brassens')) return;
+  const bins=makeBins(game.depot,12,'brassens',game.bins);
+  if (!bins.length) return notice('Aucun trajet disponible vers Georges-Brassens.');
+  game.bins.push(...bins);
+  game.sectorService.brassensOpen=true;
+  mail.quietAfterUnlock(game);
+  log('Secteur Georges-Brassens ouvert depuis le dépôt de Convention.');
+  notice('Georges-Brassens ouvert.');
+  updateUI();
+}
+
 $('openLecourbe').onclick=openLecourbe;
+$('openBrassens').onclick=openBrassens;
 $('openSectorPicker').onclick=()=>$('sectorPicker').showModal();
 $('closeSectorPicker').onclick=()=>$('sectorPicker').close();
 $('sectorTruck').onchange=event=>selectTruck(Number(event.target.value));

@@ -3,18 +3,20 @@
 window.Sectors=(()=>{
   const AREAS=[
     {id:'convention',name:'Convention',center:{x:0,y:95}},
-    {id:'lecourbe',name:'Lecourbe',center:{x:-100,y:-225}}
+    {id:'lecourbe',name:'Lecourbe',center:{x:-100,y:-225}},
+    {id:'brassens',name:'Georges-Brassens',center:{x:324,y:662}}
   ];
   const GOAL=5;
   const REWARD=240;
 
   // This is a service boundary for the game, rather than a city district boundary.
   function forPoint(point) {
-    return point.y < -115 ? 'lecourbe' : 'convention';
+    return point.sector ?? (point.y < -115 ? 'lecourbe' : 'convention');
   }
 
   function isOpen(game,id) {
-    return id==='convention' || (id==='lecourbe' && Boolean(game.sectorService?.lecourbeOpen));
+    return id==='convention' || (id==='lecourbe' && Boolean(game.sectorService?.lecourbeOpen)) ||
+      (id==='brassens' && Boolean(game.sectorService?.brassensOpen));
   }
 
   function recordEmpty(game,index) {
@@ -52,7 +54,7 @@ window.Sectors=(()=>{
     const waiting=candidates.filter(item=>!item.ready)
       .sort((a,b)=>(a.at??Infinity)-(b.at??Infinity) || a.index-b.index)[0];
     if (!ready) return {target,waiting};
-    const impact=AREAS.map(area=>{
+    const impact=AREAS.filter(area=>reports.some(report=>report.id===area.id)).map(area=>{
       const before=reports.find(report=>report.id===area.id).staffed;
       const change=area.id===target.id?1:ready.takesService && ready.truck.sector===area.id?-1:0;
       return {id:area.id,name:area.name,before,after:Math.max(0,before+change)};

@@ -253,9 +253,19 @@ Dans le suivi 3D et la scène d’essai, glisser à un doigt déplace la vue. À
 
 Les essais Chrome à 390 et 500 px ont vérifié le déplacement, la rotation et le zoom combinés, ainsi que le passage de deux doigts à un seul. Les liens Wi-Fi servent la v0.7.5. Le geste reste à essayer sur l’iPhone physique.
 
+## v0.8 — Première extension du 15e vers Georges-Brassens
+
+Le propriétaire a validé sur iPhone les gestes 3D de la v0.7.5 et demandé de commencer l’extension du 15e avant le 7e. Le jeu ajoute le secteur Georges-Brassens. Les voies, les sens uniques, le contour du parc et les emprises proviennent d’un nouvel extrait OpenStreetMap préparé hors navigateur. Huit nœuds raccordent le nouveau graphe à celui de Convention. Le dépôt, le garage, la caisse et les indices de sauvegarde restent communs.
+
+Après Lecourbe, **Ouvrir Brassens** ajoute douze bacs simulés autour du parc. Tous sont accessibles à l’aller et au retour avec le réservoir actuel. **Secteurs** présente les trois zones dans le même tableau, y compris les effets d’un renfort. Le plan montre le parc et les rues nommées. Le suivi 3D conserve le décor de Convention et ajoute les volumes simples de la nouvelle zone à son ouverture.
+
+Les essais Chrome ont vérifié une collecte dans les nouvelles rues, le plein au dépôt commun, le suivi 3D, la reprise d’une ancienne sauvegarde v0.7.5 et le fonctionnement hors ligne. Les trois cartes et la recommandation tiennent à 320 et 390 px sur le lien Wi-Fi. Safari sur iPhone reste à essayer.
+
+Le périmètre couvre cette première tranche du 15e. L’extension se poursuivra par raccordements successifs, avec essais sur iPhone avant d’ouvrir le 7e.
+
 ## Suite indicative
 
-V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : valider la répartition des camions sur Convention et Lecourbe avant d’étendre le service à d’autres secteurs. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
+V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : valider la répartition des camions sur Convention et Lecourbe avant d’étendre le service à d’autres secteurs. V0.8 : étendre le 15e par secteurs raccordés et vérifier les trajets au dépôt. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
 
 ## Points de vigilance
 

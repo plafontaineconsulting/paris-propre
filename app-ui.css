@@ -402,3 +402,33 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
   .sector-heading button {grid-column:2;grid-row:1}
   .sector-card [data-demand] {font-size:12px}
 }
+
+.three-sectors .sector-cards {grid-template-columns:repeat(3,minmax(0,1fr))}
+.three-sectors .sector-impact {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+@media(max-width:520px) {
+  .three-sectors .sector-heading {display:flex;align-items:flex-start;flex-direction:column;gap:2px}
+  .three-sectors .sector-heading h3 {align-self:flex-start;overflow-wrap:anywhere}
+  .three-sectors .sector-heading button {margin-left:0;padding:2px 6px}
+  .three-sectors .sector-card {padding:5px}
+  .three-sectors .sector-card .primary {padding-inline:3px}
+  .three-sectors .sector-impact > div {padding-inline:4px}
+}
+
+@media(max-width:350px) {
+  .three-sectors .sector-cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .three-sectors [data-sector=brassens] {grid-column:1/-1}
+  .three-sectors .sector-card {position:relative;padding:4px 50px 4px 7px;border-top-width:2px;min-height:48px}
+  .three-sectors .sector-heading {display:flex;flex-direction:row;align-items:center;gap:5px;flex-wrap:wrap}
+  .three-sectors .sector-heading h3 {align-self:center;font-size:13px}
+  .three-sectors .sector-heading button {position:absolute;right:3px;top:3px}
+  .three-sectors .sector-card p {margin:1px 0;font-size:11px;line-height:1.15}
+  .three-sectors .sector-card [data-demand],.three-sectors .sector-card [data-coverage] {display:inline}
+  .three-sectors .sector-card [data-coverage]::before {content:" · "}
+  .three-sectors .advice-head h3 {font-size:16px}
+  #sectorsPage.three-sectors {padding-block:2px}
+  .three-sectors .sector-advice {margin-bottom:3px;padding-block:5px}
+  .three-sectors .sector-card {margin:0;min-height:44px}
+  .three-sectors .sector-card button[data-sector-map] {top:0}
+  .three-sectors .sector-impact > div {padding-block:3px}
+  .three-sectors .sector-impact dd {font-size:10px;white-space:nowrap}
+}

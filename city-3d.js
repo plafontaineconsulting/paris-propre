@@ -481,10 +481,14 @@ function chamferedTruckBody() {
   return new Float32Array(mesh);
 }
 
-function buildCityGeometry(nodes,edges,buildings,extent,corner=null) {
+function buildCityGeometry(nodes,edges,buildings,extent,corner=null,parks=[]) {
   const terrain=[], solids=[], shadows=[];
   quad(terrain,[-extent,0,-extent],[extent,0,-extent],
     [extent,0,extent],[-extent,0,extent],colors.ground);
+
+  for (const {p} of parks) {
+    for (const [a,b,c] of roofTriangles(p)) triangle(terrain,xyz(a,0),xyz(b,0),xyz(c,0),[.58,.73,.47]);
+  }
 
   // The footprint of every sidewalk goes under every street surface.
   for (const {a,b,major} of edges) {

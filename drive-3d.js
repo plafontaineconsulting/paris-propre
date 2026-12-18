@@ -22,7 +22,7 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
   street.className='drive-street';
   street.hidden=true;
   overlay.append(street);
-  let currentMap=null, render=null, routeKey=null, previousJam=null, streetEdges=[];
+  let currentMap=null, expanded=false, render=null, routeKey=null, previousJam=null, streetEdges=[];
 
   canvas.addEventListener('webglcontextlost',event => {
     event.preventDefault();
@@ -33,20 +33,25 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
     onLoss();
   });
 
-  function useMap(map) {
-    if (map===currentMap && render) return;
+  function useMap(map,includeExtension=false) {
+    if (map===currentMap && expanded===includeExtension && render) return;
     if (gl.isContextLost()) throw Error('WebGL indisponible');
-    const extent=Math.max(500,...map.nodes.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))+70));
+    const nodes=includeExtension?map.nodes:map.nodes.slice(0,map.baseNodeCount??map.nodes.length);
+    const edges=includeExtension?map.edges:map.edges.slice(0,map.baseEdgeCount??map.edges.length);
+    const buildings=detailedConventionBuildings(map);
+    const visibleBuildings=includeExtension?buildings:buildings.slice(0,map.baseBuildingCount??buildings.length);
+    const extent=Math.max(500,...nodes.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))+70));
     const corner=conventionCorner(map);
-    const geometry=buildCityGeometry(map.nodes,map.edges,detailedConventionBuildings(map),extent,corner);
+    const geometry=buildCityGeometry(nodes,edges,visibleBuildings,extent,corner,includeExtension?map.parks:[]);
     if (corner) geometry.atmosphere=.3;
     if (render) render.destroy();
     render=createRenderer(gl,geometry);
     currentMap=map;
+    expanded=includeExtension;
     routeKey=null;
     previousJam=null;
-    streetEdges=map.edges.filter(edge=>edge.name).map(edge=>{
-      const a=map.nodes[edge.a], b=map.nodes[edge.b];
+    streetEdges=edges.filter(edge=>edge.name).map(edge=>{
+      const a=nodes[edge.a], b=nodes[edge.b];
       return {a,b,name:edge.name,mid:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
     });
   }
@@ -75,11 +80,12 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
   }
 
   function draw(map,game,selected) {
-    useMap(map);
+    const followed=game.trucks[selected];
+    const includeExtension=Boolean(game.sectorService?.brassensOpen || map.nodes[followed.node].sector==='brassens');
+    useMap(map,includeExtension);
     const size=resizeCanvas(canvas,gl);
     if (!size) return;
     const {width,height}=size;
-    const followed=game.trucks[selected];
     if (followed!==followedTruck) {
       followTruck();
       followedTruck=followed;
