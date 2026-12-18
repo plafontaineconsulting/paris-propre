@@ -160,6 +160,12 @@ Le propriétaire a signalé un plan vide et les camions absents au démarrage su
 
 Sous Chrome, l’essai avec l’ancien module affiche le vrai plan et les deux camions. Le lien Wi-Fi a été testé en format mobile jusqu’au départ en collecte. La mise à jour de la PWA de v0.6.1 à v0.6.2 a été vérifiée sur un serveur de test local, avec reprise d’une sauvegarde puis chargement hors ligne. Les tests à 390 et 500 px ont aussi été relancés. Safari sur iPhone reste à vérifier.
 
+## v0.6.3 — Retour au dépôt pendant une tournée
+
+**Au dépôt** programme le retour après le ramassage déjà engagé, coupe les départs automatiques et affiche **Retour prévu**, puis **En retour**. Le repère du dépôt sur le plan et en 3D déclenche la même commande. La demande est conservée dans la sauvegarde. Au dépôt, le camion vide sa benne, refait le plein et reste disponible pour la prochaine instruction.
+
+Les essais Chrome à 390 et 500 px ont vérifié le retour depuis une tournée, la reprise de la sauvegarde, le plein et le vidage, ainsi que l’arrêt du mode automatique. L’essai iPhone reste à faire.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.

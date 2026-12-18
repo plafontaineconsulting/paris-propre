@@ -61,7 +61,7 @@
         <div id="tourTrucks" role="group" aria-label="Camions de la tournée"></div>
         <button id="allTrucks" aria-label="Tous les camions" aria-controls="truckDrawer" aria-expanded="false" hidden>···</button>
         <button id="auto" class="primary"><span class="icon-label"><span class="p2-icon i-play" aria-hidden="true"></span><span id="autoLabel">Collecte auto</span></span></button>
-        <button id="depot"><span class="icon-label"><span class="p2-icon i-depot" aria-hidden="true"></span><span>Au dépôt</span></span></button>
+        <button id="depot"><span class="icon-label"><span class="p2-icon i-depot" aria-hidden="true"></span><span id="depotLabel">Au dépôt</span></span></button>
       </div>
     </div>
   </section>
@@ -209,7 +209,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.2</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.3</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -357,10 +357,24 @@ function assign(truck,kind,index,quiet=false,endOfShift=false) {
   return true;
 }
 
+function requestDepot(truck) {
+  const available=!fleetBudget.isStopped(game,truck) && !fleetBudget.inGarage(game,truck);
+  if (!available || (!truck.route.length && !truck.target)) {
+    if (!assign(truck,'depot',0)) return;
+  } else if (truck.target?.kind==='depot') {
+    notice('Ce camion rentre déjà au dépôt.');
+  } else {
+    truck.returnRequested=true;
+    notice('Retour au dépôt prévu après la collecte en cours.');
+  }
+  truck.auto=false;
+}
+
 function arrive(truck) {
   const target=truck.target;
   if (!target) return;
   if (target.kind==='depot') {
+    truck.returnRequested=false;
     if (truck.load>0) log('Camion vidé : '+Math.round(truck.load*10)+' kg.');
     if (truck.fuel<finance.TANK-.01) log('Plein effectué au dépôt.');
     truck.load=0;
@@ -482,7 +496,7 @@ function tick(dt) {
   let metres=0;
   for (const truck of game.trucks) {
     if (fleetBudget.isStopped(game,truck) || fleetBudget.inGarage(game,truck)) continue;
-    if (fleetBudget.hasRevision(game,truck) || crews.needsReturn(game,truck)) {
+    if (truck.returnRequested || fleetBudget.hasRevision(game,truck) || crews.needsReturn(game,truck)) {
       if (!truck.target) assign(truck,'depot',0,true,true);
     } else if (crews.active(game,truck) && !mail.blocked(game)) auto(truck);
     metres+=advanceTruck(truck,dt);
@@ -518,6 +532,8 @@ function truckState(truck) {
   if (fleetBudget.isStopped(game,truck)) return 'En panne';
   if (fleetBudget.inGarage(game,truck)) return 'En révision';
   if (fleetBudget.hasRevision(game,truck)) return 'Garage réservé';
+  if (truck.target?.kind==='depot') return 'Retour au dépôt';
+  if (truck.returnRequested) return 'Retour prévu';
   if (truck.target) return 'En tournée';
   if (!hasTruckTeam(game,truck)) return 'Sans équipe';
   if (!crews.active(game,truck)) return 'Équipe hors service';
@@ -629,6 +645,7 @@ function updateUI() {
   const unavailable=fleetBudget.isStopped(game,truck) || fleetBudget.inGarage(game,truck);
   $('auto').disabled=unavailable && hasTeam;
   $('depot').disabled=unavailable;
+  $('depotLabel').textContent=truck.target?.kind==='depot'?'En retour':truck.returnRequested?'Retour prévu':'Au dépôt';
   const autoLabel=!hasTeam?'Affecter':truck.auto?'Arrêter auto':'Collecte auto';
   $('autoLabel').textContent=autoLabel;
   $('auto').setAttribute('aria-label',hasTeam?autoLabel:'Affecter une équipe au camion '+(selected+1));
@@ -1210,8 +1227,14 @@ function tapMap(point) {
   const nearest = hit.filter(item => dist(item, point) < item.r)
     .sort((a, b) => dist(a, point) - dist(b, point))[0];
   if (!nearest) return;
-  if (nearest.kind === 'truck') return selectTruck(nearest.i);
-  assign(game.trucks[selected], nearest.kind, nearest.i ?? 0);
+  dispatchAt(nearest.kind,nearest.i);
+}
+
+function dispatchAt(kind,index) {
+  if (kind==='truck') return selectTruck(index);
+  const truck=game.trucks[selected];
+  if (kind==='depot') requestDepot(truck);
+  else assign(truck,kind,index);
   updateUI();
 }
 
@@ -1270,11 +1293,7 @@ function setDriving(enabled) {
     try {
       drivingView ??= window.createDrivingView({
         canvas:drivingCanvas, overlay:drivingLayer, hasTruckTeam,
-        onAction(kind,id) {
-          if (kind === 'truck') return selectTruck(id);
-          assign(game.trucks[selected],kind,id);
-          updateUI();
-        },
+        onAction:dispatchAt,
         onLoss() {
           setDriving(false);
           notice('Vue 3D interrompue. La tournée continue sur le plan.');
@@ -1334,7 +1353,8 @@ $('auto').onclick=()=>{
   truck.auto=!truck.auto;
   updateUI();
 };
-$('depot').onclick=()=>{assign(game.trucks[selected],'depot',0);updateUI()};$('hire').onclick=()=>{
+$('depot').onclick=()=>dispatchAt('depot');
+$('hire').onclick=()=>{
   purchaseReview=!purchaseReview;
   updateFleetBudget();
 };
