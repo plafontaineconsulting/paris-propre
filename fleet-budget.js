@@ -11,6 +11,7 @@ window.FleetBudget = (() => {
   const REVISION_COST=180;
   const REVISION_TIME=24;
   const TOW_COST=Math.round(REVISION_COST*1.2);
+  const FUEL_TOW_COST=TOW_COST-REVISION_COST;
   const WEAR_PER_KM=12;
 
   function newThreshold(game) {
@@ -42,7 +43,7 @@ window.FleetBudget = (() => {
   }
 
   function isStopped(game,truck) {
-    return Boolean(truck.awaitingRepair || game.trucks[game.breakdown?.truck]===truck);
+    return Boolean(truck.outOfFuel || truck.awaitingRepair || game.trucks[game.breakdown?.truck]===truck);
   }
 
   function hasRevision(game,truck) {
@@ -75,6 +76,12 @@ window.FleetBudget = (() => {
     return index;
   }
 
+  function promoteFuelStop(game) {
+    if (game.breakdown) return;
+    const index=game.trucks.findIndex(truck=>truck.outOfFuel);
+    if (index!==-1) game.breakdown={truck:index,cause:'fuel',readyAt:null};
+  }
+
   function maintenancePerHour(count) {
     return Math.max(0,count-2)*EXTRA_COST_PER_HOUR;
   }
@@ -94,7 +101,8 @@ window.FleetBudget = (() => {
   }
 
   function towPrice(game) {
-    return game.garageQueue.includes(game.breakdown?.truck) ? TOW_COST-REVISION_COST : TOW_COST;
+    if (game.breakdown?.cause==='fuel' || game.garageQueue.includes(game.breakdown?.truck)) return FUEL_TOW_COST;
+    return TOW_COST;
   }
 
   function finishWaitingRepair(game) {
@@ -105,17 +113,19 @@ window.FleetBudget = (() => {
       return null;
     }
     incident.readyAt ??= game.time+WORKSHOP_WAIT;
-    return game.time>=incident.readyAt ? finishRepair(game) : null;
+    return incident.cause!=='fuel' && game.time>=incident.readyAt ? finishRepair(game) : null;
   }
 
   function repairExpress(game) {
-    if (!game.breakdown || game.breakdown.tow || game.budget<EXPRESS_COST || game.happy<=0) return null;
+    if (!game.breakdown || game.breakdown.tow || game.breakdown.cause==='fuel' || game.budget<EXPRESS_COST || game.happy<=0) return null;
     return finishRepair(game);
   }
 
-  function startTow(game,map) {
+  function startTow(game,map,free=false) {
     const incident=game.breakdown;
-    if (!incident || incident.tow || game.budget<towPrice(game) || game.happy<=0) return false;
+    if (!incident || incident.tow || game.happy<=0) return false;
+    const canPay=game.budget>=towPrice(game);
+    if (free ? canPay || incident.cause!=='fuel' || incident.readyAt==null || game.time<incident.readyAt : !canPay) return false;
     const truck=game.trucks[incident.truck];
     const pickup={x:truck.x,y:truck.y};
     const junction=map.nodes[truck.node];
@@ -128,7 +138,7 @@ window.FleetBudget = (() => {
     incident.tow={...map.nodes[game.depot],leg:'out',route:[...outward.map(i=>map.nodes[i]),pickup],
       inbound:[...(betweenNodes?[map.nodes[exit]]:[]),...inward.map(i=>map.nodes[i])]};
     incident.readyAt=null;
-    game.garageQueue=game.garageQueue.filter(index=>index!==incident.truck);
+    if (incident.cause!=='fuel') game.garageQueue=game.garageQueue.filter(index=>index!==incident.truck);
     return true;
   }
 
@@ -157,6 +167,10 @@ window.FleetBudget = (() => {
       tow.route=tow.inbound;
       delete tow.inbound;
       const truck=game.trucks[incident.truck];
+      if (incident.cause==='fuel' && truck.target?.kind==='bin' && !truck.returnRequested) {
+        truck.suspendedStops ??= [];
+        truck.suspendedStops.push(truck.target);
+      }
       truck.route=[];
       truck.target=null;
       truck.driver=null;
@@ -164,8 +178,12 @@ window.FleetBudget = (() => {
     }
     const index=incident.truck;
     game.breakdown=null;
-    game.trucks[index].awaitingRepair=true;
-    game.garageQueue.push(index);
+    const truck=game.trucks[index];
+    if (incident.cause==='fuel') truck.outOfFuel=false;
+    else {
+      truck.awaitingRepair=true;
+      game.garageQueue.push(index);
+    }
     return index;
   }
 
@@ -218,5 +236,5 @@ window.FleetBudget = (() => {
 
   return {STARTING_BUDGET,TRUCK_COST,EXPRESS_COST,MAX_TRUCKS,EXTRA_COST_PER_HOUR,REVISION_COST,REVISION_TIME,TOW_COST,
     prepare,prepareTruck,canBuy,isStopped,hasRevision,inGarage,riskPerKm,recordMovement,maintenancePerHour,
-    finishWaitingRepair,repairExpress,towPrice,startTow,advanceTow,revisionBlock,bookRevision,enterGarage,finishRevision,marker};
+    finishWaitingRepair,repairExpress,promoteFuelStop,towPrice,startTow,advanceTow,revisionBlock,bookRevision,enterGarage,finishRevision,marker};
 })();

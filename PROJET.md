@@ -188,6 +188,12 @@ Un camion réorienté mémorise sa destination. Après le ramassage demandé, il
 
 Les essais Chrome à 390 et 500 px ont vérifié deux détours successifs en mode manuel, la reprise après sauvegarde, le passage au dépôt et l’annulation des arrêts. Le lien Wi-Fi sert la version corrigée. Safari sur iPhone reste à essayer.
 
+## v0.6.7 — Panne sèche et remorquage au dépôt
+
+À 0 L, le camion s’immobilise sur le tronçon en cours. Dans **Caisse › Achats**, la dépanneuse coûte 36 €, le prix du remorquage seul. Le camion fait le plein au dépôt et peut reprendre sa destination. Une panne sèche ne déclenche aucune révision. Un camion qui atteint le dépôt avec le dernier carburant y fait le plein normalement. Si la caisse ne couvre pas le remorquage, la dépanneuse gratuite part après le délai de secours. La dépanneuse intervient sur un camion à la fois et les autres restent immobilisés en attendant. Les pannes et les trajets de remorquage sont conservés dans la sauvegarde.
+
+Les essais Chrome à 390 et 500 px ont vérifié l’arrêt au point d’épuisement, le remorquage payé et gratuit, une seconde panne sèche, le plein sans révision, la dernière goutte à l’arrivée au dépôt et la reprise d’une sauvegarde en cours de remorquage. Les essais de panne mécanique ont aussi été relancés. Le lien Wi-Fi sert la v0.6.7. Safari sur iPhone reste à essayer.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.

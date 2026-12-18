@@ -227,7 +227,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.6</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.7</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -243,7 +243,7 @@
   <button data-open-page="cash"><span class="icon-label"><span class="p2-icon i-coins" aria-hidden="true"></span><span>Caisse</span></span></button>
 </nav>
 <div id="toast" class="toast" role="status"></div>
-<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js"></script><script src="fleet-budget.js?v=0.6.4"></script><script src="service-mail.js"></script><script src="city-3d.js"></script><script src="drive-3d.js?v=0.6.2"></script><script>
+<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="service-mail.js"></script><script src="city-3d.js"></script><script src="drive-3d.js?v=0.6.2"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
 const fleetBudget=window.FleetBudget;
@@ -352,8 +352,8 @@ function fuelSafeRoute(from,goal,autonomy) {
 function nextGarageTruck() {
   if (game.garage) return;
   for (const index of game.garageQueue) {
-    if (game.breakdown?.truck===index) continue;
     const truck=game.trucks[index];
+    if (truck.outOfFuel || game.breakdown?.truck===index) continue;
     if ((truck.node===game.depot && !truck.target) || crews.driver(game,truck) || crews.active(game,truck)) return truck;
   }
 }
@@ -557,7 +557,7 @@ function auto(truck) {
 function refreshRoutes() {
   let changed=0;
   for (const truck of game.trucks) {
-    if (!truck.target || (game.breakdown?.tow && game.trucks[game.breakdown.truck]===truck)) continue;
+    if (!truck.target || truck.outOfFuel || (game.breakdown?.tow && game.trucks[game.breakdown.truck]===truck)) continue;
     const goal=truck.target.kind==='depot' ? game.depot : game.bins[truck.target.idx].node;
     const plan=(from,to)=>fuelSafeRoute(from,to,finance.metresLeft(truck)-dist(truck,map.nodes[from]));
     if (window.Traffic.reroute(map,truck,goal,game.jam,plan)) changed++;
@@ -581,15 +581,25 @@ function updateTraffic() {
   }
 }
 
+function stopForFuel(truck) {
+  truck.outOfFuel=true;
+  const name='Camion '+(game.trucks.indexOf(truck)+1);
+  fleetBudget.promoteFuelStop(game);
+  log(name+' · Panne sèche.');
+  notice(name+' à 0 L. Dépanneuse dans Caisse › Achats.');
+}
+
 function advanceTruck(truck, remaining) {
   let metres=0;
   while (remaining>0 && truck.route.length) {
     const next=truck.route[0], position=map.nodes[next];
     const distance=dist(truck,position);
     const velocity=29*window.Traffic.speedFactor(game.jam,truck.node,next);
-    const reached=distance<=remaining*velocity;
-    const movement=reached?distance:remaining*velocity;
+    const range=finance.metresLeft(truck);
+    const movement=Math.min(distance,remaining*velocity,range);
+    const reached=distance-movement<=.001;
     finance.useFuel(truck,movement);
+    if (range-movement<.000001) truck.fuel=0;
     metres+=movement;
     if (distance>.001) {
       truck.heading=Math.atan2(position.y-truck.y,position.x-truck.x);
@@ -602,7 +612,10 @@ function advanceTruck(truck, remaining) {
       truck.x=position.x;
       truck.y=position.y;
     }
+    const dry=truck.fuel===0 && (truck.node!==game.depot || truck.route.length);
+    if (dry) stopForFuel(truck);
     const broken=fleetBudget.recordMovement(game,truck,movement);
+    if (dry) break;
     if (broken!==null) {
       log('🔧 Camion '+(broken+1)+' en panne.');
       notice('Camion '+(broken+1)+' en panne. Voir Budget de la flotte.');
@@ -610,6 +623,7 @@ function advanceTruck(truck, remaining) {
     }
     if (!reached) break;
   }
+  if (!truck.outOfFuel && truck.fuel===0 && truck.node!==game.depot) stopForFuel(truck);
   if (!truck.route.length && truck.target && !fleetBudget.isStopped(game,truck)) arrive(truck);
   return metres;
 }
@@ -626,16 +640,22 @@ function tick(dt) {
   updateTraffic();
   const messages=mail.advance(game);
   if (messages.length) notice('Message · '+messages[messages.length-1]);
+  fleetBudget.promoteFuelStop(game);
   const repaired=fleetBudget.finishWaitingRepair(game);
   if (repaired!==null) log('Camion '+(repaired+1)+' remis en route par le dépannage gratuit.');
+  const fuelTow=game.breakdown?.cause==='fuel';
+  if (fuelTow && fleetBudget.startTow(game,map,true)) {
+    log('Dépanneuse gratuite envoyée au camion '+(game.breakdown.truck+1)+'.');
+  }
   const towed=fleetBudget.advanceTow(game,dt);
   if (towed!==null) {
     const truck=game.trucks[towed];
     const {x,y}=map.nodes[game.depot];
     Object.assign(truck,{x,y,node:game.depot,target:{kind:'depot'}});
     arrive(truck);
-    log('Camion '+(towed+1)+' remorqué au dépôt. Il rejoint la file du garage.');
-    notice('Camion '+(towed+1)+' arrivé au garage.');
+    const result=fuelTow?' remorqué au dépôt. Plein effectué.':' remorqué au dépôt. Il rejoint la file du garage.';
+    log('Camion '+(towed+1)+result);
+    notice('Camion '+(towed+1)+result);
   } else if (game.breakdown?.tow?.leg==='back') {
     const {truck,tow}=game.breakdown;
     Object.assign(game.trucks[truck],{x:tow.x,y:tow.y});
@@ -690,7 +710,9 @@ function syncSpeed() {
 function truckState(truck) {
   if (fleetBudget.inGarage(game,truck)) return 'En révision';
   if (truck.awaitingRepair) return 'En file au garage';
-  if (fleetBudget.isStopped(game,truck)) return game.breakdown?.tow?'Remorquage':'En panne';
+  if (game.trucks[game.breakdown?.truck]===truck && game.breakdown.tow) return 'Remorquage';
+  if (truck.outOfFuel) return 'Panne sèche · 0 L';
+  if (fleetBudget.isStopped(game,truck)) return 'En panne';
   if (nextGarageTruck()===truck) return 'Attend le garage';
   if (fleetBudget.hasRevision(game,truck)) return 'Révision prévue';
   if (truck.target?.kind==='depot') return 'Retour au dépôt';
@@ -962,23 +984,25 @@ function updateFleetBudget() {
   $('breakdown').hidden=!incident;
   if (!incident) return;
   const tow=incident.tow;
+  const dry=incident.cause==='fuel';
   const price=fleetBudget.towPrice(game);
-  const title='Camion '+(incident.truck+1)+(tow?' · Dépanneuse en route':' en panne');
+  const title='Camion '+(incident.truck+1)+(tow?' · Dépanneuse en route':dry?' · Panne sèche':' en panne');
   if ($('breakdownTitle').textContent!==title) $('breakdownTitle').textContent=title;
-  $('repairTruck').hidden=Boolean(tow);
+  $('repairTruck').hidden=Boolean(tow) || dry;
   $('towTruck').hidden=Boolean(tow);
   $('focusTow').hidden=!tow;
   $('repairTruck').disabled=shortfall>0 || game.happy<=0;
   $('towTruck').disabled=game.budget<price || game.happy<=0;
   $('towTruck').textContent='Dépanneuse · '+money(price);
   const details=tow
-    ? (tow.leg==='back'?'Retour au dépôt, puis entrée dans la file du garage.':'Trajet vers le camion en panne.')
+    ? (tow.leg==='out'?'Trajet vers le camion en panne.':dry?'Retour au dépôt pour faire le plein.':
+      'Retour au dépôt, puis entrée dans la file du garage.')
     : game.budget<price
       ? 'Dépannage gratuit '+(incident.readyAt==null?'bientôt disponible.':
         'dans '+Math.max(1,Math.ceil((incident.readyAt-game.time)*2))+' min de jeu.')
-      : price<fleetBudget.TOW_COST
-        ? 'Révision déjà payée. Seul le remorquage est à régler.'
-        : 'Express sur place ou remorquage suivi d’une révision.';
+      : dry?'Le plein est effectué à son arrivée au dépôt.':
+        price<fleetBudget.TOW_COST?'Révision déjà payée. Seul le remorquage est à régler.':
+        'Express sur place ou remorquage suivi d’une révision.';
   $('repairStatus').textContent=details;
 }
 
@@ -997,11 +1021,11 @@ function updateFinances(truck) {
   for (const row of document.querySelectorAll('[data-ledger]')) {
     row.textContent=euro(game.finance.totals[row.dataset.ledger]);
   }
-  const liters=truck.fuel.toLocaleString('fr-FR',{maximumFractionDigits:1});
+  const liters=truck.fuel>0 && truck.fuel<.05?'< 0,1':truck.fuel.toLocaleString('fr-FR',{maximumFractionDigits:1});
   const autonomy=Math.floor(finance.metresLeft(truck)/10)*10;
   $('tankLabel').textContent='Carburant · '+liters+' / '+finance.TANK+' L · '+autonomy+' m d’autonomie';
   $('tankGauge').value=truck.fuel;
-  $('routeFuel').textContent=truck.route.length
+  $('routeFuel').textContent=truck.outOfFuel?'Panne sèche · remorquage au dépôt.':truck.route.length
     ? 'Trajet restant : '+euro(finance.fuelMoney(routeDistance(truck,truck.route)))+' de carburant estimé.'
     : 'Plein automatique au retour au dépôt.';
 }
@@ -1047,6 +1071,9 @@ function updateGarage(truck) {
     ? 'Camion '+(selected+1)+' · '+revision
     : 'Révision à 100 % en '+(2*fleetBudget.REVISION_TIME)+' min de jeu.';
   $('openTruckRepair').hidden=game.breakdown?.truck!==selected;
+  if (truck.outOfFuel && $('openTruckRepair').hidden) {
+    $('truckRevisionStatus').textContent='Panne sèche · Dépanneuse occupée par une autre intervention.';
+  }
   $('openTruckRepair').textContent=game.breakdown?.tow?'Suivre le remorquage':'Dépanner';
   $('bookFromState').hidden=game.breakdown?.truck===selected;
   $('bookFromState').disabled=Boolean(blocked);
