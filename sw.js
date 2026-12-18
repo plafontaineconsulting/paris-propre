@@ -1,4 +1,4 @@
-const CACHE = 'ppp-shell-v25';
+const CACHE = 'ppp-shell-v26';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './data/convention.js', './data/convention-block.js',

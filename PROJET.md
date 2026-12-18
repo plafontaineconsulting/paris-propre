@@ -182,6 +182,12 @@ Toucher une poubelle sur le plan ou en 3D ouvre sa fiche. **Envoyer camion** ré
 
 Les essais Chrome à 390 et 500 px ont vérifié le changement d’itinéraire sur un tronçon en cours, les sens uniques, le refus si le carburant manque, la recherche, la fiche en 3D, le choix du camion et le départ après vidage des bennes. Les demandes ont été restaurées depuis une sauvegarde. Safari sur iPhone reste à essayer.
 
+## v0.6.6 — Reprise après une collecte manuelle
+
+Un camion réorienté mémorise sa destination. Après le ramassage demandé, il reprend les arrêts interrompus, du dernier au premier, même en mode manuel. Le trajet est recalculé depuis le point où il vient de collecter. Si nécessaire, le camion passe au dépôt pour vider sa benne ou faire le plein avant de continuer. **Au dépôt** annule les arrêts suspendus quand le joueur en donne l’ordre. Les arrêts suspendus sont conservés dans la sauvegarde.
+
+Les essais Chrome à 390 et 500 px ont vérifié deux détours successifs en mode manuel, la reprise après sauvegarde, le passage au dépôt et l’annulation des arrêts. Le lien Wi-Fi sert la version corrigée. Safari sur iPhone reste à essayer.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.

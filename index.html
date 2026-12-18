@@ -227,7 +227,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.5</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.6</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -389,6 +389,33 @@ function startCollection(truck,index,route,manual=false) {
   if (route.length) truck.driver=game.crews.indexOf(crews.active(game,truck));
 }
 
+function startDetour(truck,index,route) {
+  const {target,returnRequested}=truck;
+  if (target && !returnRequested && (target.kind!=='bin' || target.idx!==index)) {
+    truck.suspendedStops ??= [];
+    truck.suspendedStops.push(target);
+  }
+  startCollection(truck,index,route,true);
+  truck.returnRequested=returnRequested;
+}
+
+function resumeTrip(truck) {
+  const stops=truck.suspendedStops;
+  const stop=stops[stops.length-1];
+  if (stop.kind==='depot') {
+    if (assign(truck,'depot',0,true)) stops.pop();
+    return;
+  }
+  if (collectionBlock(truck) || headingToBin(stop.idx)) return;
+  const {route}=collectionPlan(truck,stop.idx);
+  if (route) {
+    stops.pop();
+    startCollection(truck,stop.idx,route,stop.manual);
+    return;
+  }
+  if (truck.load>0 || truck.fuel<finance.TANK-.01) assign(truck,'depot',0,true);
+}
+
 function assign(truck,kind,index,quiet=false,endOfShift=false) {
   const reject=message=>{
     if (!quiet) notice(message);
@@ -425,7 +452,8 @@ function headingToBin(index) {
 function closestForBin(index,override=false) {
   let closest=null;
   for (const truck of game.trucks) {
-    if (truck.returnRequested || truck.target?.kind==='depot' || (!override && truck.target?.manual)) continue;
+    if (truck.returnRequested || truck.target?.kind==='depot') continue;
+    if (!override && (truck.target?.manual || truck.suspendedStops?.length)) continue;
     const {route}=collectionPlan(truck,index,true);
     if (!route) continue;
     let position=truck, node=truck.node, time=0;
@@ -446,7 +474,7 @@ function dispatchWaitingBins() {
     if (headingToBin(index)) continue;
     const choice=closestForBin(index);
     if (choice) {
-      startCollection(choice.truck,index,choice.route,true);
+      startDetour(choice.truck,index,choice.route);
       log('Poubelle '+(index+1)+' · Camion '+(game.trucks.indexOf(choice.truck)+1)+' en route.');
       continue;
     }
@@ -454,7 +482,7 @@ function dispatchWaitingBins() {
     if (game.trucks.some(truck=>truck.target?.kind==='depot' || truck.returnRequested)) continue;
     if (!fuelSafeRoute(game.depot,game.bins[index].node,finance.metresLeft({fuel:finance.TANK}))) continue;
     for (const truck of game.trucks) {
-      if (truck.target || truck.route.length || collectionBlock(truck)) continue;
+      if (truck.target || truck.route.length || truck.suspendedStops?.length || collectionBlock(truck)) continue;
       if (truck.load<=0 && truck.fuel>=finance.TANK-.01) continue;
       if (assign(truck,'depot',0,true)) break;
     }
@@ -472,6 +500,7 @@ function requestDepot(truck) {
     notice('Retour au dépôt prévu après la collecte en cours.');
   }
   truck.auto=false;
+  truck.suspendedStops=[];
 }
 
 function arrive(truck) {
@@ -488,7 +517,14 @@ function arrive(truck) {
     const bin=game.bins[target.idx];
     const collected=Math.min(100-truck.load,bin.amount);
     bin.amount-=collected;
-    if (bin.amount<.001) game.binRequests=game.binRequests.filter(index=>index!==target.idx);
+    if (bin.amount<.001) {
+      game.binRequests=game.binRequests.filter(index=>index!==target.idx);
+      for (const other of game.trucks) {
+        if (other.suspendedStops?.length) {
+          other.suspendedStops=other.suspendedStops.filter(stop=>stop.kind!=='bin' || stop.idx!==target.idx);
+        }
+      }
+    }
     truck.load+=collected;
     game.collected+=collected*10;
     finance.post(game,'collecte',collected*1.1);
@@ -619,6 +655,8 @@ function tick(dt) {
     if (fleetBudget.isStopped(game,truck) || fleetBudget.inGarage(game,truck)) continue;
     if (truck.returnRequested || next===truck || crews.needsReturn(game,truck)) {
       if (!truck.target) assign(truck,'depot',0,true,true);
+    } else if (!truck.target && !truck.route.length && truck.suspendedStops?.length) {
+      resumeTrip(truck);
     } else if (crews.active(game,truck) && !mail.blocked(game)) auto(truck);
     metres+=advanceTruck(truck,dt);
   }
@@ -1691,7 +1729,7 @@ function sendBin(index,preferClosest) {
     const choice=closestForBin(index,true);
     if (!game.binRequests.includes(index)) game.binRequests.push(index);
     if (choice) {
-      startCollection(choice.truck,index,choice.route,true);
+      startDetour(choice.truck,index,choice.route);
       notice('Camion '+(game.trucks.indexOf(choice.truck)+1)+' envoyé.');
     } else {
       game.nextBinCheck=0;
@@ -1700,7 +1738,7 @@ function sendBin(index,preferClosest) {
   } else {
     const plan=collectionPlan(truck,index,true);
     if (plan.error) return notice(plan.error);
-    startCollection(truck,index,plan.route,true);
+    startDetour(truck,index,plan.route);
     notice('Camion '+(selected+1)+' envoyé.');
   }
   updateUI();
