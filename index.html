@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.7"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="drive-3d.css"><link rel="stylesheet" href="app-ui.css?v=0.7.1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -65,6 +65,9 @@
           <span id="quickState"></span><span id="quickCrew" hidden></span></div>
         <button id="staffShortcut" data-open-page="staff"></button>
       </div>
+      <div id="dispatchSector" class="dispatch-sector" hidden>
+        <button id="truckSector" data-open-page="sectors"></button><span id="truckSectorRoute" hidden></span>
+      </div>
       <div class="dispatch-controls">
         <div id="tourTrucks" role="group" aria-label="Camions de la tournée"></div>
         <button id="allTrucks" aria-label="Tous les camions" aria-controls="truckDrawer" aria-expanded="false" hidden>···</button>
@@ -81,6 +84,7 @@
         <select id="sectorTruck" aria-label="Camion à affecter"></select>
         <button id="clearSector" hidden>Toute la carte</button>
       </div>
+      <p class="muted sector-switch">Le camion termine son trajet avant de changer.</p>
       <div class="sector-cards">
         <section class="panel sector-card" data-sector="convention" aria-labelledby="conventionTitle">
           <div class="sector-heading"><h3 id="conventionTitle">Convention</h3><span data-priority hidden>Prioritaire</span></div>
@@ -218,7 +222,7 @@
   </section>
 
   <section class="workspace manage-workspace" data-page="news" hidden aria-labelledby="newsTitle">
-    <div class="manager">
+    <div class="manager mail-manager">
       <div class="page-title"><h2 id="newsTitle">Messages</h2><button data-open-page="map">Retour à la carte</button></div>
       <div class="segmented" aria-label="Messages et journal">
         <button data-open-panel="inbox" aria-pressed="true">Réception</button>
@@ -231,14 +235,13 @@
             <button id="mailNewer">Précédents</button><span id="mailPageNumber"></span><button id="mailOlder">Suivants</button>
           </div>
         </div>
-        <section id="messageDetail" class="panel message-detail" hidden>
-          <button id="backMessages">← Réception</button>
-          <div class="message-sender" id="messageSender"></div>
-          <h3 id="messageTitle"></h3>
-          <p id="messageText"></p>
-          <p class="muted" id="messageDeadline"></p>
-          <p class="mail-reply" id="messageReply" hidden></p>
-          <div class="actions" id="messageActions"></div>
+        <section id="messageDetail" class="message-detail" hidden aria-labelledby="messageSender">
+          <div class="chat-header"><button id="backMessages" aria-label="Retour aux conversations">←</button><h3 id="messageSender"></h3></div>
+          <div id="chatHistory" class="chat-history" role="log" aria-label="Conversation" tabindex="0"></div>
+          <div id="chatControls" class="chat-controls" hidden>
+            <p id="messageDeadline" class="muted" hidden></p>
+            <div id="messageActions"></div>
+          </div>
         </section>
       </div>
       <div data-panel="journal" hidden><section class="panel"><p class="event" id="event">Bienvenue ! Les premières poubelles vous attendent.</p><p id="trafficStatus" class="muted" role="status">Trafic fluide</p><button id="focusTraffic" hidden>Voir le bouchon</button><ul id="log" class="log"></ul></section></div>
@@ -257,7 +260,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.7</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.7.1</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -274,7 +277,11 @@
   <button data-open-page="cash"><span class="icon-label"><span class="p2-icon i-coins" aria-hidden="true"></span><span>Caisse</span></span></button>
 </nav>
 <div id="toast" class="toast" role="status"></div>
-<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.7"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="sectors.js?v=0.7"></script><script src="service-mail.js?v=0.7"></script><script src="city-3d.js"></script><script src="drive-3d.js?v=0.6.2"></script><script>
+<div id="mailBanner" class="mail-banner" hidden>
+  <button id="openMailBanner"><strong id="mailBannerSender"></strong><span id="mailBannerTitle"></span></button>
+  <button id="closeMailBanner" aria-label="Fermer la notification">×</button>
+</div>
+<script src="data/convention.js"></script><script src="data/convention-block.js"></script><script src="traffic.js"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.7"></script><script src="fleet-budget.js?v=0.6.7"></script><script src="sectors.js?v=0.7"></script><script src="service-mail.js?v=0.7.1"></script><script src="city-3d.js"></script><script src="drive-3d.js?v=0.6.2"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
 const fleetBudget=window.FleetBudget;
@@ -288,6 +295,7 @@ const hasTruckTeam=crews.hasTeam ?? ((game,truck)=>{
 const mail=window.ServiceMail;
 const sectors=window.Sectors;
 let openedMail=null, mailPage=0;
+let mailQueue=[], bannerMessage=null, bannerTimer;
 const preciseMoney=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
 const tonnes=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
 let purchaseReview=false;
@@ -367,6 +375,7 @@ function newGame() {
   finance.prepare(game);
   mail.prepare(game);
   mail.offerExpansion(game);
+  resetMailBanner();
   openedMail=null;
   mailPage=0;
   purchaseReview=false;
@@ -720,7 +729,10 @@ function tick(dt) {
   game.happy=clamp(game.happy+dt*(.008-full*.004),0,100);
   updateTraffic();
   const messages=mail.advance(game);
-  if (messages.length) notice('Message · '+messages[messages.length-1]);
+  if (messages.length) {
+    mailQueue.push(...messages);
+    showNextMailBanner();
+  }
   fleetBudget.promoteFuelStop(game);
   const repaired=fleetBudget.finishWaitingRepair(game);
   if (repaired!==null) log('Camion '+(repaired+1)+' remis en route par le dépannage gratuit.');
@@ -815,6 +827,10 @@ function selectTruck(index) {
   updateUI();
 }
 
+function sectorName(id) {
+  return sectors.AREAS.find(area=>area.id===id)?.name ?? 'Toute la carte';
+}
+
 function updateTruckPicker(group,ids,detailed) {
   const keys=ids.join(',');
   if (group.dataset.trucks!==keys) {
@@ -841,7 +857,8 @@ function updateTruckPicker(group,ids,detailed) {
     const state=truckState(truck), tone=fleetBudget.marker(game,truck);
     const staffed=hasTruckTeam(game,truck);
     const staffNote=!staffed && state!=='Sans équipe'?' · Sans équipe':'';
-    const name='Camion '+(i+1)+' · '+state+staffNote+' · '+Math.round(truck.condition)+' %, '+tone.name.toLowerCase();
+    const location=mode==='real'?' · '+sectorName(truck.sector):'';
+    const name='Camion '+(i+1)+location+' · '+state+staffNote+' · '+Math.round(truck.condition)+' %, '+tone.name.toLowerCase();
     button.dataset.health=tone.key;
     button.dataset.staffed=String(staffed);
     if (detailed && button.textContent!==name) button.textContent=name;
@@ -898,6 +915,11 @@ function updateUI() {
   const truck=game.trucks[selected];
   const name='Camion '+(selected+1);
   $('quickTruck').textContent=name;
+  $('dispatchSector').hidden=mode!=='real';
+  $('truckSector').textContent=sectorName(truck.sector)+' · Changer';
+  const destination=truck.target?.kind==='bin'?game.bins[truck.target.idx].sector:null;
+  $('truckSectorRoute').hidden=!destination || destination===truck.sector;
+  if (destination) $('truckSectorRoute').textContent='En route vers '+sectorName(destination);
   const tone=fleetBudget.marker(game,truck);
   const hasTeam=hasTruckTeam(game,truck);
   const inactive=hasTeam && !crews.active(game,truck) && !truck.target;
@@ -911,7 +933,7 @@ function updateUI() {
   $('fleetHeading').textContent=name;
   const slowed=truck.route.length && window.Traffic.speedFactor(game.jam,truck.node,truck.route[0])<1;
   $('truckDetail').textContent='Charge : '+Math.round(truck.load)+' % · '+(truck.auto?'automatique':'manuel')+
-    (slowed?' · ralenti':'');
+    (mode==='real'?' · '+sectorName(truck.sector):'')+(slowed?' · ralenti':'');
   $('loadBar').style.width=truck.load+'%';
   const unavailable=fleetBudget.isStopped(game,truck) || fleetBudget.inGarage(game,truck);
   $('auto').disabled=unavailable && hasTeam;
@@ -979,6 +1001,90 @@ function answerMail(message,choice) {
   }
 }
 
+function openConversation(message) {
+  const sender=mail.contact(message);
+  for (const item of game.mail.messages) {
+    if (mail.contact(item)===sender) item.read=true;
+  }
+  openedMail=message.id;
+  updateMessages();
+}
+
+function mailChoices(message) {
+  return mail.describe(game,message).actions.filter(action=>message.pending || !action.effect);
+}
+
+function chatBubble(title,text,time,side) {
+  const bubble=document.createElement('article');
+  bubble.className='chat-bubble '+side;
+  if (title) {
+    const heading=document.createElement('strong');
+    heading.textContent=title;
+    bubble.append(heading);
+  }
+  const body=document.createElement('p');
+  body.textContent=text;
+  bubble.append(body);
+  if (time!=null) {
+    const stamp=document.createElement('small');
+    stamp.textContent=messageTime(time);
+    bubble.append(stamp);
+  }
+  return bubble;
+}
+
+function renderConversation(message) {
+  const sender=mail.contact(message);
+  $('messageSender').textContent=sender;
+  const history=$('chatHistory');
+  const items=game.mail.messages.filter(item=>mail.contact(item)===sender).reverse();
+  const key=message.id+':'+JSON.stringify(items.map(item=>[item.id,item.pending,item.reply,item.choice]));
+  if (history.dataset.state!==key) {
+    history.dataset.state=key;
+    history.replaceChildren(...items.flatMap(item=>{
+      const detail=mail.describe(game,item);
+      const incoming=chatBubble(detail.title,detail.text,item.time,'incoming');
+      incoming.dataset.message=String(item.id);
+      if (item!==message && mailChoices(item).length) {
+        const open=document.createElement('button');
+        open.textContent=item.pending?'Répondre':'Voir l’action';
+        open.onclick=()=>openConversation(item);
+        incoming.append(open);
+      }
+      const bubbles=[incoming];
+      if (item.choice) bubbles.push(chatBubble(null,item.choice,item.answerTime,'outgoing'));
+      if (item.reply) bubbles.push(chatBubble(null,item.reply,null,'incoming'));
+      return bubbles;
+    }));
+    const active=history.querySelector('[data-message="'+message.id+'"]');
+    history.scrollTop=message===items[items.length-1]?history.scrollHeight:active.offsetTop;
+  }
+
+  const due=message.pending && message.due!=null;
+  $('messageDeadline').hidden=!due;
+  if (due) $('messageDeadline').textContent='Avant '+messageTime(message.due)+' · '+
+    Math.max(0,Math.ceil((message.due-game.time)*2))+' min de jeu';
+  const choices=mailChoices(message);
+  $('chatControls').hidden=!choices.length && !due;
+  const group=$('messageActions'), actionsKey=message.id+':'+JSON.stringify(choices);
+  if (group.dataset.state===actionsKey) return;
+  group.dataset.state=actionsKey;
+  group.replaceChildren(...choices.map(action=>{
+    const button=document.createElement('button');
+    const label=document.createElement('strong');
+    label.textContent=action.label;
+    button.append(label);
+    if (action.effect) {
+      const effect=document.createElement('span');
+      effect.textContent=action.effect;
+      button.append(effect);
+    }
+    button.disabled=Boolean(action.disabled);
+    button.onclick=()=>answerMail(message,action.id);
+    return button;
+  }));
+}
+
 function updateMessages() {
   const messages=game.mail.messages;
   const unread=messages.filter(message=>!message.read).length;
@@ -988,59 +1094,83 @@ function updateMessages() {
   const message=messages.find(item=>item.id===openedMail);
   $('messageDetail').hidden=!message;
   $('inboxListView').hidden=Boolean(message);
-  if (message) {
-    const {sender,title,text,actions}=mail.describe(game,message);
-    $('messageSender').textContent=sender+' · '+messageTime(message.time);
-    $('messageTitle').textContent=title;
-    $('messageText').textContent=text;
-    const due=message.pending && message.due!=null;
-    $('messageDeadline').hidden=!due;
-    if (due) $('messageDeadline').textContent='Réponse avant '+messageTime(message.due)+' · '+
-      Math.max(0,Math.ceil((message.due-game.time)*2))+' min de jeu';
-    $('messageReply').hidden=!message.reply;
-    $('messageReply').textContent=message.reply;
-    const choices=actions.filter(action=>message.pending || action.id==='garage' || action.id==='sectors');
-    const group=$('messageActions'), key=message.id+':'+JSON.stringify(choices);
-    if (group.dataset.state!==key) {
-      group.dataset.state=key;
-      group.replaceChildren(...choices.map((action,i)=>{
-        const button=document.createElement('button');
-        button.textContent=action.label;
-        button.disabled=Boolean(action.disabled);
-        if (i===0) button.className='primary';
-        button.onclick=()=>answerMail(message,action.id);
-        return button;
-      }));
-    }
-    return;
+  if (message) return renderConversation(message);
+
+  const contacts=new Map();
+  for (const item of messages) {
+    const sender=mail.contact(item);
+    if (!contacts.has(sender)) contacts.set(sender,{sender,latest:item,pending:null,unread:0});
+    const thread=contacts.get(sender);
+    if (!item.read) thread.unread++;
+    if (item.pending && !thread.pending) thread.pending=item;
   }
-  const pages=Math.max(1,Math.ceil(messages.length/3));
+  const pages=Math.max(1,Math.ceil(contacts.size/3));
   mailPage=clamp(mailPage,0,pages-1);
   $('mailPages').hidden=pages===1;
   $('mailPageNumber').textContent=(mailPage+1)+' / '+pages;
   $('mailNewer').disabled=mailPage===0;
   $('mailOlder').disabled=mailPage===pages-1;
-  const slice=messages.slice(mailPage*3,mailPage*3+3), list=$('messageList');
-  const key=slice.map(item=>[item.id,item.read,item.pending].join(':')).join('|');
+  const list=$('messageList'), slice=[...contacts.values()].slice(mailPage*3,mailPage*3+3);
+  const key=slice.map(item=>[item.latest.id,item.unread,item.pending?.id].join(':')).join('|');
   if (list.dataset.state===key) return;
   list.dataset.state=key;
-  list.replaceChildren(...slice.map(item=>{
-    const button=document.createElement('button'), title=document.createElement('strong');
-    const sender=document.createElement('span');
-    const detail=mail.describe(game,item);
+  list.replaceChildren(...slice.map(thread=>{
+    const button=document.createElement('button');
+    const avatar=document.createElement('span');
+    const preview=document.createElement('span');
+    const sender=document.createElement('strong');
+    const subject=document.createElement('span');
+    const time=document.createElement('small');
     button.className='mail-row';
-    button.dataset.unread=String(!item.read);
-    sender.textContent=detail.sender+' · '+messageTime(item.time)+(item.pending?' · À traiter':'');
-    title.textContent=detail.title;
-    button.append(sender,title);
-    button.onclick=()=>{
-      item.read=true;
-      openedMail=item.id;
-      updateMessages();
-    };
+    button.dataset.contact=thread.sender;
+    button.dataset.unread=String(thread.unread>0);
+    avatar.className='chat-avatar';
+    avatar.setAttribute('aria-hidden','true');
+    avatar.textContent=thread.sender[0];
+    sender.textContent=thread.sender;
+    subject.textContent=(thread.pending?'À traiter · ':'')+mail.describe(game,thread.pending || thread.latest).title;
+    time.textContent=messageTime(thread.latest.time);
+    preview.append(sender,subject);
+    button.append(avatar,preview,time);
+    button.onclick=()=>openConversation(thread.pending || thread.latest);
     return button;
   }));
 }
+
+function resetMailBanner() {
+  clearTimeout(bannerTimer);
+  mailQueue=[];
+  bannerMessage=null;
+  $('mailBanner').hidden=true;
+  for (const id of ['messageList','chatHistory','messageActions']) delete $(id).dataset.state;
+}
+
+function showNextMailBanner() {
+  if (bannerMessage || !mailQueue.length) return;
+  bannerMessage=mailQueue.shift();
+  const detail=mail.describe(game,bannerMessage);
+  $('mailBannerSender').textContent=detail.sender;
+  $('mailBannerTitle').textContent=detail.title;
+  $('mailBanner').hidden=false;
+  bannerTimer=setTimeout(dismissMailBanner,4600);
+}
+
+function dismissMailBanner() {
+  clearTimeout(bannerTimer);
+  bannerMessage=null;
+  $('mailBanner').hidden=true;
+  requestAnimationFrame(showNextMailBanner);
+}
+
+$('closeMailBanner').onclick=dismissMailBanner;
+$('openMailBanner').onclick=()=>{
+  const message=bannerMessage;
+  dismissMailBanner();
+  if (!message || !game.mail.messages.includes(message)) return;
+  openPage('news');
+  showPanel(document.querySelector('[data-open-panel=inbox]'));
+  openConversation(message);
+};
 
 function updateFleetBudget() {
   const {TRUCK_COST,EXPRESS_COST,EXTRA_COST_PER_HOUR,MAX_TRUCKS}=fleetBudget;
@@ -1922,6 +2052,7 @@ $('restore').onclick = () => {
     game.nextJam ??= game.time+16;
     fleetBudget.prepare(game);
     mail.prepare(game);
+    resetMailBanner();
     openedMail=null;
     mailPage=0;
     crews.prepare(game);
@@ -1944,10 +2075,7 @@ function hideIntro() {
 function updateSectors() {
   const truck=game.trucks[selected];
   const picker=$('sectorTruck');
-  const labels=game.trucks.map((vehicle,index)=>{
-    const area=sectors.AREAS.find(item=>item.id===vehicle.sector);
-    return 'Camion '+(index+1)+(area?' · '+area.name:'');
-  });
+  const labels=game.trucks.map((vehicle,index)=>'Camion '+(index+1)+' · '+sectorName(vehicle.sector));
   const key=labels.join('|');
   if (picker.dataset.options!==key) {
     picker.dataset.options=key;
@@ -1974,7 +2102,10 @@ function updateSectors() {
     const summary=report.urgent+' bac'+(report.urgent===1?' urgent':'s urgents')+' · '+Math.round(report.fill)+' % de remplissage';
     if (demand.textContent!==summary) demand.textContent=summary;
     const coverage=card.querySelector('[data-coverage]');
-    const working=report.staffed+' camion'+(report.staffed===1?' affecté en service':'s affectés en service');
+    const assigned=game.trucks.flatMap((truck,index)=>truck.sector===report.id?[index+1]:[]);
+    const working=assigned.length
+      ? 'Camion'+(assigned.length===1?' ':'s ')+assigned.join(', ')+' · '+report.staffed+' en service'
+      : 'Aucun camion affecté';
     if (coverage.textContent!==working) coverage.textContent=working;
     const button=card.querySelector('[data-sector-assign]');
     button.disabled=truck.sector===report.id && truck.auto;
@@ -1988,6 +2119,7 @@ function openLecourbe() {
   if (!bins.length) return notice('Aucun trajet disponible vers Lecourbe.');
   game.bins.push(...bins);
   game.sectorService.lecourbeOpen=true;
+  mail.quietAfterUnlock(game);
   log('Secteur Lecourbe ouvert depuis le dépôt de Convention.');
   notice('Lecourbe ouvert. Choisis un camion pour ajouter une tournée.');
   updateUI();

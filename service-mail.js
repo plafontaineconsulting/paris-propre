@@ -3,9 +3,10 @@
 
 window.ServiceMail=(()=>{
   const AID_PRICE=300, BONUS=180, PAUSE=15, STRIKE=45;
+  const MESSAGE_GAP=30, UNLOCK_GAP=60;
   const roles={
     dispatch:'Régulation', mechanic:'Chef mécanicien', neighborhood:'Comité local',
-    mayor:'Mairie', expansion:'Mairie', union:'Syndicat'
+    mayor:'Mairie', expansion:'Mairie', union:'Syndicat', strikeNotice:'Syndicat'
   };
 
   function send(game,type,details={}) {
@@ -19,18 +20,38 @@ window.ServiceMail=(()=>{
         break;
       }
     }
+    mail.nextDelivery=game.time+MESSAGE_GAP;
     return message;
   }
 
   function prepare(game) {
-    if (game.mail) return;
+    if (game.mail) {
+      game.mail.queue ??= [];
+      game.mail.nextDelivery ??= game.mail.messages.length?game.mail.messages[0].time+MESSAGE_GAP:game.time;
+      return;
+    }
     game.mail={messages:[],next:1,reported:{},mayorSent:false,complaintAfter:24,
-      unionAfter:36,priorityUntil:0,priorityBin:null,stop:null};
+      unionAfter:36,priorityUntil:0,priorityBin:null,stop:null,queue:[]};
     send(game,'dispatch');
   }
 
+  function queue(game,type,details={}) {
+    game.mail.queue.push({type,...details});
+  }
+
   function offerExpansion(game) {
-    if (game.sectorService && !game.sectorService.lecourbeOpen) send(game,'expansion');
+    if (game.sectorService && !game.sectorService.lecourbeOpen) queue(game,'expansion');
+  }
+
+  function quietAfterUnlock(game) {
+    const mail=game.mail;
+    mail.queue=mail.queue.filter(message=>message.type!=='expansion');
+    mail.nextDelivery=Math.max(mail.nextDelivery,game.time+UNLOCK_GAP);
+  }
+
+  function hasPending(mail,type) {
+    return mail.messages.some(item=>item.type===type && item.pending) ||
+      mail.queue.some(item=>item.type===type);
   }
 
   function stop(game,kind,span) {
@@ -49,17 +70,16 @@ window.ServiceMail=(()=>{
   }
 
   function advance(game) {
-    const mail=game.mail, now=game.time, added=[];
+    const mail=game.mail, now=game.time;
     if (mail.stop && now>=mail.stop.until) {
-      send(game,'resume',{previousStop:mail.stop.kind});
+      queue(game,'resume',{previousStop:mail.stop.kind});
       mail.stop=null;
-      added.push('Régulation');
     }
     for (const message of mail.messages) {
       if (!message.pending || message.due==null || now<message.due) continue;
       if (message.type==='union') {
         strike(game,message,true);
-        added.push('Syndicat · grève');
+        queue(game,'strikeNotice');
       } else {
         finish(message,'La mairie a réaffecté ce financement. L’offre a expiré.');
       }
@@ -68,31 +88,36 @@ window.ServiceMail=(()=>{
       if (truck.condition>=35) delete mail.reported[index];
       if (truck.condition>=30 || mail.reported[index]) return;
       mail.reported[index]=true;
-      send(game,'mechanic',{truck:index,condition:Math.floor(truck.condition)});
-      added.push(roles.mechanic);
+      queue(game,'mechanic',{truck:index,condition:Math.floor(truck.condition)});
     });
 
     if (now>=18 && !mail.mayorSent && game.trucks.length<5) {
       mail.mayorSent=true;
-      send(game,'mayor',{pending:true,due:now+150});
-      added.push(roles.mayor);
+      queue(game,'mayor',{pending:true,responseWindow:150});
     }
-    if (now>=mail.complaintAfter && !mail.messages.some(item=>item.type==='neighborhood' && item.pending)) {
+    if (now>=mail.complaintAfter && !hasPending(mail,'neighborhood')) {
       const bins=game.bins.map((bin,i)=>({i,amount:bin.amount})).filter(bin=>bin.amount>=90);
       if (bins.length>=3) {
         const {i}=bins.sort((a,b)=>b.amount-a.amount)[0];
-        send(game,'neighborhood',{bin:i,pending:true});
+        queue(game,'neighborhood',{bin:i,pending:true});
         mail.complaintAfter=now+145;
-        added.push(roles.neighborhood);
       }
     }
     if (now>=mail.unionAfter && game.collected>=100 && !mail.stop &&
-        !mail.messages.some(item=>item.type==='union' && item.pending)) {
-      send(game,'union',{pending:true,due:now+78});
+        !hasPending(mail,'union')) {
+      queue(game,'union',{pending:true,responseWindow:78});
       mail.unionAfter=now+220;
-      added.push(roles.union);
     }
-    return added;
+    if (now<mail.nextDelivery) return [];
+    while (mail.queue.length) {
+      const {type,responseWindow,...details}=mail.queue.shift();
+      if (type==='mechanic' && game.trucks[details.truck].condition>=35) continue;
+      if (type==='strikeNotice' && mail.stop?.kind!=='grève') continue;
+      if (type==='resume' && mail.stop) continue;
+      if (responseWindow) details.due=now+responseWindow;
+      return [send(game,type,details)];
+    }
+    return [];
   }
 
   function blocked(game) {
@@ -110,18 +135,25 @@ window.ServiceMail=(()=>{
       actions:[{id:'garage',label:'Ouvrir le garage'}]};
     if (message.type==='neighborhood') return {sender,title:'Des poubelles débordent',
       text:'Plusieurs bacs sont pleins, dont le bac '+(message.bin+1)+'. Les habitants demandent une tournée plus rapide.',
-      actions:[{id:'priority',label:'Prioriser pendant 1 h'},{id:'map',label:'Voir le bac'},{id:'later',label:'Garder les tournées'}]};
+      actions:[{id:'priority',label:'Prioriser pendant 1 h',effect:'Les prochains départs automatiques favorisent les bacs proches. Aucun coût.'},
+        {id:'later',label:'Garder les tournées',effect:'Les collectes continuent dans l’ordre habituel.'},{id:'map',label:'Voir le bac'}]};
     if (message.type==='expansion') return {sender,title:'Étendre la collecte à Lecourbe',
-      text:'Lecourbe peut être desservi depuis le dépôt de Convention. La mairie versera 240 € si le service vide cinq bacs différents après l’ouverture.',
+      text:'Si tu ouvres Lecourbe, 11 bacs rejoignent le service depuis le même dépôt. Tu choisis quels camions y affecter. La mairie verse 240 € après 5 bacs différents vidés. Tu peux aussi continuer à desservir Convention seule.',
       actions:[{id:'sectors',label:'Voir les secteurs'}]};
     if (message.type==='mayor') return {sender,title:'Un camion cofinancé',
-      text:'La mairie propose de payer 600 € sur les 900 € du camion. Il te restera 300 € à payer. Il faudra lui affecter une équipe et prévoir son entretien.',
-      actions:[{id:'accept',label:'Accepter · 300 €',disabled:game.budget<AID_PRICE || game.trucks.length>=5 || game.happy<=0},
-        {id:'decline',label:'Décliner'}]};
+      text:'La mairie couvre 600 € sur le prix du camion. L’offre expire à l’heure indiquée.',
+      actions:[{id:'accept',label:'Accepter · 300 €',
+          effect:'300 € débités maintenant, puis 54 €/h d’entretien. Le camion arrive au dépôt, prêt à recevoir une équipe.',
+          disabled:game.budget<AID_PRICE || game.trucks.length>=5 || game.happy<=0},
+        {id:'decline',label:'Décliner',effect:'Aucun achat ni dépense. Sans réponse, l’offre expire de la même façon.'}]};
     if (message.type==='union') return {sender,title:'Préavis de grève',
-      text:'Les équipes demandent une pause exceptionnelle de 30 min ou une prime. Faute d’accord, elles arrêteront les nouveaux départs pendant 1 h 30.',
-      actions:[{id:'pause',label:'Accorder 30 min de pause'},{id:'bonus',label:'Verser 180 €',disabled:game.budget<BONUS || game.happy<=0},
-        {id:'strike',label:'Refuser'}]};
+      text:'Les équipes demandent une pause ou une prime. Les camions déjà en route terminent leur trajet.',
+      actions:[{id:'pause',label:'Accorder 30 min de pause',effect:'Aucun nouveau départ de collecte pendant 30 min de jeu. Aucun coût.'},
+        {id:'bonus',label:'Verser 180 €',effect:'180 € débités maintenant. Les collectes continuent.',
+          disabled:game.budget<BONUS || game.happy<=0},
+        {id:'strike',label:'Refuser',effect:'Aucun nouveau départ pendant 1 h 30 de jeu. Même effet sans réponse.'}]};
+    if (message.type==='strikeNotice') return {sender,title:'La grève commence',
+      text:'Le délai est passé. Les nouveaux départs sont suspendus pendant 1 h 30 de jeu.',actions:[]};
     if (message.type==='resume') return {sender,title:'Les tournées reprennent',
       text:'La '+message.previousStop+' est terminée. Les équipes de service peuvent repartir.',actions:[]};
     return {sender,title:'Prise de service',text:'Ici, tu recevras les alertes et les demandes du quartier. Quand une réponse change la partie, ses effets sont indiqués avant de choisir.',actions:[]};
@@ -133,7 +165,8 @@ window.ServiceMail=(()=>{
     if (choice==='sectors' && message.type==='expansion') return true;
     if (choice==='map' && message.type==='neighborhood') return true;
     if (!message.pending) return false;
-    if (!describe(game,message).actions.some(action=>action.id===choice && !action.disabled)) return false;
+    const action=describe(game,message).actions.find(option=>option.id===choice && !option.disabled);
+    if (!action) return false;
     if (message.type==='neighborhood') {
       if (choice==='priority') {
         game.mail.priorityUntil=game.time+30;
@@ -155,8 +188,14 @@ window.ServiceMail=(()=>{
         finish(message,'Prime versée. Le syndicat lève le préavis et les collectes continuent.');
       } else strike(game,message);
     }
+    message.choice=action.label;
+    message.answerTime=game.time;
     return true;
   }
 
-  return {prepare,offerExpansion,advance,blocked,givesPriority,describe,respond};
+  function contact(message) {
+    return roles[message.type] || roles.dispatch;
+  }
+
+  return {prepare,offerExpansion,quietAfterUnlock,advance,blocked,givesPriority,describe,respond,contact};
 })();

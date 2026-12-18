@@ -260,15 +260,39 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 .work-stop {background:#ffe5bd;color:#752f26}
 .message-list {display:grid;gap:6px}
 .manage-workspace .mail-row {
-  display:grid;gap:3px;text-align:left;background:#fffbf6;border:1px solid var(--line);padding:8px 10px;
+  display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;
+  text-align:left;background:#fffbf6;border:1px solid var(--line);padding:7px 8px;
 }
 .mail-row[data-unread=true] {border-left:4px solid #6c46af;background:#f6eeff}
-.mail-row span,.message-sender {color:#625075;font-size:11px}
+.mail-row strong,.mail-row span span {display:block}
 .mail-row strong {font-size:14px}
-.message-sender {margin:8px 0 3px}
-.message-detail p {margin:6px 0;font-size:13px}
-.message-detail #messageDeadline {font-size:11px}
-.mail-reply {padding:6px 8px;border-radius:9px;background:#d9f3e5}
+.mail-row small,.mail-row span span {color:var(--subtle);font-size:11px}
+.chat-avatar {display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  background:#e9ddff;color:#4f347f;font-size:16px}
+.message-detail {display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);
+  border-radius:14px;background:#eee7fa;overflow:hidden}
+[data-page=news]:has([data-panel=inbox]:not([hidden]) .message-detail:not([hidden])) .mail-manager {
+  height:100%;display:flex;flex-direction:column
+}
+[data-page=news]:has(.message-detail:not([hidden])) [data-panel=inbox]:not([hidden]),
+[data-page=news]:has(.message-detail:not([hidden])) .message-detail {flex:1;min-height:0}
+[data-page=news] [data-panel=inbox]:has(.message-detail:not([hidden])) {display:flex}
+.chat-header {display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid var(--line);background:#f9f4ff}
+.chat-header h3 {margin:0}
+.chat-header button {min-width:36px;padding:4px}
+.chat-history {position:relative;overflow:auto;overscroll-behavior:contain;flex:1;min-height:58px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:9px}
+.chat-bubble {max-width:92%;background:#fffaf6;border-radius:5px 13px 13px;padding:6px 9px;
+  box-shadow:0 1px 3px #201b4118;font-size:13px}
+.chat-bubble p {margin:3px 0}
+.chat-bubble small {display:block;color:var(--subtle);font-size:10px;text-align:right}
+.chat-bubble.outgoing {align-self:flex-end;background:#d9f3e5;border-radius:13px 5px 13px 13px}
+.chat-bubble button {margin-top:3px;min-height:36px;padding:3px 7px}
+.chat-controls {padding:5px 7px;background:#faf5ff;border-top:1px solid var(--line)}
+#messageDeadline {margin:0 0 4px;font-size:11px}
+#messageActions {display:grid;gap:3px}
+#messageActions button {text-align:left;padding:4px 7px;border-radius:8px;line-height:1.26}
+#messageActions button span {display:block;font-size:11px;font-weight:500;margin-top:1px}
 .mail-pages {display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:12px}
 @media(max-width:350px) {#newsPageButton {font-size:12px}}
 .dispatch-truck {min-width:0;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
@@ -317,4 +341,29 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
   .app-nav button {padding:3px 2px}
   .app-nav .icon-label {display:flex;flex-direction:column;gap:1px}
   .app-nav .p2-icon {width:19px;height:19px}
+}
+
+.dispatch-sector {display:flex;align-items:center;gap:7px;min-width:0;color:#e5d7f9;font-size:11px}
+#truckSector {min-height:34px;padding:4px 8px;font-size:11px;background:#594491;color:#fff}
+#truckSectorRoute {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sector-switch {margin:0 0 5px}
+.mail-banner {position:fixed;z-index:20;left:50%;top:max(8px,env(safe-area-inset-top));
+  width:min(430px,calc(100% - 16px));transform:translateX(-50%);display:flex;align-items:stretch;
+  border:1px solid #c9b5ed;border-radius:15px;background:#fbf6ff;box-shadow:0 8px 26px #201b4155}
+.mail-banner button {color:#30274d;background:transparent}
+#openMailBanner {min-width:0;flex:1;text-align:left;padding:6px 10px}
+#openMailBanner strong,#openMailBanner span {display:block}
+#openMailBanner span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600}
+#closeMailBanner {min-width:44px;font-size:18px}
+@media(prefers-reduced-motion:no-preference) {
+  .mail-banner {animation:mail-slide .24s ease-out both}
+  @keyframes mail-slide {from {transform:translate(-50%,-115%);opacity:0}to {transform:translate(-50%,0);opacity:1}}
+}
+
+@media(max-height:640px) {
+  .sector-manager .page-title {margin-bottom:4px}
+  .sector-truck,.sector-switch {margin-bottom:4px}
+  .sector-cards {gap:4px}
+  .sector-card {padding:6px 8px}
+  .sector-card .actions {margin-top:4px}
 }

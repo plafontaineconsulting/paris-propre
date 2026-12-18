@@ -204,6 +204,16 @@ Les anciennes sauvegardes gardent les indices de bacs, les tournées et le dép�
 
 Les essais Chrome ont vérifié l’offre de la mairie, les 11 bacs ajoutés, l’accès au dépôt sur le graphe réel, la priorité et l’affectation des camions, la collecte simultanée, le versement unique de la prime et la reprise de la partie. Les cartes des secteurs tiennent sans défilement dans les fenêtres de 320 × 568 et 390 × 640 sur le lien Wi-Fi. Une vraie sauvegarde v0.6.7 a été reprise après mise à jour de la PWA et l’écran Secteurs est accessible hors ligne. Safari sur iPhone reste à essayer.
 
+## v0.7.1 — Conversations et suivi des affectations
+
+La réception présente une conversation par interlocuteur. Les bulles distinguent les messages reçus, la réponse choisie et sa confirmation. Les boutons affichent les coûts, les effets sur la collecte et l’issue d’une absence de réponse lorsque le délai compte. Une bannière interne glisse du haut et ouvre le message au toucher.
+
+Les nouvelles arrivées sont espacées de 30 secondes de simulation à ×1. Après l’ouverture de Lecourbe, une pause d’au moins 60 secondes précède la prochaine arrivée. Les messages en attente et l’heure de reprise sont sauvegardés. Une échéance de réponse commence quand le message est livré. La pause de réception ne suspend pas une décision déjà en cours.
+
+Dans **Tournées**, le camion choisi indique son secteur et, pendant une transition, son secteur de destination. Toucher son affectation ouvre **Secteurs**. Les deux cartes affichent les numéros des camions affectés, dont le nombre en service. Les camions terminent leur trajet en cours après un changement de secteur, puis leurs départs automatiques visent la nouvelle zone.
+
+Les essais Chrome ont vérifié le rythme, le délai après ouverture, la reprise des horaires et des réponses, les choix et leurs effets, la bannière et l’affectation des camions. Les deux cartes de secteur et les trois réponses du syndicat tiennent à 320 px sur le lien Wi-Fi. Safari sur iPhone reste à essayer.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : valider la répartition des camions sur Convention et Lecourbe avant d’étendre le service à d’autres secteurs. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
