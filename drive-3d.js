@@ -54,12 +54,13 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
       markers.set(key,button);
     }
     button.hidden=!point.visible;
-    if (!point.visible) return;
+    if (!point.visible) return button;
     if (button.textContent!==text) button.textContent=text;
     if (button.getAttribute('aria-label')!==label) button.setAttribute('aria-label',label);
     if (kind==='truck') button.setAttribute('aria-pressed',String(active));
     button.style.backgroundColor=color;
     button.style.transform='translate3d('+(point.x+offset)+'px,'+point.y+'px,0) translate(-50%,-50%)';
+    return button;
   }
 
   function draw(map,game,selected) {
@@ -92,7 +93,10 @@ window.createDrivingView = function createDrivingView({canvas, overlay, onAction
       const same=game.trucks.filter(t=>t.x===truck.x && t.y===truck.y);
       const offset=(same.indexOf(truck)-(same.length-1)/2)*29;
       const tone=window.FleetBudget.marker(game,truck);
-      marker('truck',i,'Suivre le camion '+(i+1)+' · '+tone.name,String(i+1),point(truck,10),tone.color,i===selected,offset);
+      const staffed=window.Crews.hasTeam(game,truck);
+      const note=staffed?'':' · Sans équipe';
+      const pin=marker('truck',i,'Suivre le camion '+(i+1)+' · '+tone.name+note,String(i+1),point(truck,10),tone.color,i===selected,offset);
+      pin.dataset.staffed=String(staffed);
     });
     for (const [key,button] of markers) {
       const id=Number(button.dataset.id);

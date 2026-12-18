@@ -53,6 +53,11 @@ window.Crews = (() => {
     }
   }
 
+  function hasTeam(game,truck) {
+    const index=game.trucks.indexOf(truck);
+    return index>=0 && game.crews.some(crew=>crew.seats.some(seat=>seat.truck===index));
+  }
+
   function driver(game,truck) {
     const crew=game.crews[truck.driver];
     return crew?.seats.some(seat=>game.trucks[seat.truck]===truck) ? crew : undefined;
@@ -145,6 +150,6 @@ window.Crews = (() => {
     return staffed*WAGE_PER_HOUR/30;
   }
 
-  return {SHIFTS,WAGE_PER_HOUR,HIRE_COST,prepare,forSlot,canWork,recordShifts,active,driver,needsReturn,
+  return {SHIFTS,WAGE_PER_HOUR,HIRE_COST,prepare,forSlot,hasTeam,canWork,recordShifts,active,driver,needsReturn,
     candidate,cover,canRelease,release,status,wagesBetween,shiftAt};
 })();

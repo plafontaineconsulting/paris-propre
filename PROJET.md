@@ -148,6 +148,12 @@ Le chef mécanicien signale le passage d’un camion sous 30 % et ouvre son gara
 
 Les essais Chrome à 500 et 390 px ont vérifié les alertes, la boîte de réception, le passage au garage ou à la carte, le cofinancement à 300 €, les trois réponses au syndicat, l’expiration du préavis, le maintien d’un trajet en cours, la reprise et la sauvegarde. La lisibilité et l’équilibre des délais restent à essayer sur iPhone.
 
+## v0.6.1 — Camions sans équipe visibles
+
+Dans **Tournées**, le camion sélectionné affiche **Sans équipe** lorsqu’aucun créneau n’est couvert. Un **!** signale ces camions sur le plan, dans le suivi 3D et dans les raccourcis. Les couleurs continuent d’indiquer l’état mécanique. Le bouton **Affecter** ouvre le planning du camion sélectionné. **Équipe hors service** indique qu’une équipe est affectée, mais indisponible sur le créneau en cours.
+
+Les essais Chrome à 390 et 500 px ont vérifié le signalement d’un camion acheté, la liste des camions, l’accès à son planning et la mise à jour après affectation sur un autre créneau. La lisibilité sur iPhone reste à confirmer.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.

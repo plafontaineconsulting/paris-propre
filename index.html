@@ -53,7 +53,8 @@
     </div>
     <div class="map-quick">
       <div class="dispatch-status">
-        <span><strong id="quickTruck">Camion 1</strong> · <span id="quickState"></span></span>
+        <div class="dispatch-truck"><strong id="quickTruck">Camion 1</strong>
+          <span id="quickState"></span><span id="quickCrew" hidden></span></div>
         <button id="staffShortcut" data-open-page="staff"></button>
       </div>
       <div class="dispatch-controls">
@@ -208,7 +209,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.6.1</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button><a class="scene-link" href="scene-3d.html" target="_blank" rel="noopener">Essai de l’îlot 3D</a></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button><button id="relief" aria-pressed="false">Relief</button>
@@ -513,7 +514,8 @@ function truckState(truck) {
   if (fleetBudget.inGarage(game,truck)) return 'En révision';
   if (fleetBudget.hasRevision(game,truck)) return 'Garage réservé';
   if (truck.target) return 'En tournée';
-  if (!crews.active(game,truck)) return 'En attente d’équipe';
+  if (!crews.hasTeam(game,truck)) return 'Sans équipe';
+  if (!crews.active(game,truck)) return 'Équipe hors service';
   return truck.auto ? 'Collecte auto' : 'Au repos';
 }
 
@@ -550,8 +552,11 @@ function updateTruckPicker(group,ids,detailed) {
     const button=group.children[j];
     const truck=game.trucks[i];
     const state=truckState(truck), tone=fleetBudget.marker(game,truck);
-    const name='Camion '+(i+1)+' · '+state+' · '+Math.round(truck.condition)+' %, '+tone.name.toLowerCase();
+    const staffed=crews.hasTeam(game,truck);
+    const staffNote=!staffed && state!=='Sans équipe'?' · Sans équipe':'';
+    const name='Camion '+(i+1)+' · '+state+staffNote+' · '+Math.round(truck.condition)+' %, '+tone.name.toLowerCase();
     button.dataset.health=tone.key;
+    button.dataset.staffed=String(staffed);
     if (detailed && button.textContent!==name) button.textContent=name;
     else if (group.id==='fleet' && button.textContent!==String(i+1)) button.textContent=String(i+1);
     button.setAttribute('aria-label',name);
@@ -602,18 +607,28 @@ function updateUI() {
   const name='Camion '+(selected+1);
   $('quickTruck').textContent=name;
   const tone=fleetBudget.marker(game,truck);
+  const hasTeam=crews.hasTeam(game,truck);
+  const inactive=hasTeam && !crews.active(game,truck) && !truck.target;
+  const quickCrew=$('quickCrew');
+  quickCrew.hidden=hasTeam && !inactive;
+  quickCrew.textContent=hasTeam?'Équipe hors service':'Sans équipe';
+  quickCrew.dataset.reason=hasTeam?'off':'missing';
   $('quickState').dataset.health=tone.key;
-  $('quickState').textContent=Math.round(truck.condition)+' % · '+(tone.key==='stopped'?truckState(truck):tone.name);
+  $('quickState').textContent=Math.round(truck.condition)+' %'+
+    (tone.key==='stopped'?' · '+truckState(truck):quickCrew.hidden?' · '+tone.name:'');
   $('fleetHeading').textContent=name;
   const slowed=truck.route.length && window.Traffic.speedFactor(game.jam,truck.node,truck.route[0])<1;
   $('truckDetail').textContent='Charge : '+Math.round(truck.load)+' % · '+(truck.auto?'automatique':'manuel')+
     (slowed?' · ralenti':'');
   $('loadBar').style.width=truck.load+'%';
   const unavailable=fleetBudget.isStopped(game,truck) || fleetBudget.inGarage(game,truck);
-  $('auto').disabled=unavailable;
+  $('auto').disabled=unavailable && hasTeam;
   $('depot').disabled=unavailable;
-  $('autoLabel').textContent=truck.auto?'Arrêter auto':'Collecte auto';
-  $('auto').classList.toggle('selected',truck.auto);
+  const autoLabel=!hasTeam?'Affecter':truck.auto?'Arrêter auto':'Collecte auto';
+  $('autoLabel').textContent=autoLabel;
+  $('auto').setAttribute('aria-label',hasTeam?autoLabel:'Affecter une équipe au camion '+(selected+1));
+  $('auto').classList.toggle('selected',hasTeam && truck.auto);
+  $('auto').dataset.staffed=String(hasTeam);
 
   $('event').textContent=game.event;
   const content=game.logs.join('|');
@@ -854,7 +869,8 @@ function updateCrews(truck) {
     }
   });
   $('crewStatus').textContent='Deux créneaux de suite au maximum · '+money(crews.WAGE_PER_HOUR)+' / h.';
-  if (!crews.active(game,truck) && !truck.target) $('truckDetail').textContent+=' · en attente d’équipe';
+  if (!crews.hasTeam(game,truck)) $('truckDetail').textContent+=' · sans équipe';
+  else if (!crews.active(game,truck) && !truck.target) $('truckDetail').textContent+=' · équipe hors service';
 }
 
 function updateCrewRoster() {
@@ -951,6 +967,11 @@ function drawTruck(t, i) {
     ctx.lineWidth=2.4;
     ctx.stroke();
     label(String(i+1),badge.x,badge.y+3,active?15:12,'#fff');
+  }
+  if (!crews.hasTeam(game,t)) {
+    const warning={x:badge.x+radius-1,y:badge.y-radius+1};
+    circle(warning,6,'#ffe0a2','#5b3e20');
+    label('!',warning.x,warning.y+3,9,'#69401a');
   }
   hit.push({kind:'truck', i, x:badge.x, y:badge.y, r:radius + 5});
 }
@@ -1302,7 +1323,13 @@ $('center').onclick=()=>{
   if (driving) drivingView.reset();
   else fit();
 };
-$('auto').onclick=()=>{let t=game.trucks[selected];t.auto=!t.auto;updateUI()};$('depot').onclick=()=>{assign(game.trucks[selected],'depot',0);updateUI()};$('hire').onclick=()=>{
+$('auto').onclick=()=>{
+  const truck=game.trucks[selected];
+  if (!crews.hasTeam(game,truck)) return openSelectedPlanning();
+  truck.auto=!truck.auto;
+  updateUI();
+};
+$('depot').onclick=()=>{assign(game.trucks[selected],'depot',0);updateUI()};$('hire').onclick=()=>{
   purchaseReview=!purchaseReview;
   updateFleetBudget();
 };
@@ -1500,10 +1527,11 @@ $('mailOlder').onclick=()=>{mailPage++;updateMessages();};
 $('clockToggle').onclick=()=>setSpeedMenu($('speeds').hidden);
 $('skipIntro').onclick=hideIntro;
 $('allTrucks').onclick=()=>setTruckDrawer($('truckDrawer').hidden);
-$('crewPlanning').onclick=()=>{
+function openSelectedPlanning() {
   openPage('fleet');
   showPanel(document.querySelector('[data-open-panel=crew]'));
-};
+}
+$('crewPlanning').onclick=openSelectedPlanning;
 $('closeTruckDrawer').onclick=()=>setTruckDrawer(false,true);
 $('drawerBackdrop').onclick=()=>setTruckDrawer(false,true);
 document.addEventListener('click',event=>{
