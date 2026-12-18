@@ -74,6 +74,7 @@ h3 {font-size:16px;margin-bottom:7px}
   position:relative;min-height:0;overflow:hidden;border:1px solid #eee1ff8a;
   border-radius:18px;background:#fcf1dc;isolation:isolate;
 }
+.scene #plan-background {pointer-events:none;will-change:transform}
 .scene canvas {position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
 .map-toolbar {
   position:absolute;top:7px;left:8px;right:8px;z-index:5;pointer-events:none;

@@ -279,6 +279,14 @@ Le propriétaire a retiré la 3D après l’essai sur iPhone, où elle ralentiss
 
 Chrome sous Windows a vérifié le rendu, le zoom tactile simulé et le déplacement à 320 et 390 px, les repères sur le plan, une collecte aux Invalides avec retour au dépôt, la reprise d’une sauvegarde v0.9 et le rechargement hors ligne. Les tests ont constaté zéro appel à WebGL. La recompilation a reproduit les fichiers cartographiques à l’octet près. La fluidité de cette version sur l’iPhone physique reste à mesurer.
 
+## v0.9.2 — Fluidité du plan et des itinéraires
+
+Le fond et les éléments mobiles utilisent deux canevas. Lors d’un glissement ou d’un pincement, le fond déjà dessiné suit le geste tant que sa marge couvre la scène. Les emprises, les rues et les libellés sont redessinés quand il faut renouveler cette marge et à la fin du geste. Les trajets et les camions restent calculés à leur position exacte pendant le mouvement.
+
+La recherche d’itinéraire utilise une file de priorité qui évite de retrier toute la liste à chaque étape. Les recherches répétées partagent un cache borné, avec des trajets distincts en cas de bouchon. Chaque camion reçoit sa propre copie de l’itinéraire. Le calcul d’autonomie peut rejeter un trajet avant la recherche si la distance à vol d’oiseau excède déjà la distance disponible après réserve du retour.
+
+Dans Chrome sous Windows, à 390 px avec ralentissement CPU 4×, le temps médian de dessin et de lecture des pixels pendant le déplacement près des Invalides est passé d’environ 136 à 5 ms sur le scénario mesuré. Les 80 nouveaux trajets depuis le dépôt ont pris environ 0,76 seconde au total, contre 3,87 secondes. La fluidité en conditions réelles reste à mesurer sur l’iPhone physique.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.

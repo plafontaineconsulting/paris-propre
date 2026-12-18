@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.9.1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.9.2"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -22,6 +22,7 @@
 <main class="app-main">
   <section id="mapPage" data-page="map" class="workspace map-workspace" aria-label="Carte et tournée">
     <div class="scene">
+      <canvas id="plan-background" aria-hidden="true"></canvas>
       <canvas id="map" aria-label="Carte interactive du jeu"></canvas>
       <div class="map-toolbar">
         <button data-open-page="search" aria-label="Chercher une poubelle" title="Chercher une poubelle"><span class="p2-icon i-search" aria-hidden="true"></span></button>
@@ -301,7 +302,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.1</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.2</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button>
@@ -322,12 +323,13 @@
   <button id="openMailBanner"><strong id="mailBannerSender"></strong><span id="mailBannerTitle"></span></button>
   <button id="closeMailBanner" aria-label="Fermer la notification">×</button>
 </div>
-<script src="data/convention.js"></script><script src="data/brassens.js?v=0.8"></script><script src="traffic.js?v=0.9"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.9"></script><script src="fleet-budget.js?v=0.9"></script><script src="data/paris-network.js?v=0.9.1"></script><script src="data/paris-buildings.js?v=0.9"></script><script src="landmarks.js?v=0.9.1"></script><script src="sectors.js?v=0.9"></script><script src="service-mail.js?v=0.9"></script><script>
+<script src="data/convention.js"></script><script src="data/brassens.js?v=0.8"></script><script src="traffic.js?v=0.9.2"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.9"></script><script src="fleet-budget.js?v=0.9"></script><script src="data/paris-network.js?v=0.9.1"></script><script src="data/paris-buildings.js?v=0.9"></script><script src="landmarks.js?v=0.9.1"></script><script src="sectors.js?v=0.9"></script><script src="service-mail.js?v=0.9"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), planContext=canvas.getContext('2d');
-const planBackground=document.createElement('canvas');
+const planBackground=$('plan-background');
 const planBackgroundContext=planBackground.getContext('2d');
-let ctx=planContext, planBackgroundKey=null, planBackgroundMap=null;
+let ctx=planContext, planBackgroundView=null, wheelPreviewUntil=0;
+const PLAN_MARGIN=72;
 function setText(id,text) {
   const element=$(id);
   if (element.textContent!==text) element.textContent=text;
@@ -444,7 +446,18 @@ function depotForMap() {
   return best.id;
 }
 function path(a,b,jam=null) {
-  return window.Traffic.findRoute(map.adj,a,b,jam);
+  if (jam && map.routeJam!==jam) {
+    map.routeJam=jam;
+    map.routesInTraffic=new Map();
+  }
+  const cache=jam?map.routesInTraffic:(map.routesWithoutTraffic??=new Map());
+  const key=a*map.nodes.length+b;
+  if (!cache.has(key)) {
+    if (cache.size>=1024) cache.delete(cache.keys().next().value);
+    cache.set(key,window.Traffic.findRoute(map.adj,a,b,jam));
+  }
+  // Trucks remove waypoints from their assigned route while moving.
+  return cache.get(key)?.slice()??null;
 }
 function makeBins(depot,limit,sector=null,existing=[]) {
   const candidates=map.nodes.map((node,id)=>({node,id}))
@@ -529,7 +542,7 @@ function fuelSafeRoute(from,goal,autonomy) {
     map.returnDistance=window.Traffic.distancesTo(map.adj,game.depot);
   }
   const available=autonomy-map.returnDistance[goal]+.001;
-  if (available<0) return null;
+  if (available<0 || dist(map.nodes[from],map.nodes[goal])>available) return null;
   const fast=path(from,goal,game.jam);
   if (fast && routeDistance(map.nodes[from],fast)<=available) return fast;
   if (!game.jam) return null;
@@ -1487,8 +1500,14 @@ function fit() {
   angle = 0;
 }
 
+let projectionAngle=0, projectionCos=1, projectionSin=0;
 function project(p) {
-  const c = Math.cos(angle), s = Math.sin(angle);
+  if (angle!==projectionAngle) {
+    projectionAngle=angle;
+    projectionCos=Math.cos(angle);
+    projectionSin=Math.sin(angle);
+  }
+  const c=projectionCos, s=projectionSin;
   const x = p.x * c - p.y * s;
   const y = p.x * s + p.y * c;
   return {x: view.w / 2 + pan.x + x * view.k, y: view.h / 2 + pan.y + y * view.k};
@@ -1570,45 +1589,61 @@ function mapWindow() {
   const x=-pan.x/view.k, y=-pan.y/view.k;
   const c=Math.cos(angle), s=Math.sin(angle);
   const center={x:x*c+y*s,y:y*c-x*s};
-  const radius=Math.hypot(view.w+160,view.h+180)/(2*view.k);
+  const radius=Math.hypot(view.w+2*PLAN_MARGIN+160,view.h+2*PLAN_MARGIN+180)/(2*view.k);
   return {center,radius};
 }
 
 function drawRoads(roads) {
-  // Stroke each class together so junctions have no seams between segments.
-  const segments = roads.map(edge => ({
-    major: edge.major, a: project(map.nodes[edge.a]), b: project(map.nodes[edge.b])
-  })).filter(({a,b})=>Math.max(a.x,b.x)>-60 && Math.min(a.x,b.x)<view.w+60 &&
-    Math.max(a.y,b.y)>-60 && Math.min(a.y,b.y)<view.h+60);
-  function stroke(major, width, minimum, color) {
-    ctx.beginPath();
-    for (const {major: isMajor, a, b} of segments) {
-      if (isMajor !== major) continue;
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-    }
-    ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(minimum, width * view.k);
-    ctx.strokeStyle = color;
-    ctx.stroke();
+  // Reuse the same paths for the outline and surface of each road class.
+  const local=new Path2D(), major=new Path2D();
+  for (const edge of roads) {
+    const a=project(map.nodes[edge.a]),b=project(map.nodes[edge.b]);
+    const margin=PLAN_MARGIN+20;
+    if (Math.max(a.x,b.x)<=-margin || Math.min(a.x,b.x)>=view.w+margin ||
+        Math.max(a.y,b.y)<=-margin || Math.min(a.y,b.y)>=view.h+margin) continue;
+    const path=edge.major?major:local;
+    path.moveTo(a.x,a.y);
+    path.lineTo(b.x,b.y);
   }
+  function stroke(path,width,minimum,color) {
+    ctx.lineWidth=Math.max(minimum,width*view.k);
+    ctx.strokeStyle=color;
+    ctx.stroke(path);
+  }
+  ctx.lineCap=view.k<.15?'butt':'round';
   if (view.k<.15) {
-    stroke(false,6,.45,'#e1d6e8');
-    stroke(true,12,1.15,'#fffdfd');
+    stroke(local,6,.45,'#e1d6e8');
+    stroke(major,12,1.15,'#fffdfd');
     return;
   }
-  stroke(false,15,5,'#d3c7e4');
-  stroke(true,23,8,'#c6b8db');
-  stroke(false,12,3.5,'#fffdfd');
-  stroke(true,20,6,'#fffdfd');
+  stroke(local,15,5,'#d3c7e4');
+  stroke(major,23,8,'#c6b8db');
+  stroke(local,12,3.5,'#fffdfd');
+  stroke(major,20,6,'#fffdfd');
 }
 
-function drawBuildings(width, height, footprints) {
-  for (const b of footprints) {
-    const first = project(b.p[0]);
+function drawBuildings(width,height,footprints) {
+  if (!footprints.length) return;
+  const colors=['#daccf0','#cdbce6','#e1d4ef'];
+  const paths=colors.map(()=>new Path2D());
+  ctx.strokeStyle='#baaad5';
+  ctx.lineWidth=.6;
+  for (const building of footprints) {
+    const first=project(building.p[0]);
     if (first.x < -150 || first.y < -150 || first.x > width+150 || first.y > height+150) continue;
-    poly(b.p.map(projectPointOnPlan), ['#daccf0','#cdbce6','#e1d4ef'][b.c], '#baaad5');
+    const path=paths[building.c];
+    path.moveTo(first.x,first.y);
+    for (let i=1;i<building.p.length;i++) {
+      const point=project(building.p[i]);
+      path.lineTo(point.x,point.y);
+    }
+    path.closePath();
   }
+  paths.forEach((path,index)=>{
+    ctx.fillStyle=colors[index];
+    ctx.fill(path,'nonzero');
+    ctx.stroke(path);
+  });
 }
 
 function drawTraffic() {
@@ -1690,50 +1725,71 @@ function drawTow() {
   label('Dépanneuse',badge.x,badge.y-16,12,'#642f10');
 }
 
-function drawPlanBackground(width,height,dpr,overview) {
-  const key=[width,height,dpr,view.k,pan.x,pan.y,angle].join(':');
-  if (planBackgroundMap!==map || planBackgroundKey!==key) {
-    if (planBackground.width!==width || planBackground.height!==height) {
-      planBackground.width=width;
-      planBackground.height=height;
+function drawPlanBackground(dpr,overview,preview) {
+  const {w,h,k}=view;
+  const previous=planBackgroundView;
+  if (previous?.map===map && previous.w===w && previous.h===h &&
+      previous.dpr===dpr && previous.angle===angle && previous.overview===overview) {
+    const scale=k/previous.k;
+    const dx=pan.x-previous.x*scale,dy=pan.y-previous.y*scale;
+    if (scale===1 && dx===0 && dy===0) {
+      planBackground.style.transform='';
+      return;
     }
-    ctx=planBackgroundContext;
-    try {
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-      ctx.fillStyle='#fff1db';
-      ctx.fillRect(0,0,view.w,view.h);
-      const {center,radius}=mapWindow();
-      const roads=map.roadsNear?.(center,radius)??map.edges;
-      const footprints=view.k<.18 && map.paris?[]:map.buildingsNear?.(center,radius)??map.buildings;
-      const parks=map.parksNear?.(center,radius+320)??map.parks??[];
-      if (overview) {
-        for (const district of map.paris.districts) for (const ring of district.rings) {
-          poly(ring.map(projectPointOnPlan),district.number===15?'#eee0f3':'#e5e9f8','#aa92c7');
-        }
-      }
-      for (const park of parks) poly(park.p.map(projectPointOnPlan),
-        park.island?'#fff1db':park.water?'#9dc8de':'#b8d7a4',park.water?'#74a7c7':'#82a479');
-      drawBuildings(view.w,view.h,footprints);
-      drawRoads(roads);
-      if (!overview) {
-        drawStreetLabels(roads);
-        const points=[...landmarks,{name:'Parc Georges-Brassens',...sectors.AREAS[2].center}];
-        for (const place of points) {
-          if (!map.paris && place!==points.at(-1)) continue;
-          const pin=project(place);
-          if (pin.x>30 && pin.x<view.w-30 && pin.y>35 && pin.y<view.h-35) {
-            circle(pin,3,'#6d5086','#fff');
-            label(place.name,pin.x,pin.y-8,11,'#44355c');
-          }
-        }
-      }
-      planBackgroundMap=map;
-      planBackgroundKey=key;
-    } finally {
-      ctx=planContext;
+    // Move the existing image only while its painted margin still covers the scene.
+    if (preview && scale>=.78 && scale<=1.35 &&
+        Math.abs(dx)+w/2<=(w/2+PLAN_MARGIN)*scale &&
+        Math.abs(dy)+h/2<=(h/2+PLAN_MARGIN)*scale) {
+      planBackground.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+')';
+      return;
     }
   }
-  ctx.drawImage(planBackground,0,0,width/dpr,height/dpr);
+
+  const width=w+2*PLAN_MARGIN,height=h+2*PLAN_MARGIN;
+  const pixelsWide=Math.round(width*dpr),pixelsHigh=Math.round(height*dpr);
+  if (planBackground.width!==pixelsWide || planBackground.height!==pixelsHigh) {
+    planBackground.width=pixelsWide;
+    planBackground.height=pixelsHigh;
+    planBackground.style.width=width+'px';
+    planBackground.style.height=height+'px';
+    planBackground.style.left=-PLAN_MARGIN+'px';
+    planBackground.style.top=-PLAN_MARGIN+'px';
+  }
+  planBackground.style.transform='';
+  ctx=planBackgroundContext;
+  try {
+    ctx.setTransform(dpr,0,0,dpr,PLAN_MARGIN*dpr,PLAN_MARGIN*dpr);
+    ctx.fillStyle='#fff1db';
+    ctx.fillRect(-PLAN_MARGIN,-PLAN_MARGIN,width,height);
+    const {center,radius}=mapWindow();
+    const roads=map.roadsNear?.(center,radius)??map.edges;
+    const footprints=view.k<.18 && map.paris?[]:map.buildingsNear?.(center,radius)??map.buildings;
+    const parks=map.parksNear?.(center,radius+320)??map.parks??[];
+    if (overview) {
+      for (const district of map.paris.districts) for (const ring of district.rings) {
+        poly(ring.map(projectPointOnPlan),district.number===15?'#eee0f3':'#e5e9f8','#aa92c7');
+      }
+    }
+    for (const park of parks) poly(park.p.map(projectPointOnPlan),
+      park.island?'#fff1db':park.water?'#9dc8de':'#b8d7a4',park.water?'#74a7c7':'#82a479');
+    drawBuildings(w,h,footprints);
+    drawRoads(roads);
+    if (!overview) {
+      drawStreetLabels(roads);
+      const points=[...landmarks,{name:'Parc Georges-Brassens',...sectors.AREAS[2].center}];
+      for (const place of points) {
+        if (!map.paris && place!==points.at(-1)) continue;
+        const pin=project(place);
+        if (pin.x>30 && pin.x<w-30 && pin.y>35 && pin.y<h-35) {
+          circle(pin,3,'#6d5086','#fff');
+          label(place.name,pin.x,pin.y-8,11,'#44355c');
+        }
+      }
+    }
+    planBackgroundView={map,w,h,k,dpr,angle,overview,x:pan.x,y:pan.y};
+  } finally {
+    ctx=planContext;
+  }
 }
 
 function drawAreaPins() {
@@ -1763,6 +1819,7 @@ function draw(now=performance.now()) {
     canvas.height = height;
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0,0,r.width,r.height);
   view = {w: r.width, h: r.height, k: mapScale(r.width, r.height) * zoom};
   if (r.width && r.height) {
     const tow=game?.breakdown?.tow;
@@ -1778,7 +1835,8 @@ function draw(now=performance.now()) {
   hit=[];
   if (!map || view.k<=0) return;
   const overview=Boolean(map.paris && zoom<.45);
-  drawPlanBackground(width,height,dpr,overview);
+  const moving=Boolean(pointers.size || followsTow || truckPan || now<wheelPreviewUntil);
+  drawPlanBackground(Math.min(dpr,1.5),overview,moving);
   drawTraffic();
 game.trucks.forEach((truck, i) => { if (i !== selected) drawTruckRoute(truck, false); });
 drawTruckRoute(game.trucks[selected], true);
@@ -1898,6 +1956,7 @@ canvas.addEventListener('wheel', event => {
   event.preventDefault();
   truckPan=null;
   const point = canvasPoint(event);
+  wheelPreviewUntil=performance.now()+120;
   anchorZoom(zoom * Math.exp(-event.deltaY * .001), point, point);
 }, {passive:false});
 

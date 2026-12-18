@@ -1,6 +1,6 @@
 # Paris Propre !
 
-Jeu jouable v0.9.1 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
+Jeu jouable v0.9.2 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
 
 1. Ouvrir `index.html`. Dans **Tournées**, choisir le camion avec les boutons numérotés sous le plan ou en touchant son repère. Au-delà de deux camions, le bouton **···** ouvre la flotte disponible sur la carte. Le plan se recentre sur le camion choisi sans changer le zoom. Les repères et boutons montrent l’état du véhicule : vert, ambre, rose ou violet s’il est immobilisé. Toucher une poubelle pour envoyer le camion sélectionné ou celui qui peut arriver le plus vite. Le camion reprend ses destinations précédentes après un détour, même en mode manuel. Une demande attend si aucun camion ne peut partir. Un camion **Sans équipe** porte un **!**. Toucher **Affecter** pour ouvrir son planning. **Au dépôt** interrompt la collecte automatique après le ramassage en cours et programme le retour pour vider la benne et faire le plein.
 2. Toucher l’horloge pour mettre en pause ou accélérer. Sur le plan, glisser pour se déplacer et pincer pour zoomer. La loupe localise une poubelle par numéro. **Menu** permet de tourner le plan.

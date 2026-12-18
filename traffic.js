@@ -9,14 +9,49 @@ window.Traffic = (() => {
     return jam?.links[keyOf(a,b)] ? JAM_FACTOR : 1;
   }
 
+  function routeQueue() {
+    const heap=[];
+    let order=0;
+    // The latest entry wins an exact tie, as in the previous stable sort and pop.
+    const before=(a,b)=>a.cost<b.cost || (a.cost===b.cost && a.order>b.order);
+    return {
+      get length() { return heap.length; },
+      push(node,cost) {
+        const entry={node,cost,order:order++};
+        let index=heap.length;
+        while (index>0) {
+          const parent=(index-1)>>1;
+          if (!before(entry,heap[parent])) break;
+          heap[index]=heap[parent];
+          index=parent;
+        }
+        heap[index]=entry;
+      },
+      pop() {
+        const first=heap[0],last=heap.pop();
+        if (!heap.length) return first;
+        let index=0;
+        while (index*2+1<heap.length) {
+          const left=index*2+1,right=left+1;
+          const child=right<heap.length && before(heap[right],heap[left])?right:left;
+          if (!before(heap[child],last)) break;
+          heap[index]=heap[child];
+          index=child;
+        }
+        heap[index]=last;
+        return first;
+      }
+    };
+  }
+
   function search(graph, start, destination, jam) {
     const distance=new Float64Array(graph.length).fill(Infinity);
     const previous=new Int32Array(graph.length).fill(-1);
-    const queue=[[0,start]];
+    const queue=routeQueue();
+    queue.push(start,0);
     distance[start]=0;
     while (queue.length) {
-      queue.sort((a,b)=>b[0]-a[0]);
-      const [cost,node]=queue.pop();
+      const {cost,node}=queue.pop();
       if (cost!==distance[node]) continue;
       if (node===destination) break;
       for (const edge of graph[node]) {
@@ -24,7 +59,7 @@ window.Traffic = (() => {
         if (estimate>=distance[edge.to]) continue;
         distance[edge.to]=estimate;
         previous[edge.to]=node;
-        queue.push([estimate,edge.to]);
+        queue.push(edge.to,estimate);
       }
     }
     return {distance,previous};
