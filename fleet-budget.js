@@ -10,6 +10,7 @@ window.FleetBudget = (() => {
   const EXTRA_COST_PER_HOUR=54;
   const REVISION_COST=180;
   const REVISION_TIME=24;
+  const TOW_COST=Math.round(REVISION_COST*1.2);
   const WEAR_PER_KM=12;
 
   function newThreshold(game) {
@@ -27,6 +28,11 @@ window.FleetBudget = (() => {
   function prepare(game) {
     game.breakdown ??= null;
     game.garage ??= null;
+    game.garageQueue ??= [];
+    if (game.garage?.readyAt===null) {
+      game.garageQueue.unshift(game.garage.truck);
+      game.garage=null;
+    }
     game.maintenanceSeed ??= Math.floor(Math.random()*4294967296);
     for (const truck of game.trucks) prepareTruck(game,truck);
   }
@@ -36,15 +42,15 @@ window.FleetBudget = (() => {
   }
 
   function isStopped(game,truck) {
-    return Boolean(game.breakdown && game.trucks[game.breakdown.truck]===truck);
+    return Boolean(truck.awaitingRepair || game.trucks[game.breakdown?.truck]===truck);
   }
 
   function hasRevision(game,truck) {
-    return Boolean(game.garage && game.trucks[game.garage.truck]===truck);
+    return inGarage(game,truck) || game.garageQueue.includes(game.trucks.indexOf(truck));
   }
 
   function inGarage(game,truck) {
-    return hasRevision(game,truck) && game.garage.readyAt!==null;
+    return game.trucks[game.garage?.truck]===truck;
   }
 
   function riskRate(condition) {
@@ -65,7 +71,7 @@ window.FleetBudget = (() => {
     if (game.breakdown || truck.breakdownRisk<truck.failureThreshold) return null;
     const index=game.trucks.indexOf(truck);
     if (index<0) return null;
-    game.breakdown={truck:index,readyAt:game.time+WORKSHOP_WAIT};
+    game.breakdown={truck:index,readyAt:null};
     return index;
   }
 
@@ -87,19 +93,85 @@ window.FleetBudget = (() => {
     return index;
   }
 
+  function towPrice(game) {
+    return game.garageQueue.includes(game.breakdown?.truck) ? TOW_COST-REVISION_COST : TOW_COST;
+  }
+
   function finishWaitingRepair(game) {
-    if (!game.breakdown || game.time<game.breakdown.readyAt) return null;
-    return finishRepair(game);
+    const incident=game.breakdown;
+    if (!incident || incident.tow) return null;
+    if (game.budget>=towPrice(game)) {
+      incident.readyAt=null;
+      return null;
+    }
+    incident.readyAt ??= game.time+WORKSHOP_WAIT;
+    return game.time>=incident.readyAt ? finishRepair(game) : null;
   }
 
   function repairExpress(game) {
-    if (!game.breakdown || game.budget<EXPRESS_COST || game.happy<=0) return null;
+    if (!game.breakdown || game.breakdown.tow || game.budget<EXPRESS_COST || game.happy<=0) return null;
     return finishRepair(game);
   }
 
+  function startTow(game,map) {
+    const incident=game.breakdown;
+    if (!incident || incident.tow || game.budget<towPrice(game) || game.happy<=0) return false;
+    const truck=game.trucks[incident.truck];
+    const pickup={x:truck.x,y:truck.y};
+    const junction=map.nodes[truck.node];
+    const betweenNodes=Math.hypot(pickup.x-junction.x,pickup.y-junction.y)>.01;
+    const exit=betweenNodes ? truck.route[0] : truck.node;
+    const road=(from,to)=>window.Traffic.findRoute(map.adj,from,to,game.jam);
+    const outward=road(game.depot,truck.node);
+    const inward=road(exit,game.depot);
+    if (!outward || !inward) return false;
+    incident.tow={...map.nodes[game.depot],leg:'out',route:[...outward.map(i=>map.nodes[i]),pickup],
+      inbound:[...(betweenNodes?[map.nodes[exit]]:[]),...inward.map(i=>map.nodes[i])]};
+    incident.readyAt=null;
+    game.garageQueue=game.garageQueue.filter(index=>index!==incident.truck);
+    return true;
+  }
+
+  function advanceTow(game,dt) {
+    const incident=game.breakdown;
+    const tow=incident?.tow;
+    if (!tow) return null;
+    while (tow.route.length && dt>0) {
+      const next=tow.route[0];
+      const distance=Math.hypot(next.x-tow.x,next.y-tow.y);
+      const speed=tow.leg==='out'?23:17;
+      if (distance>dt*speed) {
+        const part=dt*speed/distance;
+        tow.x+=(next.x-tow.x)*part;
+        tow.y+=(next.y-tow.y)*part;
+        return null;
+      }
+      tow.x=next.x;
+      tow.y=next.y;
+      tow.route.shift();
+      dt-=distance/speed;
+    }
+    if (tow.route.length) return null;
+    if (tow.leg==='out') {
+      tow.leg='back';
+      tow.route=tow.inbound;
+      delete tow.inbound;
+      const truck=game.trucks[incident.truck];
+      truck.route=[];
+      truck.target=null;
+      truck.driver=null;
+      return null;
+    }
+    const index=incident.truck;
+    game.breakdown=null;
+    game.trucks[index].awaitingRepair=true;
+    game.garageQueue.push(index);
+    return index;
+  }
+
   function revisionBlock(game,truck) {
-    if (game.garage) return 'La seule place est réservée.';
-    if (isStopped(game,truck)) return 'Dépanne ce camion avant de réserver une révision.';
+    if (hasRevision(game,truck)) return 'Révision déjà prévue.';
+    if (isStopped(game,truck)) return 'Les options de dépannage sont dans Caisse › Achats.';
     if (truck.condition>=99.95) return 'Ce camion est déjà en bon état.';
     if (game.happy<=0 || game.budget<REVISION_COST) return 'Budget insuffisant pour la révision.';
     return '';
@@ -107,13 +179,15 @@ window.FleetBudget = (() => {
 
   function bookRevision(game,index) {
     if (revisionBlock(game,game.trucks[index])) return false;
-    game.garage={truck:index,readyAt:null};
+    game.garageQueue.push(index);
     return true;
   }
 
   function enterGarage(game,truck) {
-    if (!hasRevision(game,truck) || inGarage(game,truck)) return false;
-    game.garage.readyAt=game.time+REVISION_TIME;
+    const index=game.trucks.indexOf(truck);
+    if (game.garage || truck.node!==game.depot || truck.target || !game.garageQueue.includes(index)) return false;
+    game.garageQueue=game.garageQueue.filter(queued=>queued!==index);
+    game.garage={truck:index,readyAt:game.time+REVISION_TIME};
     return true;
   }
 
@@ -122,6 +196,7 @@ window.FleetBudget = (() => {
     const {truck:index}=game.garage;
     const truck=game.trucks[index];
     truck.condition=100;
+    truck.awaitingRepair=false;
     truck.sinceService=0;
     resetBreakdownRisk(game,truck);
     game.garage=null;
@@ -141,7 +216,7 @@ window.FleetBudget = (() => {
     return markers[key];
   }
 
-  return {STARTING_BUDGET,TRUCK_COST,EXPRESS_COST,MAX_TRUCKS,EXTRA_COST_PER_HOUR,REVISION_COST,REVISION_TIME,
+  return {STARTING_BUDGET,TRUCK_COST,EXPRESS_COST,MAX_TRUCKS,EXTRA_COST_PER_HOUR,REVISION_COST,REVISION_TIME,TOW_COST,
     prepare,prepareTruck,canBuy,isStopped,hasRevision,inGarage,riskPerKm,recordMovement,maintenancePerHour,
-    finishWaitingRepair,repairExpress,revisionBlock,bookRevision,enterGarage,finishRevision,marker};
+    finishWaitingRepair,repairExpress,towPrice,startTow,advanceTow,revisionBlock,bookRevision,enterGarage,finishRevision,marker};
 })();

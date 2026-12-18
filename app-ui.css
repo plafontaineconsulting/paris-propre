@@ -286,3 +286,7 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
   color:#583819;font-size:10px;font-weight:850;line-height:1;
 }
 #truckList button[data-staffed=false] {border-left:3px solid #ffd386}
+
+.garage-queue {display:grid;gap:4px;padding-left:22px;margin:6px 0;font-size:13px}
+.garage-queue li::marker {color:#116752;font-weight:750}
+#truckRevisionStatus {margin:5px 0}

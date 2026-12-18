@@ -166,6 +166,14 @@ Sous Chrome, l’essai avec l’ancien module affiche le vrai plan et les deux c
 
 Les essais Chrome à 390 et 500 px ont vérifié le retour depuis une tournée, la reprise de la sauvegarde, le plein et le vidage, ainsi que l’arrêt du mode automatique. L’essai iPhone reste à faire.
 
+## v0.6.4 — File du garage et dépanneuse
+
+Dans **Flotte › État**, chaque camion peut réserver une révision à 180 €. **Garage** affiche le camion dans l’atelier et la file. Les camions roulants poursuivent leur service en attendant leur tour. Le premier camion disponible termine son ramassage et rentre quand une place se libère. La révision dure 48 minutes de jeu.
+
+Dans **Caisse › Achats**, la réparation express à 650 € redémarre immédiatement le camion sur place. À 216 €, la dépanneuse part du dépôt, suit le réseau routier jusqu’au point de panne et ramène le camion. Le plan affiche sa position et peut la suivre. Le camion rejoint la file à son arrivée et reste immobilisé jusqu’à la fin de sa révision. Si celle-ci était déjà payée, seuls les 36 € de remorquage sont débités. Le dépannage gratuit après délai est réservé aux caisses qui ne peuvent pas payer la dépanneuse. Un solde à zéro permet de poursuivre le remorquage déjà payé. La partie s’arrête si les dépenses font passer le solde sous zéro. La file, la position de la dépanneuse et les réparations en cours sont sauvegardées. Une ancienne réservation est reprise sans frais.
+
+Les essais Chrome à 390 et 500 px ont vérifié deux réservations, la collecte pendant l’attente, l’ordre de passage, le trajet jusqu’au point de panne et le retour, le repère sur le plan, les paiements, le dépannage gratuit et la reprise avec une dépanneuse en route. Un essai sur le lien Wi-Fi a confirmé la visibilité des commandes. La mise à jour de la PWA et la reprise d’une réservation de la v0.6.3 ont été vérifiées sur un serveur de test local. Safari sur iPhone reste à essayer.
+
 ## Suite indicative
 
 V0.5 : comparer sur iPhone la lisibilité et la fluidité de la vue rapprochée du carrefour. V0.6 : valider la messagerie et le rythme des événements sur iPhone, puis enrichir les personnages et les situations. V0.7 : extension à Paris entier par zones et simulation agrégée. V0.8 : progression, tutoriel, sauvegarde/export, finition. V0.9 : bêta web et tests iPhone. V1 : publication web puis éventuelle étude Capacitor/iOS. Étapes ajustables en fonction des tests.
