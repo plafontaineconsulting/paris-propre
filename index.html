@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.9.5"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.9.6"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -56,13 +56,14 @@
       </div>
     </div>
     <section id="marketHud" class="market-hud" aria-label="Défi marché" hidden>
-      <div><strong>Marché de Convention</strong><span id="marketCounters"></span></div>
+      <div><strong>Marché de Convention</strong><span id="marketCounters"></span><span id="marketUrgency" hidden></span></div>
       <button id="marketPause" aria-label="Mettre le défi en pause">Pause</button>
       <button id="marketExit">Quitter</button>
     </section>
     <div id="marketControls" class="market-controls" role="group" aria-label="Choisir le camion du défi" hidden>
-      <button id="marketTruck0" type="button" aria-pressed="true"><strong>Camion 1</strong><span id="marketTruckStatus0"></span></button>
-      <button id="marketTruck1" type="button" aria-pressed="false"><strong>Camion 2</strong><span id="marketTruckStatus1"></span></button>
+      <button id="marketTruck0" type="button" aria-pressed="true"><strong>Camion 1</strong><span id="marketTruckStatus0"></span><small id="marketCapacity0"></small></button>
+      <button id="marketTruck1" type="button" aria-pressed="false"><strong>Camion 2</strong><span id="marketTruckStatus1"></span><small id="marketCapacity1"></small></button>
+      <button id="marketDepot" type="button">Au dépôt</button>
     </div>
     <div class="map-quick">
       <div class="dispatch-status">
@@ -306,7 +307,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.5</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.6</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button>
@@ -351,8 +352,10 @@ const sectors=window.Sectors;
 const TRUCK_SPEED=29;
 const CITY_TANK=80;
 const MARKET_SECONDS=90;
+const MARKET_URGENT={name:'Rue Dombasle',nodes:[377],amounts:[91]};
+const MARKET_URGENT_SECONDS=22;
 const MARKET_STREETS=[
-  {name:'Rue de la Convention',nodes:[367,439],amounts:[55,42]},
+  {name:'Rue de la Convention',nodes:[367,439],amounts:[59,40]},
   {name:'Rue Blomet',nodes:[185,179],amounts:[82,47]},
   {name:'Rue de Vaugirard',nodes:[310],amounts:[63]}
 ];
@@ -1869,19 +1872,21 @@ if (overview) drawAreaPins();
 const depot=project(map.nodes[game.depot]);
 circle(depot,12,'#405f69','#fff');
 label('D',depot.x,depot.y+4,12,'white');
-if (!marketSession) hit.push({kind:'depot',x:depot.x,y:depot.y,r:16});
+hit.push({kind:'depot',x:depot.x,y:depot.y,r:16});
 for (const [i,bin] of game.bins.entries()) {
   if (overview) break;
   const point=project(map.nodes[bin.node]);
   if (point.x< -20 || point.x>view.w+20 || point.y< -20 || point.y>view.h+20) continue;
   const challenge=marketSession?.streets;
-  const assignee=challenge?marketSession.orders.indexOf(i):-1;
-  const color=challenge?(bin.amount<.001?'#226c54':'#a7451b'):
+  const assignee=challenge?marketSession.orders.findIndex(queue=>queue.includes(i)):-1;
+  const urgent=challenge && marketSession.urgent?.bin===i && bin.amount>=.001;
+  const color=challenge?(bin.amount<.001?'#226c54':urgent?'#6941a5':'#a7451b'):
     bin.amount>80?'#d75b45':bin.amount>45?'#f3b347':'#2b9471';
   if (assignee>=0 || selectedBin===i || game.binRequests.includes(i)) circle(point,12,'#ffc460','#653619');
   circle(point,9,color,'#fffdf5');
   label(Math.round(bin.amount),point.x,point.y+3,8,!challenge&&bin.amount>45&&bin.amount<=80?'#40342c':'white');
-  if (assignee>=0) label('Camion '+(assignee+1),point.x,point.y-15,9,'#362557');
+  if (urgent) label(assignee>=0?'Urgence · camion '+(assignee+1):'Urgence',point.x,point.y-15,9,'#522a8b');
+  else if (assignee>=0) label('Camion '+(assignee+1),point.x,point.y-15,9,'#362557');
   else if (!challenge && (zoom>=1.8 || selectedBin===i)) label('#'+(i+1),point.x,point.y-13,9,'#362557');
   hit.push({kind:'bin',i,x:point.x,y:point.y,r:13});
 }
@@ -1938,7 +1943,10 @@ function dispatchAt(kind,index) {
   if (kind==='truck') return selectTruck(index);
   if (kind==='area') return focusOnMap(map.paris.areas[index].center,1.05);
   const truck=game.trucks[selected];
-  if (kind==='depot') requestDepot(truck);
+  if (kind==='depot') {
+    if (marketSession?.running) requestMarketDepot();
+    else requestDepot(truck);
+  }
   else if (marketSession?.running) {
     orderMarketBin(index);
   } else showBin(index);
@@ -2511,22 +2519,25 @@ $('landmarkPlan').onclick=()=>{
   $('landmarkPicker').close();
   if (site) focusOnMap(site,1.6);
 };
-function marketScenario() {
-  const bins=[];
-  const base=window.CONVENTION_MAP;
-  const streets=MARKET_STREETS.map(street=>{
-    const nodes=street.nodes;
-    const indexes=nodes.map((node,i)=>{
-      bins.push({node,sector:'convention',amount:street.amounts[i]});
-      return bins.length-1;
-    });
-    const center=centreOf(nodes.map(node=>map.nodes[node]));
-    const radius=Math.max(...nodes.map(node=>dist(map.nodes[node],center)))+58;
-    const edges=base.edges.filter(edge=>edge.name===street.name &&
-      dist(centreOf([map.nodes[edge.a],map.nodes[edge.b]]),center)<radius);
-    return {indexes,edges};
+function addMarketStreet(street,bins) {
+  const indexes=street.nodes.map((node,i)=>{
+    bins.push({node,sector:'convention',amount:street.amounts[i]});
+    return bins.length-1;
   });
-  return {bins,streets};
+  const center=centreOf(street.nodes.map(node=>map.nodes[node]));
+  const radius=Math.max(...street.nodes.map(node=>dist(map.nodes[node],center)))+58;
+  const edges=window.CONVENTION_MAP.edges.filter(edge=>edge.name===street.name &&
+    dist(centreOf([map.nodes[edge.a],map.nodes[edge.b]]),center)<radius);
+  return {indexes,edges};
+}
+
+function addMarketUrgency() {
+  const street=addMarketStreet(MARKET_URGENT,game.bins);
+  marketSession.streets.push(street);
+  marketSession.urgent={bin:street.indexes[0],deadline:Math.min(MARKET_SECONDS,game.time+MARKET_URGENT_SECONDS),
+    collectedAt:null};
+  notice('Urgence rue Dombasle ! Choisis un camion et touche le bac violet.');
+  updateMarket();
 }
 
 function startMarket() {
@@ -2538,8 +2549,9 @@ function startMarket() {
     if (bannerMessage) dismissMailBanner();
     mailQueue=[];
   }
-  const {bins,streets}=marketScenario();
-  Object.assign(marketSession,{streets,orders:[null,null],running:true,finished:false});
+  const bins=[];
+  const streets=MARKET_STREETS.map(street=>addMarketStreet(street,bins));
+  Object.assign(marketSession,{streets,orders:[[],[]],urgent:null,running:true,finished:false});
   $('marketDialog').close();
   document.body.classList.add('market-playing');
   $('marketHud').hidden=false;
@@ -2557,33 +2569,69 @@ function startMarket() {
   speed=1;
   syncSpeed();
   focusOnMap(centreOf(bins.map(bin=>map.nodes[bin.node])),1.55);
-  setText('hint','Choisis un camion, puis touche un bac orange.');
+  setText('hint','Un camion peut prendre deux bacs si leur total tient dans sa benne.');
 }
 
 function sendMarketOrder(index) {
   const truck=game.trucks[index];
-  const bin=marketSession.orders[index];
-  if (bin===null || truck.target) return;
-  if (game.bins[bin].amount<.001) {
-    marketSession.orders[index]=null;
-    return;
-  }
+  if (truck.target) return;
+  if (truck.returnRequested && assign(truck,'depot',0,true)) return;
+  const queue=marketSession.orders[index];
+  const bin=queue[0];
+  if (bin===undefined) return;
   if (assign(truck,'bin',bin,true)) return;
-  // Only return to prepare an order that the player has already given.
+  // A full truck can return to prepare an order that was already given.
   if ((truck.node!==game.depot || truck.load>0 || truck.fuel<tankCapacity()-.01) &&
       assign(truck,'depot',0,true)) return;
-  marketSession.orders[index]=null;
+  queue.shift();
   notice('Camion '+(index+1)+' · choisis un autre bac.');
+}
+
+function requestMarketDepot() {
+  const truck=game.trucks[selected];
+  if (!marketSession?.running || truck.returnRequested || truck.target?.kind==='depot') return;
+  truck.returnRequested=true;
+  if (truck.target) notice('Retour au dépôt après ce bac.');
+  else sendMarketOrder(selected);
+  updateMarket();
+}
+
+function marketCapacity(truck,queue) {
+  const onboard=truck.target?.kind==='depot'?0:truck.load;
+  return 100-onboard-queue.reduce((sum,id)=>sum+game.bins[id].amount,0);
 }
 
 function orderMarketBin(bin) {
   if (game.bins[bin].amount<.001) return;
-  const assigned=marketSession.orders.indexOf(bin);
+  const assigned=marketSession.orders.findIndex(queue=>queue.includes(bin));
   if (assigned!==-1) return notice('Ce bac est confié au camion '+(assigned+1)+'.');
-  if (marketSession.orders[selected]!==null) {
-    return notice('Camion '+(selected+1)+' occupé. Choisis l’autre camion ou attends sa collecte.');
+  const truck=game.trucks[selected];
+  const queue=marketSession.orders[selected];
+  if (bin===marketSession.urgent?.bin && queue.length) {
+    if (truck.target?.kind==='bin') {
+      const plan=collectionPlan(truck,bin,true);
+      if (plan.route) {
+        queue.unshift(bin);
+        const returnRequested=truck.returnRequested;
+        startCollection(truck,bin,plan.route,true);
+        truck.returnRequested=returnRequested;
+        notice('Urgence d’abord, puis reprise du premier bac.');
+      } else {
+        queue.splice(1,0,bin);
+        notice('Urgence programmée après le bac en cours et le dépôt si nécessaire.');
+      }
+    } else {
+      queue.unshift(bin);
+      notice('Cap sur l’urgence après le dépôt.');
+    }
+  } else {
+    if (queue.length>=2) return notice('Camion '+(selected+1)+' · deux bacs déjà prévus.');
+    const capacity=marketCapacity(truck,queue);
+    if (queue.length && game.bins[bin].amount>capacity+.001) {
+      return notice('Ce bac prend '+Math.ceil(game.bins[bin].amount)+' % : il restera '+Math.max(0,Math.floor(capacity))+' % dans cette benne.');
+    }
+    queue.push(bin);
   }
-  marketSession.orders[selected]=bin;
   sendMarketOrder(selected);
   updateMarket();
 }
@@ -2599,41 +2647,69 @@ function marketStreetClean(street) {
 function tickMarket(dt) {
   const step=Math.min(dt,MARKET_SECONDS-game.time);
   game.time+=step;
+  const allBusy=game.trucks.every(truck=>truck.target?.kind==='bin');
+  if (!marketSession.urgent && ((game.time>=1 && allBusy) || game.time>=25)) addMarketUrgency();
   game.trucks.forEach((truck,index)=>{
     sendMarketOrder(index);
     advanceTruck(truck,step);
-    const bin=marketSession.orders[index];
-    if (bin!==null && game.bins[bin].amount<.001) {
-      marketSession.orders[index]=null;
-      notice('Camion '+(index+1)+' disponible.');
+    const queue=marketSession.orders[index];
+    const bin=queue[0];
+    if (bin!==undefined && game.bins[bin].amount<.001) {
+      queue.shift();
+      if (bin===marketSession.urgent?.bin) marketSession.urgent.collectedAt=game.time;
+      if (!queue.length && !truck.returnRequested) notice('Camion '+(index+1)+' disponible.');
     }
   });
   const done=marketProgress();
+  if (!marketSession.urgent && done===game.bins.length) {
+    addMarketUrgency();
+    return;
+  }
   if (done===game.bins.length || game.time>=MARKET_SECONDS) {
     marketSession.running=false;
     marketSession.finished=true;
     speed=0;
     syncSpeed();
     setText('marketResult',(done===game.bins.length?'Marché nettoyé ! ':'Temps écoulé. ')+
-      done+'/'+game.bins.length+' bacs vidés en '+Math.ceil(game.time)+' s.');
+      done+'/'+game.bins.length+' bacs vidés en '+Math.ceil(game.time)+' s. '+marketUrgencyText());
     updateMarket();
     $('marketDialog').showModal();
   }
 }
 
+function marketUrgencyText() {
+  const urgent=marketSession.urgent;
+  if (!urgent) return '';
+  if (urgent.collectedAt!==null) {
+    return urgent.collectedAt<=urgent.deadline?'Urgence traitée à temps.':'Urgence traitée hors délai.';
+  }
+  if (game.time>=urgent.deadline) return 'Urgence hors délai · bac à vider';
+  return 'Urgence · '+Math.ceil(urgent.deadline-game.time)+' s · bac violet';
+}
+
 function updateMarket() {
   if (!marketSession.running && !marketSession.finished) return;
   const clean=marketSession.streets.filter(marketStreetClean).length;
-  setText('marketCounters',marketProgress()+'/'+game.bins.length+' bacs · '+clean+'/3 rues · '+Math.ceil(MARKET_SECONDS-game.time)+' s');
+  setText('marketCounters',marketProgress()+'/'+game.bins.length+' bacs · '+clean+'/'+marketSession.streets.length+
+    ' rues · '+Math.ceil(MARKET_SECONDS-game.time)+' s');
+  $('marketUrgency').hidden=!marketSession.urgent;
+  setText('marketUrgency',marketUrgencyText());
   setText('marketPause',speed?'Pause':'Reprendre');
   $('marketPause').disabled=marketSession.finished;
   $('marketPause').setAttribute('aria-label',speed?'Mettre le défi en pause':'Reprendre le défi');
+  const chosen=game.trucks[selected];
+  $('marketDepot').disabled=marketSession.finished || chosen.returnRequested || chosen.target?.kind==='depot' ||
+    (!chosen.target && chosen.node===game.depot && chosen.load===0 && chosen.fuel>=tankCapacity()-.01);
   game.trucks.forEach((truck,index)=>{
-    const bin=marketSession.orders[index];
+    const queue=marketSession.orders[index], bin=queue[0];
     $('marketTruck'+index).setAttribute('aria-pressed',String(index===selected));
-    setText('marketTruckStatus'+index,bin===null?
-      'Disponible · '+(100-Math.round(truck.load))+' % libres':
-      truck.target?.kind==='depot'?'Dépôt, puis bac '+(bin+1):'En route · bac '+(bin+1));
+    const next=queue[1]===undefined?'':' → '+(queue[1]+1);
+    setText('marketTruckStatus'+index,truck.target?.kind==='depot'||truck.returnRequested?
+      (bin===undefined?'Retour au dépôt':truck.target?.kind==='depot'?'Dépôt, puis bac '+(bin+1)+next:'Bac '+(bin+1)+', puis dépôt'):
+      bin===undefined?'Disponible':
+      bin===marketSession.urgent?.bin?'Vers l’urgence'+(next?' · puis '+(queue[1]+1):''):'Bac '+(bin+1)+next);
+    const space=marketCapacity(truck,queue);
+    setText('marketCapacity'+index,space<0?'Dépôt à prévoir':Math.floor(space+.001)+' % libres'+(queue.length?' après collecte':''));
   });
 }
 
@@ -2651,7 +2727,7 @@ function drawMarketStreets() {
     ctx.strokeStyle='#fff9ea';
     ctx.stroke();
     ctx.lineWidth=Math.max(5,view.k*9);
-    ctx.strokeStyle=clean?'#21936b':'#e68136';
+    ctx.strokeStyle=clean?'#21936b':street.indexes.includes(marketSession.urgent?.bin)?'#885cb9':'#e68136';
     ctx.stroke();
   }
 }
@@ -2678,6 +2754,7 @@ $('openMarket').onclick=startMarket;
 $('marketReplay').onclick=startMarket;
 $('marketTruck0').onclick=()=>selectTruck(0);
 $('marketTruck1').onclick=()=>selectTruck(1);
+$('marketDepot').onclick=requestMarketDepot;
 $('closeMarket').onclick=leaveMarket;
 $('marketBack').onclick=leaveMarket;
 $('marketExit').onclick=leaveMarket;

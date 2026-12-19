@@ -307,6 +307,14 @@ Le défi s’ouvre directement avec deux camions au dépôt, cinq bacs et 90 sec
 
 Les essais Chrome à 320 et 390 px ont confirmé le lancement direct, l’attente des ordres au dépôt, l’affectation aux deux camions, la protection contre les doublons, le passage au vert des trois rues, l’échéance, le rejeu et la reprise de la partie principale. Le lien Wi-Fi et le mode hors ligne ont été vérifiés. Safari sur iPhone physique reste à essayer.
 
+## v0.9.6 — Urgence au marché et capacité des bennes
+
+Un sixième bac, rue Dombasle, apparaît quand les deux camions sont en cours de collecte. Un déclenchement de secours existe au bout de 25 secondes ou lorsque les cinq premiers bacs ont déjà été vidés. Le bac violet est à vider en 22 secondes. Le score distingue l’urgence traitée à temps de celle traitée hors délai. Si le camion choisi peut absorber cette collecte, il se détourne après le tronçon engagé et reprend les arrêts prévus ensuite. Quand la priorité exige de vider la benne au préalable, elle est placée avant les autres arrêts à partir de la fin de la collecte en cours.
+
+Le bouton **Au dépôt** commande un retour immédiat pour un camion disponible et un retour après le bac engagé pour un camion en tournée. Le défi accepte deux ordres ordinaires par camion tant que la charge cumulée tient dans la benne. Le calcul déduit le chargement actuel et les volumes déjà réservés. Deux bacs de 59 % et 40 % illustrent la possibilité de partir avec un total de 99 % et 1 % libre.
+
+Les essais Chrome à 320 et 390 px ont vérifié l’apparition du bac pendant deux trajets simultanés, le détour et la reprise, le respect du délai, les retours du camion libre et du camion occupé, ainsi que le passage au dépôt quand l’urgence ne tient pas dans la benne. Le trajet 59 % + 40 % a été exécuté sans passage au dépôt et une combinaison trop lourde a été refusée. Le mode hors ligne, l’adresse Wi-Fi et le retour à la partie ont passé les essais. L’essai Safari sur iPhone physique reste à faire.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.
