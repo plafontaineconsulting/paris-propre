@@ -317,18 +317,6 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 .bin-panel .actions button {flex:1;padding-inline:5px}
 #binSearch {min-width:0;flex:1;padding:7px;border:1px solid #c1afcf;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
 
-.sector-truck {display:flex;gap:6px;margin-bottom:8px}
-#sectorTruck {flex:1;min-width:0;border:1px solid #c1afcf;border-radius:10px;padding:7px;
-  background:#fff;color:var(--ink);font:inherit}
-.sector-cards {display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.sector-card {margin:0;border-top:4px solid #8362c3}
-.sector-card[data-priority=true] {border-top-color:#bd5a28;background:#fff2df}
-.sector-heading {display:flex;align-items:center;justify-content:space-between;gap:5px}
-.sector-heading h3 {margin:0}
-.sector-heading [data-priority] {font-size:11px;font-weight:750;color:#733319;
-  background:#ffdca8;border-radius:12px;padding:3px 7px}
-.sector-card [data-demand] {font-weight:750}
-.sector-card .actions {margin-top:7px}
 @media(max-width:520px) {
   .app-nav button {padding:3px 2px}
   .app-nav .icon-label {display:flex;flex-direction:column;gap:1px}
@@ -351,96 +339,69 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
   @keyframes mail-slide {from {transform:translate(-50%,-115%);opacity:0}to {transform:translate(-50%,0);opacity:1}}
 }
 
-@media(max-height:640px) {
-  .sector-manager .page-title {margin-bottom:4px}
-  .sector-truck {margin-bottom:4px}
-  .sector-cards {gap:4px}
-  .sector-card {padding:6px 8px}
-  .sector-card .actions {margin-top:4px}
+.district-panel {display:grid;gap:7px;margin:0 0 7px;border-top:4px solid #7955b9}
+.district-panel label,#assignmentForm label {font-weight:750;font-size:.81rem}
+.district-panel p,.district-expansion p {margin:0;font-size:.78rem}
+.district-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.district-stats div {display:grid;gap:1px;padding:5px 8px;border-radius:10px;background:#eee7fa}
+.district-stats strong {font-size:1.26rem;color:#44346a}
+.district-stats span {font-size:.72rem}
+#districtFleet {color:#524268}
+#districtAdvice {border-radius:8px;background:#e1f3eb;padding:6px 8px;color:#23483c}
+#districtUrgent[data-urgent=true] {color:#a44925}
+.district-priority {width:100%;margin-bottom:6px;background:#ffedcd;color:#743917;text-align:left}
+#cityService {margin:4px 0}
+#cityService button,.district-panel .actions button {flex:1}
+.district-expansion {margin-top:5px;padding-block:7px}
+.district-expansion summary {cursor:pointer;font-weight:750}
+.district-expansion .actions {margin:6px 0}
+#districtChoice,#sectorTruck,#assignmentArea,#landmarkChoice {
+  width:100%;min-height:44px;padding:.42rem .65rem;font:inherit;color:inherit;
+  border:1px solid #cdbfe8;border-radius:.75rem;background:#fbf8ff;
 }
-
-.sector-advice {display:grid;gap:6px;margin-bottom:8px;padding:10px 11px;border-radius:15px;
-  background:#e9f5ed;border:1px solid #b8d7c6;color:#233f36}
-.sector-advice[data-state=waiting] {background:#fff1df;border-color:#e4c49b;color:#583b24}
-.sector-advice[data-state=quiet] {background:#f1eafb;border-color:var(--line);color:var(--ink)}
-.advice-status {display:block;font-size:11px;font-weight:800}
-.advice-head h3 {margin:2px 0 0;font-size:18px}
-.sector-advice > p {margin:0;font-size:12px}
-.sector-advice > p:empty {display:none}
-.sector-impact {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}
-.sector-impact > div {background:#fff9;border:1px solid #b8d7c6;border-radius:8px;padding:4px 7px}
-.sector-impact dt {font-size:11px;font-weight:750}
-.sector-impact dd {margin:2px 0 0;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
-.sector-impact dd[data-change="-1"] {color:#853819}
-.sector-impact dd[data-change="1"] {color:#12624b}
-#sendRelief {justify-self:stretch}
-.sector-heading button {min-width:44px;margin-left:auto;background:transparent;color:#4b3481;padding:3px 6px}
-.sector-card p {margin:2px 0}
-#sectorPicker {width:min(390px,calc(100% - 24px));padding:12px;border:1px solid #c9b5ed;
-  border-radius:17px;color:var(--ink);background:var(--cream);box-shadow:0 12px 32px #211a4a50}
+#sectorPicker {
+  width:min(390px,calc(100% - 24px));padding:12px;border:1px solid #c9b5ed;
+  border-radius:17px;color:var(--ink);background:var(--cream);box-shadow:0 12px 32px #211a4a50
+}
 #sectorPicker:not([open]) {display:none}
 #sectorPicker::backdrop {background:#211a4a80}
-#sectorPicker .actions {margin-top:7px}
+#assignmentForm {display:grid;gap:7px}
+#assignmentForm .page-title {margin:0}
+#assignmentForm .page-title h3 {margin:0}
 #closeSectorPicker {min-width:44px}
+.assignment-preview {display:grid;gap:4px;background:#f1eafb;border-radius:10px;padding:8px}
+.assignment-preview p {margin:0;font-size:.81rem}
+#assignmentImpact {color:#793a20}
+#assignmentConfirm {width:100%;min-height:44px}
 @media(max-height:640px) {
-  .sector-advice {padding:7px 8px;gap:4px;margin-bottom:5px}
-  .sector-heading h3 {font-size:15px}
-  .sector-heading [data-priority] {font-size:10px}
+  .sector-manager .page-title {margin-bottom:4px}
+  .district-panel {padding:7px;gap:5px}
+  .district-panel .actions button,#cityService button {padding:5px 6px}
 }
-
-@media(max-width:520px) {
-  .sector-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 3px}
-  .sector-heading h3 {grid-column:1;grid-row:1;align-self:center;font-size:14px}
-  .sector-heading [data-priority] {grid-column:1/-1;grid-row:2;justify-self:start}
-  .sector-heading button {grid-column:2;grid-row:1}
-  .sector-card [data-demand] {font-size:12px}
-}
-
-.three-sectors .sector-cards {grid-template-columns:repeat(3,minmax(0,1fr))}
-.three-sectors .sector-impact {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-@media(max-width:520px) {
-  .three-sectors .sector-heading {display:flex;align-items:flex-start;flex-direction:column;gap:2px}
-  .three-sectors .sector-heading h3 {align-self:flex-start;overflow-wrap:anywhere}
-  .three-sectors .sector-heading button {margin-left:0;padding:2px 6px}
-  .three-sectors .sector-card {padding:5px}
-  .three-sectors .sector-card .primary {padding-inline:3px}
-  .three-sectors .sector-impact > div {padding-inline:4px}
-}
-
-@media(max-width:350px) {
-  .three-sectors .sector-cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-  .three-sectors [data-sector=brassens] {grid-column:1/-1}
-  .three-sectors .sector-card {position:relative;padding:4px 50px 4px 7px;border-top-width:2px;min-height:48px}
-  .three-sectors .sector-heading {display:flex;flex-direction:row;align-items:center;gap:5px;flex-wrap:wrap}
-  .three-sectors .sector-heading h3 {align-self:center;font-size:13px}
-  .three-sectors .sector-heading button {position:absolute;right:3px;top:3px}
-  .three-sectors .sector-card p {margin:1px 0;font-size:11px;line-height:1.15}
-  .three-sectors .sector-card [data-demand],.three-sectors .sector-card [data-coverage] {display:inline}
-  .three-sectors .sector-card [data-coverage]::before {content:" · "}
-  .three-sectors .advice-head h3 {font-size:16px}
-  #sectorsPage.three-sectors {padding-block:2px}
-  .three-sectors .sector-advice {margin-bottom:3px;padding-block:5px}
-  .three-sectors .sector-card {margin:0;min-height:44px}
-  .three-sectors .sector-card button[data-sector-map] {top:0}
-  .three-sectors .sector-impact > div {padding-block:3px}
-  .three-sectors .sector-impact dd {font-size:10px;white-space:nowrap}
-}
-
-.city-service { display:grid; gap:.55rem; }
-.city-service p { margin:.3rem 0; }
-#cityArea, #cityAssignmentArea, #landmarkChoice {
-  width:100%;
-  min-height:44px;
-  margin:.25rem 0;
-  padding:.45rem .7rem;
-  font:inherit;
-  color:inherit;
-  border:1px solid #cdbfe8;
-  border-radius:.8rem;
-  background:#fbf8ff;
-}
-#cityAssignmentArea { width:auto; min-width:0; flex:1; }
-.full-city .sector-cards { display:none; }
-.full-city #sectorPicker [data-sector-assign] { display:none; }
 
 #mapCredit a { color:inherit; }
+
+.map-toolbar .market-entry {margin-left:auto;background:#ffedc9;color:#653514;order:1}
+#marketDialog {
+  width:min(390px,calc(100% - 24px));padding:14px;border:1px solid #e8ba8d;
+  border-radius:18px;background:var(--cream);color:var(--ink);box-shadow:0 12px 32px #211a4a50
+}
+#marketDialog::backdrop {background:#211a4a80}
+#marketDialog p {margin:8px 0;font-size:.86rem}
+#marketDialog .page-title {margin:0}
+#marketResult {padding:8px;border-radius:9px;background:#dff5e8;color:#255744}
+.market-choices {display:grid;gap:6px;margin:9px 0}
+.market-choices button {display:grid;gap:2px;text-align:left;background:#f8e4d3;color:#623616}
+.market-choices button:first-child {background:#dff5e8;color:#225544}
+.market-choices span {font-weight:550;font-size:.76rem}
+.market-hud {
+  position:absolute;z-index:5;top:8px;left:8px;right:8px;display:flex;align-items:center;gap:5px;
+  padding:5px 6px;background:#fff3dc;color:#52331b;border-radius:13px;
+}
+.market-hud div {min-width:0;flex:1}
+.market-hud strong,.market-hud span {display:block;font-size:.72rem}
+.market-hud button {min-height:44px;padding-inline:7px}
+.market-playing .map-workspace {position:relative}
+.market-playing .app-nav,.market-playing .command-header .header-actions,.market-playing .command-header .stats,
+.market-playing .map-toolbar,.market-playing .map-meta,.market-playing #dispatchSector,
+.market-playing #staffShortcut,.market-solo #auto {display:none!important}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.9.2"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.9.4"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -25,6 +25,7 @@
       <canvas id="plan-background" aria-hidden="true"></canvas>
       <canvas id="map" aria-label="Carte interactive du jeu"></canvas>
       <div class="map-toolbar">
+        <button id="openMarket" class="market-entry" aria-haspopup="dialog" hidden>🧺 Défi marché</button>
         <button data-open-page="search" aria-label="Chercher une poubelle" title="Chercher une poubelle"><span class="p2-icon i-search" aria-hidden="true"></span></button>
       </div>
       <div class="map-meta"><div class="tag" id="mode">Quartier fictif · démo</div><div class="tag"><span id="collected"></span> collectées</div><div class="tag work-stop" id="workStopTag" hidden></div></div>
@@ -54,6 +55,11 @@
         <button id="skipIntro">Jouer</button>
       </div>
     </div>
+    <section id="marketHud" class="market-hud" aria-label="Défi marché" hidden>
+      <div><strong>Marché de Convention</strong><span id="marketCounters"></span></div>
+      <button id="marketPause" aria-label="Mettre le défi en pause">Pause</button>
+      <button id="marketExit">Quitter</button>
+    </section>
     <div class="map-quick">
       <div class="dispatch-status">
         <div class="dispatch-truck"><strong id="quickTruck">Camion 1</strong>
@@ -61,7 +67,7 @@
         <button id="staffShortcut" data-open-page="staff"></button>
       </div>
       <div id="dispatchSector" class="dispatch-sector" hidden>
-        <button id="truckSector" data-open-page="sectors"></button><span id="truckSectorRoute" hidden></span>
+        <button id="truckSector" aria-haspopup="dialog"></button><span id="truckSectorRoute" hidden></span>
       </div>
       <div class="dispatch-controls">
         <div id="tourTrucks" role="group" aria-label="Camions de la tournée"></div>
@@ -74,80 +80,77 @@
 
   <section id="sectorsPage" class="workspace manage-workspace" data-page="sectors" hidden aria-labelledby="sectorsTitle">
     <div class="manager sector-manager">
-      <div class="page-title">
-        <h2 id="sectorsTitle">Secteurs</h2>
-        <button id="openSectorPicker">Affectations</button>
-      </div>
-      <section id="cityService" class="panel city-service" hidden>
-        <div class="actions"><button id="wholeCityPlan">Vue d’ensemble</button><button id="openLandmarks">Repères sur le plan</button></div>
-        <div id="cityOpening">
-          <p>Les huit quartiers du 15ᵉ et du 7ᵉ en une fois. 2 400 € d’aide · réservoirs élargis à 80 L.</p>
-          <button id="openCityService" class="primary">Ouvrir les deux arrondissements</button>
+      <div class="page-title"><h2 id="sectorsTitle">Quartiers</h2></div>
+      <section class="panel district-panel" aria-label="Collecte par quartier">
+        <label for="districtChoice">Quartier à gérer</label>
+        <select id="districtChoice"></select>
+        <div class="district-stats">
+          <div><strong id="districtUrgent"></strong><span>Bacs à 80 % ou plus</span></div>
+          <div><strong id="districtStaffed"></strong><span>Camions en service</span></div>
         </div>
-        <div id="cityDistricts" hidden>
-          <select id="cityArea" aria-label="Quartier du 15ᵉ ou du 7ᵉ"></select>
-          <p id="cityAreaStatus" class="muted"></p>
-          <div class="actions"><button id="cityAreaPlan">Voir le plan</button><button id="cityAreaAssign" class="primary">Affecter</button></div>
+        <p id="districtFleet"></p>
+        <p id="districtAdvice"></p>
+        <div class="actions">
+          <button id="districtPlan">Voir le plan</button>
+          <button id="districtAssign" class="primary" aria-haspopup="dialog">Choisir un camion</button>
         </div>
       </section>
+      <button id="districtPriority" class="district-priority" hidden></button>
+      <div id="cityService" class="actions" hidden>
+        <button id="wholeCityPlan">Vue d’ensemble</button>
+        <button id="openLandmarks">Repères sur le plan</button>
+      </div>
+      <details id="sectorExpansion" class="panel district-expansion" hidden>
+        <summary>Étendre la collecte</summary>
+        <p id="sectorGoal" class="muted" hidden></p>
+        <div class="actions">
+          <button id="openCityService" class="primary" hidden>Ouvrir le 15ᵉ et le 7ᵉ</button>
+          <button id="openLecourbe" hidden>Ouvrir Lecourbe</button>
+          <button id="openBrassens" hidden>Ouvrir Georges-Brassens</button>
+        </div>
+        <p id="cityOpening" class="muted" hidden>Huit quartiers, un dépôt · 2 400 € d’aide · réservoirs de 80 L.</p>
+      </details>
       <dialog id="landmarkPicker" aria-labelledby="landmarkTitle">
         <div class="page-title"><h3 id="landmarkTitle">Repères de Paris</h3><button id="closeLandmarks" aria-label="Fermer">×</button></div>
         <select id="landmarkChoice" aria-label="Monument"></select>
         <div class="actions"><button id="landmarkPlan" class="primary">Afficher</button></div>
       </dialog>
-      <section id="sectorAdvice" class="sector-advice" aria-labelledby="sectorAdviceTitle" hidden>
-        <div class="advice-head"><span id="sectorAdviceStatus" class="advice-status"></span><h3 id="sectorAdviceTitle"></h3></div>
-        <p id="sectorAdviceTiming"></p>
-        <dl id="sectorImpact" class="sector-impact" aria-label="Camions en service après affectation" hidden>
-          <div><dt>Convention</dt><dd id="impactConvention"></dd></div>
-          <div><dt>Lecourbe</dt><dd id="impactLecourbe"></dd></div>
-          <div hidden><dt>Brassens</dt><dd id="impactBrassens"></dd></div>
-        </dl>
-        <p id="cityImpact" class="muted" hidden></p>
-        <button class="primary" id="sendRelief" hidden>Confirmer le renfort</button>
-      </section>
-      <dialog id="sectorPicker" aria-labelledby="sectorPickerTitle">
-        <div class="page-title"><h3 id="sectorPickerTitle">Affecter un camion</h3><button id="closeSectorPicker" aria-label="Fermer">×</button></div>
-        <div class="sector-truck"><select id="sectorTruck" aria-label="Camion à affecter"></select></div>
-        <p class="muted">Le camion termine son trajet avant de changer.</p>
-        <div class="actions">
-          <button data-sector-assign="convention">Convention</button>
-          <button data-sector-assign="lecourbe" id="pickLecourbe">Lecourbe</button>
-          <button data-sector-assign="brassens" id="pickBrassens" hidden>Georges-Brassens</button>
-          <button id="clearSector" hidden>Toute la carte</button>
-        </div>
-        <div id="cityAssignment" class="actions" hidden>
-          <select id="cityAssignmentArea" aria-label="Quartier à affecter"></select>
-          <button id="cityAssignmentConfirm" class="primary">Affecter</button>
-        </div>
-      </dialog>
-      <div class="sector-cards">
-        <section class="panel sector-card" data-sector="convention" aria-labelledby="conventionTitle">
-          <div class="sector-heading"><h3 id="conventionTitle">Convention</h3><span data-priority hidden>Prioritaire</span><button data-sector-map aria-label="Voir le plan de Convention">Plan</button></div>
-          <p data-demand></p><p class="muted" data-coverage></p>
-        </section>
-        <section class="panel sector-card" data-sector="lecourbe" aria-labelledby="lecourbeTitle">
-          <div class="sector-heading"><h3 id="lecourbeTitle">Lecourbe</h3><span data-priority hidden>Prioritaire</span><button data-sector-map aria-label="Voir le plan de Lecourbe">Plan</button></div>
-          <div id="lecourbeOffer">
-            <p>La mairie verse 240 € après le vidage de 5 bacs différents.</p>
-            <div class="actions"><button id="openLecourbe" class="primary">Ouvrir Lecourbe</button></div>
-          </div>
-          <div id="lecourbeService" hidden>
-            <p data-demand></p><p class="muted" data-coverage></p>
-            <p id="sectorGoal" class="muted"></p>
-          </div>
-        </section>
-        <section class="panel sector-card" data-sector="brassens" aria-labelledby="brassensTitle" hidden>
-          <div class="sector-heading"><h3 id="brassensTitle">Georges-Brassens</h3><span data-priority hidden>Prioritaire</span><button data-sector-map aria-label="Voir le plan de Georges-Brassens">Plan</button></div>
-          <div id="brassensOffer">
-            <p class="muted">Tournées autour du parc depuis le dépôt commun.</p>
-            <button id="openBrassens" class="primary">Ouvrir Brassens</button>
-          </div>
-          <div id="brassensService" hidden><p data-demand></p><p class="muted" data-coverage></p></div>
-        </section>
-      </div>
     </div>
   </section>
+
+  <dialog id="marketDialog" aria-labelledby="marketTitle">
+    <div class="page-title">
+      <h2 id="marketTitle">Marché de Convention</h2>
+      <button id="closeMarket" type="button" aria-label="Fermer">×</button>
+    </div>
+    <p id="marketBrief">Tu as 90 secondes. Une rue passe au vert quand ses bacs du marché sont vides.</p>
+    <p id="marketResult" role="status" hidden></p>
+    <div class="market-choices">
+      <button data-market="duo"><strong>Duo express</strong><span>2 camions en auto · 5 bacs</span></button>
+      <button data-market="solo"><strong>Solo</strong><span>1 camion · tu choisis l’ordre des 5 bacs</span></button>
+      <button data-market="urgent"><strong>L’essentiel</strong><span>1 camion en auto · 3 bacs prioritaires</span></button>
+    </div>
+    <button id="marketBack" type="button" hidden>Retour à la partie</button>
+  </dialog>
+
+  <dialog id="sectorPicker" aria-labelledby="sectorPickerTitle">
+    <form id="assignmentForm">
+      <div class="page-title">
+        <h3 id="sectorPickerTitle">Programmer une tournée</h3>
+        <button id="closeSectorPicker" type="button" aria-label="Fermer">×</button>
+      </div>
+      <label for="sectorTruck">Camion</label>
+      <select id="sectorTruck"></select>
+      <label for="assignmentArea">Prochaine tournée automatique</label>
+      <select id="assignmentArea"></select>
+      <div class="assignment-preview" aria-live="polite">
+        <p id="assignmentCurrent"></p>
+        <p id="assignmentStart"></p>
+        <p id="assignmentImpact" hidden></p>
+      </div>
+      <button id="assignmentConfirm" class="primary" type="submit">Programmer</button>
+    </form>
+  </dialog>
 
   <section class="workspace manage-workspace" data-page="fleet" hidden aria-labelledby="fleetTitle">
     <div class="manager">
@@ -302,7 +305,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.2</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.4</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button>
@@ -314,7 +317,7 @@
 
 <nav class="app-nav" aria-label="Navigation du jeu">
   <button data-open-page="map" aria-current="page"><span class="icon-label"><span class="p2-icon i-route" aria-hidden="true"></span><span>Tournées</span></span></button>
-  <button id="sectorsNav" data-open-page="sectors"><span class="icon-label"><span class="p2-icon i-depot" aria-hidden="true"></span><span>Secteurs</span></span></button>
+  <button id="sectorsNav" data-open-page="sectors"><span class="icon-label"><span class="p2-icon i-depot" aria-hidden="true"></span><span>Quartiers</span></span></button>
   <button data-open-page="fleet"><span class="icon-label"><span class="p2-icon" aria-hidden="true"></span><span>Flotte</span></span></button>
   <button data-open-page="cash"><span class="icon-label"><span class="p2-icon i-coins" aria-hidden="true"></span><span>Caisse</span></span></button>
 </nav>
@@ -323,7 +326,7 @@
   <button id="openMailBanner"><strong id="mailBannerSender"></strong><span id="mailBannerTitle"></span></button>
   <button id="closeMailBanner" aria-label="Fermer la notification">×</button>
 </div>
-<script src="data/convention.js"></script><script src="data/brassens.js?v=0.8"></script><script src="traffic.js?v=0.9.2"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.9"></script><script src="fleet-budget.js?v=0.9"></script><script src="data/paris-network.js?v=0.9.1"></script><script src="data/paris-buildings.js?v=0.9"></script><script src="landmarks.js?v=0.9.1"></script><script src="sectors.js?v=0.9"></script><script src="service-mail.js?v=0.9"></script><script>
+<script src="data/convention.js"></script><script src="data/brassens.js?v=0.8"></script><script src="traffic.js?v=0.9.2"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.9"></script><script src="fleet-budget.js?v=0.9"></script><script src="data/paris-network.js?v=0.9.1"></script><script src="data/paris-buildings.js?v=0.9"></script><script src="landmarks.js?v=0.9.1"></script><script src="sectors.js?v=0.9.3"></script><script src="service-mail.js?v=0.9"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), planContext=canvas.getContext('2d');
 const planBackground=$('plan-background');
@@ -346,6 +349,13 @@ const mail=window.ServiceMail;
 const sectors=window.Sectors;
 const TRUCK_SPEED=29;
 const CITY_TANK=80;
+const MARKET_SECONDS=90;
+const MARKET_STREETS=[
+  {name:'Rue de la Convention',nodes:[367,439],amounts:[96,86]},
+  {name:'Rue Blomet',nodes:[185,179],amounts:[94,85]},
+  {name:'Rue de Vaugirard',nodes:[310],amounts:[92]}
+];
+let marketSession=null;
 let openedMail=null, mailPage=0;
 let mailQueue=[], bannerMessage=null, bannerTimer;
 const preciseMoney=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
@@ -478,18 +488,23 @@ function makeBins(depot,limit,sector=null,existing=[]) {
   return bins;
 }
 
+function makeService(depot,bins,real) {
+  const service={binRequests:[],budget:fleetBudget.STARTING_BUDGET,happy:80,collected:0,time:0,depot,bins,trucks:[],
+    event:'Bienvenue ! Les premières poubelles vous attendent.',logs:[],nextEvent:50,nextJam:16,jam:null,jamCount:0};
+  if (real) service.sectorService={lecourbeOpen:false,brassensOpen:false,emptied:[]};
+  fleetBudget.prepare(service);
+  finance.prepare(service);
+  mail.prepare(service);
+  return service;
+}
+
 function newGame() {
   showBin(null);
   const depot=depotForMap();
   const real=map.kind==='real';
   const bins=makeBins(depot,22,real?'convention':null);
   if (!bins.length) throw Error('Réseau non accessible');
-  game={binRequests:[],budget:fleetBudget.STARTING_BUDGET,happy:80,collected:0,time:0,depot,bins,trucks:[],
-    event:'Bienvenue ! Les premières poubelles vous attendent.',logs:[],nextEvent:50,nextJam:16,jam:null,jamCount:0};
-  if (real) game.sectorService={lecourbeOpen:false,brassensOpen:false,emptied:[]};
-  fleetBudget.prepare(game);
-  finance.prepare(game);
-  mail.prepare(game);
+  game=makeService(depot,bins,real);
   mail.offerExpansion(game);
   resetMailBanner();
   openedMail=null;
@@ -572,7 +587,9 @@ function collectionPlan(truck,index,redirect=false) {
   const block=collectionBlock(truck);
   if (block) return {error:block};
   if (!redirect && (truck.route.length || truck.target)) return {error:'Ce camion est déjà en tournée.'};
-  if (truck.load>=100) return {error:'Camion plein : retour au dépôt.'};
+  if (truck.load>=100 || (marketSession?.running && truck.load>0 && truck.load+game.bins[index].amount>100)) {
+    return {error:'Camion plein : retour au dépôt.'};
+  }
   // Finish the road segment already entered before taking the new route.
   const next=truck.route[0];
   const moving=next!==undefined && dist(truck,map.nodes[truck.node])>.01;
@@ -754,7 +771,7 @@ function auto(truck) {
     const urgent=focus && mail.givesPriority(game,bin,dist(point,focus)<110);
     return {i,bin,score:bin.amount-dist(truck,point)*.09+(urgent?35:0)};
   })
-    .filter(x=>(!truck.sector || x.bin.sector===truck.sector) && x.bin.amount>12 &&
+    .filter(x=>(!truck.sector || x.bin.sector===truck.sector) && x.bin.amount>(marketSession?.running ? .001 : 12) &&
       !game.trucks.some(other=>other!==truck && other.target?.kind==='bin' && other.target.idx===x.i))
     .sort((a,b)=>b.score-a.score);
   for (const choice of choices) {
@@ -837,6 +854,7 @@ function advanceTruck(truck, remaining) {
 
 function tick(dt) {
   if (!speed) return;
+  if (marketSession?.running) return tickMarket(dt);
   dt*=speed;
   const previousTime=game.time;
   game.time+=dt;
@@ -946,7 +964,7 @@ function selectTruck(index) {
 }
 
 function sectorName(id) {
-  return sectors.AREAS.find(area=>area.id===id)?.name ?? 'Toute la carte';
+  return sectors.AREAS.find(area=>area.id===id)?.name ?? 'Tous les quartiers';
 }
 
 function updateTruckPicker(group,ids,detailed) {
@@ -1013,8 +1031,11 @@ function setTruckDrawer(open,restoreFocus=false) {
 
 function updateUI() {
   if (!game) return;
+  $('openMarket').hidden=mode!=='real'||Boolean(marketSession);
+  if (marketSession) updateMarket();
   updateBinPanel();
-  if (game.sectorService && !$('sectorsPage').hidden) updateSectors();
+  if ($('sectorPicker').open) updateAssignment();
+  else if (game.sectorService && !$('sectorsPage').hidden) updateSectors();
   const mapLabel=mode==='demo'?'Quartier fictif · démo':
     game.sectorService?.fullCity?'Paris réel · 15ᵉ et 7ᵉ':
       sectors.isOpen(game,'brassens')?'Paris réel · 3 secteurs':
@@ -1036,10 +1057,12 @@ function updateUI() {
   const name='Camion '+(selected+1);
   $('quickTruck').textContent=name;
   $('dispatchSector').hidden=mode!=='real';
-  $('truckSector').textContent=sectorName(truck.sector)+' · Changer';
-  const destination=truck.target?.kind==='bin'?game.bins[truck.target.idx].sector:null;
-  $('truckSectorRoute').hidden=!destination || destination===truck.sector;
-  if (destination) $('truckSectorRoute').textContent='En route vers '+sectorName(destination);
+  setText('truckSector',truck.auto?'Auto · '+sectorName(truck.sector):'Programmer une tournée');
+  const currentStop=truck.target;
+  const destination=currentStop?.kind==='bin'?game.bins[currentStop.idx]?.sector:null;
+  $('truckSectorRoute').hidden=!currentStop;
+  setText('truckSectorRoute',currentStop?.kind==='depot'?'Retour au dépôt':
+    destination?'En cours · '+sectorName(destination):'Collecte en cours');
   const tone=fleetBudget.marker(game,truck);
   const hasTeam=hasTruckTeam(game,truck);
   const inactive=hasTeam && !crews.active(game,truck) && !truck.target;
@@ -1838,6 +1861,7 @@ function draw(now=performance.now()) {
   const moving=Boolean(pointers.size || followsTow || truckPan || now<wheelPreviewUntil);
   drawPlanBackground(Math.min(dpr,1.5),overview,moving);
   drawTraffic();
+  if (marketSession?.streets) drawMarketStreets();
 game.trucks.forEach((truck, i) => { if (i !== selected) drawTruckRoute(truck, false); });
 drawTruckRoute(game.trucks[selected], true);
 if (overview) drawAreaPins();
@@ -1910,7 +1934,9 @@ function dispatchAt(kind,index) {
   if (kind==='area') return focusOnMap(map.paris.areas[index].center,1.05);
   const truck=game.trucks[selected];
   if (kind==='depot') requestDepot(truck);
-  else showBin(index);
+  else if (marketSession?.running) {
+    if (game.bins[index].amount>=.001) sendBin(index,true);
+  } else showBin(index);
   updateUI();
 }
 
@@ -2239,6 +2265,7 @@ function sectorDeparture(truck,index,bins) {
   if (!crews.active(game,truck)) return {reason:'Équipe hors service.',at:nextTeamTime(index)};
   if (nextGarageTruck()===truck) return {reason:'Révision prévue. Il pourra partir à la sortie du garage.'};
 
+  if (truck.suspendedStops?.length) return {reason:'Après les collectes manuelles déjà demandées.'};
   const node=truck.route[truck.route.length-1]??truck.node;
   const duration=travelSeconds(truck.node,truck,truck.route);
   const distance=routeDistance(truck,truck.route);
@@ -2262,7 +2289,6 @@ function sectorDeparture(truck,index,bins) {
     const instruction=!returning && !truck.auto?' Utilise « Au dépôt » pour le préparer.':'';
     return {reason:reason+instruction,at:route?game.time+duration+travelSeconds(node,map.nodes[node],route):undefined};
   }
-  if (truck.suspendedStops?.length) return {reason:'Collectes manuelles en attente. Il pourra partir après ces arrêts.'};
   if (crews.shiftAt(game.time+duration)>crews.shiftAt(game.time)) {
     return {reason:'Relève avant le départ.',at:nextTeamTime(index,game.time+duration)};
   }
@@ -2270,107 +2296,115 @@ function sectorDeparture(truck,index,bins) {
     delay:duration+travelSeconds(node,map.nodes[node],onward)};
 }
 
-let sectorProposal=null;
-function updateSectorAdvice(reports) {
-  const visible=reports.length>=2;
-  $('sectorAdvice').hidden=!visible;
-  sectorProposal=null;
-  if (!visible) return;
-  const article=$('sectorAdvice');
-  const stop=mail.blocked(game)?game.mail.stop:null;
-  const finished=game.budget<0 || game.happy<=0;
-  const bins=game.bins.filter(bin=>bin.sector===reports[0].id && bin.amount>=80);
-  const advice=stop || finished?null:sectors.reinforcement(game,reports,(truck,index)=>sectorDeparture(truck,index,bins));
-  const ready=advice?.ready;
-  const setText=(id,text)=>{if ($(id).textContent!==text) $(id).textContent=text;};
-  const fullCity=Boolean(game.sectorService.fullCity);
-  $('sectorImpact').hidden=!ready || fullCity;
-  $('cityImpact').hidden=!ready || !fullCity;
-  $('sendRelief').hidden=!ready;
-  if (!advice) {
-    article.dataset.state=stop?'waiting':'quiet';
-    setText('sectorAdviceStatus',stop?'Départs suspendus':'Situation');
-    setText('sectorAdviceTitle',stop?(stop.kind==='grève'?'Grève en cours':'Pause en cours'):
-      finished?'Partie arrêtée':'Aucun bac urgent');
-    setText('sectorAdviceTiming',stop?'Reprise à '+messageTime(stop.until)+'.':'');
-    return;
+let districtRecommendation=null;
+
+function districtOptions(select,includeAnywhere=false,preferred=null) {
+  const available=sectors.AREAS.filter(area=>sectors.isOpen(game,area.id));
+  const key=available.map(area=>area.id).join(',');
+  const previous=preferred??select.value;
+  if (select.dataset.options!==key) {
+    select.dataset.options=key;
+    select.replaceChildren(...(includeAnywhere?[new Option('Tous les quartiers','any')]:[]));
+    for (const [district,label] of [[undefined,'Tournées locales'],[15,'15ᵉ arrondissement'],[7,'7ᵉ arrondissement']]) {
+      const options=available.filter(area=>area.district===district);
+      if (!options.length) continue;
+      const group=document.createElement('optgroup');
+      group.label=label;
+      for (const area of options) group.append(new Option(area.name,area.id));
+      select.append(group);
+    }
   }
-  if (!ready) {
-    article.dataset.state='waiting';
-    const wait=advice.waiting;
-    setText('sectorAdviceStatus','Renfort pour '+sectorName(advice.target.id));
-    setText('sectorAdviceTitle','Aucun camion disponible');
-    setText('sectorAdviceTiming',wait?'Camion '+(wait.index+1)+' · '+wait.reason+
-      (wait.at!=null?' Au plus tôt '+messageTime(wait.at)+'.':''):'Les camions sont déjà affectés à ce secteur.');
-    return;
-  }
-  article.dataset.state='ready';
-  sectorProposal={index:advice.ready.index,area:advice.target.id};
-  setText('sectorAdviceStatus','Renfort conseillé');
-  setText('sectorAdviceTitle','Camion '+(advice.ready.index+1)+' → '+sectorName(advice.target.id));
-  setText('sectorAdviceTiming',advice.ready.reason);
-  if (fullCity) setText('cityImpact',advice.impact.filter(item=>item.before!==item.after)
-    .map(item=>item.name+' '+item.before+' → '+item.after).join(' · ')+' en service');
-  for (const area of sectors.AREAS.slice(0,3)) {
-    const id='impact'+area.id[0].toUpperCase()+area.id.slice(1);
-    const entry=advice.impact.find(item=>item.id===area.id);
-    $(id).parentElement.hidden=!entry;
-    if (!entry) continue;
-    setText(id,entry.before+' → '+entry.after+' en service');
-    $(id).dataset.change=String(Math.sign(entry.after-entry.before));
-  }
+  if ([...select.options].some(option=>option.value===previous)) select.value=previous;
 }
 
 function updateSectors() {
-  const truck=game.trucks[selected];
-  const picker=$('sectorTruck');
-  const labels=game.trucks.map((vehicle,index)=>'Camion '+(index+1)+' · '+sectorName(vehicle.sector));
-  const key=labels.join('|');
-  if (picker.dataset.options!==key) {
-    picker.dataset.options=key;
-    picker.replaceChildren(...labels.map((label,index)=>new Option(label,index)));
-  }
-  picker.value=String(selected);
-  $('clearSector').hidden=!truck.sector;
-  const lecourbeOpen=sectors.isOpen(game,'lecourbe');
-  $('lecourbeOffer').hidden=lecourbeOpen;
-  $('lecourbeService').hidden=!lecourbeOpen;
-  $('pickLecourbe').hidden=!lecourbeOpen;
-  const brassensOpen=sectors.isOpen(game,'brassens');
-  document.querySelector('[data-sector=brassens]').hidden=!map.hasBrassens;
-  $('brassensOffer').hidden=brassensOpen;
-  $('brassensService').hidden=!brassensOpen;
-  $('pickBrassens').hidden=!brassensOpen;
-  $('openBrassens').disabled=!lecourbeOpen;
-  $('openBrassens').textContent=lecourbeOpen?'Ouvrir Brassens':'Après Lecourbe';
-  $('sectorsPage').classList.toggle('three-sectors',map.hasBrassens);
-  const emptied=game.sectorService.emptied.length;
-  $('sectorGoal').textContent=emptied===sectors.GOAL?'Objectif atteint · '+money(sectors.REWARD)+' reçus.':
-    'Mairie · '+emptied+'/'+sectors.GOAL+' bacs vidés.';
-
+  const choice=$('districtChoice');
+  districtOptions(choice);
   const reports=sectors.AREAS.filter(area=>sectors.isOpen(game,area.id))
-    .map(area=>({id:area.id,...sectors.status(game,area.id)}));
-  reports.sort((a,b)=>b.urgent/(b.staffed+1)-a.urgent/(a.staffed+1) || b.fill-a.fill);
-  updateSectorAdvice(reports);
-  updateCityService(reports);
-  for (const report of reports) {
-    const card=document.querySelector('[data-sector="'+report.id+'"]');
-    if (!card) continue;
-    const priority=report===reports[0] && report.urgent>0;
-    card.dataset.priority=String(priority);
-    card.querySelector('[data-priority]').hidden=!priority;
-    const demand=card.querySelector('[data-demand]');
-    const summary=report.urgent+' bac'+(report.urgent===1?' urgent':'s urgents')+' · '+Math.round(report.fill)+' % en moyenne';
-    if (demand.textContent!==summary) demand.textContent=summary;
-    const coverage=card.querySelector('[data-coverage]');
-    const assigned=game.trucks.flatMap((truck,index)=>truck.sector===report.id?[index+1]:[]);
-    const working=assigned.length
-      ? 'Camion'+(assigned.length===1?' ':'s ')+assigned.join(', ')+' · '+report.staffed+' en service'
-      : 'Aucun camion affecté';
-    if (coverage.textContent!==working) coverage.textContent=working;
-    const button=$('sectorPicker').querySelector('[data-sector-assign="'+report.id+'"]');
-    button.disabled=truck.sector===report.id && truck.auto;
-  }
+    .map(area=>({id:area.id,...sectors.status(game,area.id)}))
+    .sort((a,b)=>b.urgent/(b.staffed+1)-a.urgent/(a.staffed+1) || b.fill-a.fill);
+  const report=reports.find(item=>item.id===choice.value);
+  const priority=reports[0];
+  const assigned=game.trucks.flatMap((truck,index)=>truck.sector===report.id&&truck.auto?[index+1]:[]);
+  setText('districtUrgent',String(report.urgent));
+  $('districtUrgent').dataset.urgent=String(report.urgent>0);
+  setText('districtStaffed',String(report.staffed));
+  setText('districtFleet',assigned.length?'Tournées programmées · camion'+(assigned.length===1?' ':'s ')+assigned.join(', '):
+    'Aucune tournée dédiée. Les camions « Tous les quartiers » peuvent aussi y collecter.');
+  const priorityButton=$('districtPriority');
+  priorityButton.hidden=!priority.urgent || priority===report;
+  setText('districtPriority','Priorité · '+sectorName(priority.id)+' · '+priority.urgent+' bac'+(priority.urgent===1?' urgent':'s urgents'));
+  priorityButton.onclick=()=>{
+    choice.value=priority.id;
+    updateSectors();
+  };
+
+  const bins=game.bins.filter(bin=>bin.sector===report.id && bin.amount>=80);
+  const stopped=mail.blocked(game);
+  const advice=stopped || game.happy<=0 || game.budget<0?null:
+    sectors.reinforcement(game,[report,...reports.filter(item=>item!==report)],
+      (truck,index)=>sectorDeparture(truck,index,bins));
+  districtRecommendation=advice?.ready?.index??advice?.waiting?.index??null;
+  const reason=advice?.waiting;
+  setText('districtAdvice',stopped?'Collecte suspendue jusqu’à '+messageTime(game.mail.stop.until)+'.':
+    advice?.ready?'Camion '+(advice.ready.index+1)+' conseillé. '+advice.ready.reason:
+    reason?'Camion '+(reason.index+1)+' · '+departureText(reason):
+    report.urgent?'Les camions sont déjà programmés pour ce quartier.':'');
+  $('districtAdvice').hidden=!$('districtAdvice').textContent;
+
+  const canOpenCity=Boolean(map.paris&&!game.sectorService.fullCity);
+  const lecourbeOpen=sectors.isOpen(game,'lecourbe');
+  const brassensOpen=sectors.isOpen(game,'brassens');
+  $('cityService').hidden=!map.paris;
+  $('sectorExpansion').hidden=!(canOpenCity || !lecourbeOpen || (map.hasBrassens&&!brassensOpen));
+  $('cityOpening').hidden=!canOpenCity;
+  $('openCityService').hidden=!canOpenCity;
+  $('openLecourbe').hidden=lecourbeOpen;
+  $('openBrassens').hidden=!map.hasBrassens || !lecourbeOpen || brassensOpen;
+  const emptied=game.sectorService.emptied.length;
+  $('sectorGoal').hidden=!lecourbeOpen || emptied===sectors.GOAL;
+  setText('sectorGoal','Objectif Lecourbe · '+emptied+'/'+sectors.GOAL+' bacs vidés pour gagner '+money(sectors.REWARD)+'.');
+}
+
+function departureText(departure) {
+  return departure.reason+(departure.at!=null?' Au plus tôt '+messageTime(departure.at)+'.':'');
+}
+
+function openAssignment(index,id) {
+  const truckPicker=$('sectorTruck');
+  truckPicker.replaceChildren(...game.trucks.map((truck,i)=>new Option(
+    'Camion '+(i+1)+' · '+(truck.auto?sectorName(truck.sector):'manuel')+
+      (hasTruckTeam(game,truck)?'':' · sans équipe'),i)));
+  truckPicker.value=String(index);
+  districtOptions($('assignmentArea'),true,id??'any');
+  updateAssignment();
+  $('sectorPicker').showModal();
+}
+
+function updateAssignment() {
+  const index=Number($('sectorTruck').value);
+  const truck=game.trucks[index];
+  const chosen=$('assignmentArea').value;
+  const id=chosen==='any'?null:chosen;
+  const inProgress=truck.target || truck.route.length || truck.suspendedStops?.length;
+  const current=truck.target?.kind==='depot'?'En cours · retour au dépôt.':
+    truck.target?.kind==='bin'?'En cours · collecte à '+sectorName(game.bins[truck.target.idx]?.sector)+'.':
+    'Actuellement · '+(truck.auto?'tournée automatique, '+sectorName(truck.sector):'mode manuel')+'.';
+  setText('assignmentCurrent',current);
+  const candidates=game.bins.filter(bin=>(!id || bin.sector===id) && bin.amount>12);
+  const departure=mail.blocked(game)?{reason:'Collecte suspendue.',at:game.mail.stop.until}:
+    candidates.length?sectorDeparture(truck,index,candidates):{reason:'La tournée attendra des bacs à vider.'};
+  const departureReason=departure.ready && inProgress?'Après les arrêts déjà prévus.':departureText(departure);
+  const alreadyAssigned=truck.auto && (truck.sector??null)===id;
+  setText('assignmentStart',alreadyAssigned?'Cette tournée est déjà programmée.':
+    (departure.ready?'Départ · ':'À prévoir · ')+departureReason);
+  const source=truck.auto && truck.sector && truck.sector!==id?truck.sector:null;
+  const other=source?game.trucks.filter(item=>item!==truck && item.auto && item.sector===source).length:0;
+  $('assignmentImpact').hidden=!source;
+  setText('assignmentImpact',source?(other?sectorName(source)+' gardera '+other+' camion'+(other===1?' dédié.':'s dédiés.'):
+    'Après transfert · 0 camion dédié à '+sectorName(source)+'.'):'');
+  $('assignmentConfirm').disabled=chosen==='' || alreadyAssigned;
+  setText('assignmentConfirm',id?'Programmer à '+sectorName(id):'Programmer tous les quartiers');
 }
 
 function openLecourbe() {
@@ -2386,12 +2420,15 @@ function openLecourbe() {
 }
 
 function assignSector(index,id) {
-  if (!sectors.isOpen(game,id)) return;
+  if (id!==null && !sectors.isOpen(game,id)) return false;
   const truck=game.trucks[index];
+  if (!truck || (truck.auto && (truck.sector??null)===id)) return false;
+  const finishing=truck.target || truck.route.length || truck.suspendedStops?.length;
   truck.sector=id;
   truck.auto=true;
-  notice('Camion '+(index+1)+' affecté à '+sectorName(id)+'.');
+  notice('Camion '+(index+1)+' · '+sectorName(id)+(finishing?' après les arrêts prévus.':'.'));
   updateUI();
+  return true;
 }
 
 function openBrassens() {
@@ -2408,63 +2445,23 @@ function openBrassens() {
 
 $('openLecourbe').onclick=openLecourbe;
 $('openBrassens').onclick=openBrassens;
-$('openSectorPicker').onclick=()=>$('sectorPicker').showModal();
-$('cityAssignmentConfirm').onclick=()=>{
-  assignSector(selected,$('cityAssignmentArea').value);
-  $('sectorPicker').close();
-};
 $('closeSectorPicker').onclick=()=>$('sectorPicker').close();
-$('sectorTruck').onchange=event=>selectTruck(Number(event.target.value));
-$('clearSector').onclick=()=>{
-  game.trucks[selected].sector=null;
-  $('sectorPicker').close();
-  updateUI();
-};
-$('sendRelief').onclick=()=>{
-  const proposal=sectorProposal;
-  updateSectors();
-  if (!proposal || proposal.index!==sectorProposal?.index || proposal.area!==sectorProposal?.area) {
-    return notice('La situation a changé. Vérifie le renfort proposé.');
-  }
-  assignSector(proposal.index,proposal.area);
-};
-for (const area of sectors.AREAS.slice(0,3)) {
-  const card=document.querySelector('[data-sector="'+area.id+'"]');
-  card.querySelector('[data-sector-map]').onclick=()=>focusOnMap(area.center,1.8);
-  $('sectorPicker').querySelector('[data-sector-assign="'+area.id+'"]').onclick=()=>{
-    assignSector(selected,area.id);
+$('sectorTruck').onchange=updateAssignment;
+$('assignmentArea').onchange=updateAssignment;
+$('assignmentForm').onsubmit=event=>{
+  event.preventDefault();
+  const id=$('assignmentArea').value;
+  if (assignSector(Number($('sectorTruck').value),id==='any'?null:id)) {
     $('sectorPicker').close();
-  };
-}
-
-function updateCityService(reports) {
-  $('cityService').hidden=!map.paris;
-  if (!map.paris) return;
-  const open=Boolean(game.sectorService.fullCity);
-  $('cityOpening').hidden=open;
-  $('cityDistricts').hidden=!open;
-  $('cityService').closest('[data-page]').classList.toggle('full-city',open);
-  $('cityAssignment').hidden=!open;
-  const picker=$('cityArea');
-  if (!picker.options.length) {
-    const start=document.createElement('optgroup');
-    start.label='Secteurs de départ';
-    for (const area of sectors.AREAS.slice(0,3)) start.append(new Option(area.name,area.id));
-    picker.append(start);
-    for (const district of [15,7]) {
-      const group=document.createElement('optgroup');
-      group.label=district+'ᵉ arrondissement';
-      for (const area of map.paris.areas.filter(item=>item.district===district)) group.append(new Option(area.name,area.id));
-      picker.append(group);
-    }
-    $('cityAssignmentArea').replaceChildren(...Array.from(picker.children,group=>group.cloneNode(true)));
+    updateUI();
   }
-  const area=reports.find(item=>item.id===picker.value);
-  const assigned=area?game.trucks.flatMap((truck,index)=>truck.sector===area.id?[index+1]:[]):[];
-  setText('cityAreaStatus',area?area.urgent+' bacs urgents · '+(assigned.length?
-    'Camions '+assigned.join(', ')+' ('+area.staffed+' en service)':'Aucun camion affecté'):'');
-  setText('cityAreaAssign','Affecter camion '+(selected+1));
-}
+};
+$('districtChoice').onchange=updateSectors;
+$('districtPlan').onclick=()=>{
+  const area=sectors.AREAS.find(item=>item.id===$('districtChoice').value);
+  if (area) focusOnMap(area.center,area.district?1.05:1.8);
+};
+$('districtAssign').onclick=()=>openAssignment(districtRecommendation??selected,$('districtChoice').value);
 
 function openCityService() {
   if (!map.paris || game.sectorService.fullCity) return;
@@ -2481,17 +2478,12 @@ function openCityService() {
   finance.post(game,'aides',2400);
   mail.quietAfterUnlock(game);
   log('15ᵉ et 7ᵉ ouverts · 2 400 € d’aide municipale.');
+  $('sectorExpansion').open=false;
   notice('Les deux arrondissements sont ouverts.');
   updateUI();
 }
 
 $('openCityService').onclick=openCityService;
-$('cityArea').onchange=updateUI;
-$('cityAreaPlan').onclick=()=>{
-  const area=sectors.AREAS.find(item=>item.id===$('cityArea').value);
-  if (area) focusOnMap(area.center,1.05);
-};
-$('cityAreaAssign').onclick=()=>assignSector(selected,$('cityArea').value);
 $('wholeCityPlan').onclick=()=>{
   if (!map.paris) return;
   const all=map.paris.districts.flatMap(item=>item.rings.flat());
@@ -2514,13 +2506,165 @@ $('landmarkPlan').onclick=()=>{
   $('landmarkPicker').close();
   if (site) focusOnMap(site,1.6);
 };
+function marketScenario(onlyUrgent) {
+  const bins=[];
+  const base=window.CONVENTION_MAP;
+  const streets=MARKET_STREETS.map(street=>{
+    const nodes=onlyUrgent?street.nodes.slice(0,1):street.nodes;
+    const indexes=nodes.map((node,i)=>{
+      bins.push({node,sector:'convention',amount:street.amounts[i]});
+      return bins.length-1;
+    });
+    const center=centreOf(nodes.map(node=>map.nodes[node]));
+    const radius=Math.max(...nodes.map(node=>dist(map.nodes[node],center)))+58;
+    const edges=base.edges.filter(edge=>edge.name===street.name &&
+      dist(centreOf([map.nodes[edge.a],map.nodes[edge.b]]),center)<radius);
+    return {indexes,edges};
+  });
+  return {bins,streets};
+}
+
+function showMarketMenu() {
+  if (mode!=='real') return;
+  if (!marketSession) {
+    marketSession={campaign:{game,selected,speed,pan:{...pan},angle,zoom,selectedBin,
+      followsTow,truckPan,openedMail,mailPage,purchaseReview,mailQueue:[
+        ...(bannerMessage?[bannerMessage]:[]),...mailQueue]}};
+    if (bannerMessage) dismissMailBanner();
+    mailQueue=[];
+    speed=0;
+    syncSpeed();
+  }
+  $('marketResult').hidden=!marketSession.finished;
+  $('marketBack').hidden=!marketSession.finished;
+  $('marketDialog').showModal();
+}
+
+function startMarket(choice) {
+  if (!marketSession) return;
+  const {bins,streets}=marketScenario(choice==='urgent');
+  marketSession.streets=streets;
+  marketSession.running=true;
+  marketSession.finished=false;
+  $('marketDialog').close();
+  document.body.classList.add('market-playing');
+  document.body.classList.toggle('market-solo',choice==='solo');
+  $('marketHud').hidden=false;
+  game=makeService(depotForMap(),bins,true);
+  showBin(null);
+  const number=choice==='duo'?2:1;
+  for (let i=0;i<number;i++) {
+    addTruck(false);
+    game.trucks[i].auto=choice!=='solo';
+    // The short challenge has predictable vehicles and no random breakdowns.
+    game.trucks[i].failureThreshold=Infinity;
+  }
+  crews.prepare(game);
+  selected=0;
+  angle=0;
+  speed=1;
+  syncSpeed();
+  focusOnMap(centreOf(bins.map(bin=>map.nodes[bin.node])),1.55);
+  setText('hint',choice==='solo'?'Touche un bac orange pour envoyer le camion.':'Touche un bac pour changer la priorité.');
+}
+
+function marketProgress() {
+  return game.bins.filter(bin=>bin.amount<.001).length;
+}
+
+function marketStreetClean(street) {
+  return street.indexes.every(index=>game.bins[index].amount<.001);
+}
+
+function tickMarket(dt) {
+  const step=Math.min(dt,MARKET_SECONDS-game.time);
+  game.time+=step;
+  dispatchWaitingBins();
+  for (const truck of game.trucks) {
+    if (!truck.target && truck.returnRequested) assign(truck,'depot',0,true);
+    else if (!truck.target && !truck.route.length && truck.suspendedStops?.length) resumeTrip(truck);
+    else auto(truck);
+    advanceTruck(truck,step);
+  }
+  const done=marketProgress();
+  if (done===game.bins.length || game.time>=MARKET_SECONDS) {
+    marketSession.running=false;
+    marketSession.finished=true;
+    speed=0;
+    syncSpeed();
+    setText('marketResult',(done===game.bins.length?'Marché nettoyé ! ':'Temps écoulé. ')+
+      done+'/'+game.bins.length+' bacs vidés en '+Math.ceil(game.time)+' s.');
+    updateMarket();
+    showMarketMenu();
+  }
+}
+
+function updateMarket() {
+  if (!marketSession.running && !marketSession.finished) return;
+  const clean=marketSession.streets.filter(marketStreetClean).length;
+  setText('marketCounters',marketProgress()+'/'+game.bins.length+' bacs · '+clean+'/3 rues · '+Math.ceil(MARKET_SECONDS-game.time)+' s');
+  setText('marketPause',speed?'Pause':'Reprendre');
+  $('marketPause').disabled=marketSession.finished;
+  $('marketPause').setAttribute('aria-label',speed?'Mettre le défi en pause':'Reprendre le défi');
+}
+
+function drawMarketStreets() {
+  for (const street of marketSession.streets) {
+    const clean=marketStreetClean(street);
+    ctx.beginPath();
+    for (const edge of street.edges) {
+      const a=project(map.nodes[edge.a]),b=project(map.nodes[edge.b]);
+      ctx.moveTo(a.x,a.y);
+      ctx.lineTo(b.x,b.y);
+    }
+    ctx.lineCap='round';
+    ctx.lineWidth=Math.max(9,view.k*15);
+    ctx.strokeStyle='#fff9ea';
+    ctx.stroke();
+    ctx.lineWidth=Math.max(5,view.k*9);
+    ctx.strokeStyle=clean?'#21936b':'#e68136';
+    ctx.stroke();
+  }
+}
+
+function leaveMarket() {
+  if (!marketSession) return;
+  const campaign=marketSession.campaign;
+  const restore=Boolean(marketSession.streets);
+  marketSession=null;
+  $('marketDialog').close();
+  $('marketHud').hidden=true;
+  document.body.classList.remove('market-playing','market-solo');
+  game=campaign.game;
+  ({selected,speed,pan,angle,zoom,followsTow,truckPan,openedMail,mailPage,purchaseReview,mailQueue}=campaign);
+  if (restore) showBin(campaign.selectedBin);
+  setText('hint','Touche une poubelle pour choisir un camion.');
+  syncSpeed();
+  updateUI();
+  showNextMailBanner();
+}
+
+$('openMarket').onclick=showMarketMenu;
+$('closeMarket').onclick=leaveMarket;
+$('marketBack').onclick=leaveMarket;
+$('marketExit').onclick=leaveMarket;
+$('marketDialog').addEventListener('cancel',event=>{event.preventDefault();leaveMarket();});
+$('marketPause').onclick=()=>{
+  if (!marketSession?.running) return;
+  speed=speed?0:1;
+  updateMarket();
+};
+document.querySelectorAll('[data-market]').forEach(button=>{
+  button.onclick=()=>startMarket(button.dataset.market);
+});
+
 function setSpeedMenu(open) {
   $('speeds').hidden=!open;
   $('clockToggle').setAttribute('aria-expanded',String(open));
 }
 
 function openPage(page) {
-  if (page==='sectors' && mode!=='real') return;
+  if ((marketSession && page!=='map') || (page==='sectors' && mode!=='real')) return;
   if (page!=='map') showBin(null);
   if (page==='search') updateBinSearch();
   for (const screen of document.querySelectorAll('[data-page]')) screen.hidden=screen.dataset.page!==page;
@@ -2548,7 +2692,7 @@ function showPanel(button) {
 document.querySelectorAll('[data-open-page]').forEach(button=>{
   button.onclick=()=>openPage(button.dataset.openPage);
 });
-$('truckSector').addEventListener('click',()=>$('sectorPicker').showModal());
+$('truckSector').onclick=()=>openAssignment(selected,game.trucks[selected].sector);
 document.querySelectorAll('[data-open-panel]').forEach(button=>{
   button.onclick=()=>showPanel(button);
 });

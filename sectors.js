@@ -34,6 +34,7 @@ window.Sectors=(()=>{
     const urgent=bins.filter(bin=>bin.amount>=80).length;
     const fill=bins.length ? bins.reduce((sum,bin)=>sum+bin.amount,0)/bins.length : 0;
     const staffed=game.trucks.filter(truck=>truck.sector===id && truck.auto &&
+      (truck.target?.kind!=='bin' || game.bins[truck.target.idx]?.sector===id) &&
       !window.FleetBudget.isStopped(game,truck) && !window.FleetBudget.inGarage(game,truck) &&
       window.Crews.active(game,truck) && !window.ServiceMail.blocked(game)).length;
     return {urgent,fill,staffed};
@@ -49,19 +50,13 @@ window.Sectors=(()=>{
       const takesService=Boolean(source && truck.auto);
       // Prefer free vehicles, then protect the last active truck in the other sector.
       const cost=takesService?(source.staffed<=1?2:1):0;
-      return [{truck,index,cost,takesService,...evaluate(truck,index,target.id)}];
+      return [{index,cost,...evaluate(truck,index,target.id)}];
     });
     const ready=candidates.filter(item=>item.ready)
       .sort((a,b)=>a.cost-b.cost || a.delay-b.delay || a.index-b.index)[0];
     const waiting=candidates.filter(item=>!item.ready)
       .sort((a,b)=>(a.at??Infinity)-(b.at??Infinity) || a.index-b.index)[0];
-    if (!ready) return {target,waiting};
-    const impact=AREAS.filter(area=>reports.some(report=>report.id===area.id)).map(area=>{
-      const before=reports.find(report=>report.id===area.id).staffed;
-      const change=area.id===target.id?1:ready.takesService && ready.truck.sector===area.id?-1:0;
-      return {id:area.id,name:area.name,before,after:Math.max(0,before+change)};
-    });
-    return {target,ready,impact};
+    return {ready,waiting};
   }
 
   return {AREAS,GOAL,REWARD,forPoint,isOpen,recordEmpty,status,reinforcement};

@@ -287,6 +287,20 @@ La recherche d’itinéraire utilise une file de priorité qui évite de retrier
 
 Dans Chrome sous Windows, à 390 px avec ralentissement CPU 4×, le temps médian de dessin et de lecture des pixels pendant le déplacement près des Invalides est passé d’environ 136 à 5 ms sur le scénario mesuré. Les 80 nouveaux trajets depuis le dépôt ont pris environ 0,76 seconde au total, contre 3,87 secondes. La fluidité en conditions réelles reste à mesurer sur l’iPhone physique.
 
+## v0.9.3 — Quartiers et affectations
+
+L’écran **Quartiers** présente une zone à la fois avec ses bacs urgents, ses camions en service et les tournées programmées. Un raccourci mène au quartier prioritaire. Les tournées locales de Convention, Lecourbe et Georges-Brassens restent regroupées à part dans le choix de zone, avec les quartiers administratifs du 15ᵉ et du 7ᵉ.
+
+**Choisir un camion** et le bouton de tournée ouvrent le même formulaire. Le joueur voit le trajet en cours, le départ prévu, les conditions qui peuvent le retarder et le nombre de camions dédiés qui resteront dans le quartier quitté. La confirmation programme la collecte automatique pour les prochains départs. Les arrêts engagés et les collectes manuelles déjà demandées sont conservés. Une tournée « Tous les quartiers » permet au camion de choisir parmi les zones ouvertes. Les affectations des sauvegardes utilisent les mêmes identifiants.
+
+## v0.9.4 — Défi du marché de Convention
+
+Depuis **Tournées**, une manche de 90 secondes propose deux camions en automatique pour cinq bacs, un camion piloté par le joueur pour cinq bacs, ou un camion en automatique pour trois urgences. Les bacs sont simulés sur des nœuds du réseau réel rue de la Convention, rue Blomet et rue de Vaugirard. Le joueur peut donner une priorité en touchant directement un bac. Les portions de rue concernées passent de l’orange au vert quand tous leurs bacs de la manche sont vidés.
+
+Le défi emploie les itinéraires et la capacité de benne du jeu. Le scénario connaît toujours les mêmes conditions au départ et la partie principale est mise en pause pendant la manche. Les erreurs, le résultat et les collectes du défi se limitent à sa session. Le résultat affiche le nombre de bacs vidés et le temps, puis permet de rejouer ou de revenir à la partie.
+
+Les essais Chrome à 320 et 390 px ont vérifié l’ouverture sans défilement, la réussite des trois stratégies, la pause, le passage progressif des rues de l’orange au vert, l’échéance, le rejeu et la reprise de la partie principale. Les affectations de quartier, le rechargement hors ligne et l’adresse Wi-Fi ont aussi été testés. L’essai sur Safari iPhone physique reste à faire.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.
