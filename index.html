@@ -326,7 +326,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.2</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.3</p></div>
       <button class="menu-destination" data-open-page="challenges">
         <span class="menu-symbol" aria-hidden="true">✦</span>
         <span><strong>Défis</strong><small id="menuChallengeProgress"></small></span>
@@ -432,11 +432,12 @@ const CHALLENGES=[
   },
   {
     id:'runaway', name:'Poubelle en cavale', pin:60, seconds:105,
-    brief:'Un bac s’est inscrit à une course sur roulettes. Envoie un camion à une halte pour l’intercepter.',
+    brief:'Intercepte le bac à une halte. Il évite les camions déjà en embuscade quand il choisit sa prochaine rue.',
     chase:[
       {node:60,name:'Eugène Millon',wait:8},
       {node:185,name:'Blomet',wait:9},
-      {node:378,name:'Dombasle',wait:12}
+      {node:378,name:'Dombasle',wait:12,terminal:true},
+      {node:367,name:'Convention',wait:10,terminal:true,escape:true}
     ]
   }
 ];
@@ -2981,8 +2982,22 @@ const CHASE_SPEED=40;
 
 function chaseNextStop() {
   const {chase,challenge}=marketSession;
-  return chase.leg?.to??(chase.stop===0 && chase.reply==='shortcut'?2:
-    Math.min(chase.stop+1,challenge.chase.length-1));
+  if (chase.leg) return chase.leg.to;
+  if (challenge.chase[chase.stop].terminal) return null;
+  if (chase.stop===0 && chase.reply==='shortcut') return 2;
+  for (let index=chase.stop+1;index<challenge.chase.length;index++) {
+    const stop=challenge.chase[index];
+    const guarded=game.trucks.some(truck=>truck.node===stop.node && !truck.route.length);
+    if (!guarded || stop.escape) return index;
+  }
+  return null;
+}
+
+function chaseStopAvailable(index) {
+  const {chase,challenge}=marketSession;
+  const first=chase.leg?.to??chase.stop;
+  if (challenge.chase[first].terminal) return index===first;
+  return index>=first && (index!==1 || chase.reply!=='shortcut');
 }
 
 function chaseOfferVisible() {
@@ -3005,7 +3020,7 @@ function orderChaseStop(index) {
   if (!marketSession?.running) return;
   const {chase,challenge}=marketSession;
   const stop=challenge.chase[index];
-  if (!stop || index<(chase.leg?.to??chase.stop) || (index===1 && chase.reply==='shortcut')) return;
+  if (!stop || !chaseStopAvailable(index)) return;
   const truck=game.trucks[selected];
   const plan=marketRouteNow(truck,stop.node);
   if (!plan) return notice('Ce camion n’a pas l’autonomie pour cette halte.');
@@ -3033,21 +3048,29 @@ function chasePosition() {
 
 function drawChase() {
   const {chase,challenge}=marketSession;
-  const first=chase.leg?.to??chase.stop;
+  const next=chaseNextStop();
   for (const [index,stop] of challenge.chase.entries()) {
-    if (index<first || (index===1 && chase.reply==='shortcut')) continue;
+    if (!chaseStopAvailable(index)) continue;
     const point=project(map.nodes[stop.node]);
-    const next=index===chaseNextStop();
-    circle(point,15,next?'#0c7664':'#64428f','#fff');
-    label(String(index+1),point.x,point.y+5,14,'white');
+    circle(point,15,index===next?'#0c7664':'#64428f','#fff');
+    label(stop.escape?'↗':String(index+1),point.x,point.y+5,14,'white');
     label(stop.name,point.x,point.y+30,11,'#38295d');
     hit.push({kind:'chase',i:index,x:point.x,y:point.y,r:19});
   }
   const point=project(chasePosition());
   const marker={x:point.x,y:point.y-20};
   line(point,marker,'#6d2e83',3);
-  circle(marker,16,'#853b9f','#fff');
-  label('B',marker.x,marker.y+5,15,'#fff');
+  circle(marker,17,'#853b9f','#fff');
+  const {x,y}=marker;
+  // Wheelie bin silhouette, drawn at a constant size on the moving marker.
+  ctx.fillStyle='#fff';
+  ctx.fillRect(x-10,y-7,20,3);
+  ctx.fillRect(x-3,y-10,6,2);
+  poly([{x:x-8,y:y-3},{x:x+8,y:y-3},{x:x+6,y:y+8},{x:x-6,y:y+8}],'#fff');
+  circle({x:x-5,y:y+9},2,'#fff');
+  circle({x:x+5,y:y+9},2,'#fff');
+  line({x:x-3,y:y-1},{x:x-2,y:y+5},'#853b9f',1.25);
+  line({x:x+3,y:y-1},{x:x+2,y:y+5},'#853b9f',1.25);
   label('Bac en cavale',marker.x,marker.y-23,11,'#452565');
   hit.push({kind:'chase',i:chase.leg?.to??chase.stop,x:marker.x,y:marker.y,r:18});
 }
@@ -3059,11 +3082,15 @@ function updateChase() {
     setText('marketCounters','Vers '+next.name+' · '+Math.max(0,Math.ceil(chase.leg.until-game.time))+' s');
   } else {
     setText('marketCounters',stop.name+' · repart dans '+Math.max(0,Math.ceil(chase.leavesAt-game.time))+' s');
-    const nextRoute=next===stop?null:path(stop.node,next.node);
+    const nextRoute=next?path(stop.node,next.node):null;
     if (nextRoute) {
       const eta=Math.ceil(chase.leavesAt-game.time+routeDistance(map.nodes[stop.node],nextRoute)/CHASE_SPEED);
       $('marketUrgencyResult').hidden=false;
-      setText('marketUrgencyResult','Prochaine halte · '+next.name+' dans '+eta+' s');
+      const dodging=chase.reply!=='shortcut' && next!==challenge.chase[chase.stop+1];
+      setText('marketUrgencyResult',(dodging?'Camion repéré · ':'Prochaine halte · ')+next.name+' dans '+eta+' s');
+    } else if (stop.terminal) {
+      $('marketUrgencyResult').hidden=false;
+      setText('marketUrgencyResult','Dernière halte');
     }
   }
   $('chaseMessage').hidden=!chaseOfferVisible();
@@ -3095,7 +3122,7 @@ function tickChase(step) {
       return;
     }
   }
-  if (game.time>=challenge.seconds || (!chase.leg && game.time>=chase.leavesAt && chase.stop===challenge.chase.length-1)) {
+  if (game.time>=challenge.seconds || (!chase.leg && game.time>=chase.leavesAt && challenge.chase[chase.stop].terminal)) {
     finishChallenge(false,'Le bac a quitté sa dernière halte. On l’a inscrit au marathon.');
     return;
   }
@@ -3109,7 +3136,9 @@ function tickChase(step) {
     const points=[map.nodes[from],...route.map(node=>map.nodes[node])];
     const lengths=points.slice(1).map((point,index)=>dist(points[index],point));
     chase.leg={to,points,lengths,start:chase.leavesAt,until:chase.leavesAt+lengths.reduce((sum,n)=>sum+n,0)/CHASE_SPEED};
-    notice('Le bac file vers '+challenge.chase[to].name+'.');
+    const dodging=chase.reply!=='shortcut' && to!==chase.stop+1;
+    notice(dodging?'Le bac a reconnu le camouflage municipal. Il file vers '+challenge.chase[to].name+' !':
+      'Le bac file vers '+challenge.chase[to].name+'.');
   }
 }
 

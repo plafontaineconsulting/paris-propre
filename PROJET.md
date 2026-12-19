@@ -378,6 +378,14 @@ Mme Roussel intervient au début de la course. Le joueur peut retenir le bac dou
 
 Les essais Chrome à 320 et 390 px ont vérifié le verrouillage, les repères sur le plan, les deux réponses de Mme Roussel, l’interception sans répondre, le déplacement du bac et la défaite à la dernière halte. Ils ont confirmé le retour à la partie, la reprise de la progression et du chrono, le lien Wi-Fi et le mode hors ligne. Safari sur iPhone physique reste à essayer.
 
+## v0.10.3 — Embuscades de Poubelle en cavale
+
+Le bac réévalue sa prochaine halte à son départ. Un camion déjà en attente à Blomet le fait bifurquer vers Dombasle. Si ces deux haltes sont gardées, le bac peut se replier rue de la Convention. L’interface indique le camion repéré et la nouvelle halte. Une fois le bac en mouvement, sa destination est fixée. Le joueur peut encore l’intercepter en y envoyant un camion. Les ordres de Mme Roussel restent explicites et les records précédents restent disponibles.
+
+Le déplacement du bac est représenté par un pictogramme violet de poubelle à couvercle et roulettes. Les haltes ont des repères numérotés et le repli un repère fléché.
+
+Les essais Chrome à 320 et 390 px ont vérifié le pictogramme, l’échec de l’embuscade statique à Blomet, l’interception après réorientation, le cas où deux haltes sont gardées et les deux réponses de Mme Roussel. La progression et le record restent accessibles après rechargement et hors ligne. Le lien Wi-Fi a été vérifié. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.

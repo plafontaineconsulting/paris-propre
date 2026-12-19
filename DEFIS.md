@@ -1,6 +1,6 @@
 # Parcours de Paris Propre !
 
-Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Quatre défis sont jouables dans la v0.10.2. Les autres sont des propositions de conception.
+Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Quatre défis sont jouables dans la v0.10.3. Les autres sont des propositions de conception.
 
 Une manche présente un objectif principal et introduit au plus une règle nouvelle. Les défis suivants combinent des règles déjà apprises, avec des messages ou un budget quand ils créent un vrai choix. La durée augmente progressivement jusqu’à dix minutes pour les dernières épreuves. Voir les [règles d’or](PROJET.md#règles-dor-des-défis). Le chronomètre sert aux épreuves de coordination et aux urgences. Les épreuves de budget, de distance ou de planification peuvent se jouer à son rythme. Les anecdotes ci-dessous relèvent de la fiction du jeu.
 
@@ -11,7 +11,7 @@ Une manche présente un objectif principal et introduit au plus une règle nouve
 | 1 | Marché de Convention | Vider les bacs dans le temps imparti et partager l’urgence rue Dombasle. Les cagettes ont organisé leur propre festival. |
 | 2 | Dernier passage à Convention | Revoir la répartition des camions sur de nouvelles rues avec un délai plus court. Le fromager refuse une nocturne pour ses déchets. |
 | 3 | Le défilé des bennes | Récupérer les accessoires, puis placer deux camions pour la photo à neuf secondes d’intervalle maximum. Un pigeon réclame les droits à l’image. |
-| 4 | Poubelle en cavale | Intercepter le bac à Eugène Millon, Blomet ou Dombasle. Mme Roussel peut le retenir ou lui faire changer de parcours. Le bac veut homologuer son chrono. |
+| 4 | Poubelle en cavale | Intercepter le bac à une halte. Il évite les camions déjà postés à Blomet ou Dombasle et peut se replier rue de la Convention. Mme Roussel peut retenir le bac ou orienter sa course. Le bac veut homologuer son chrono. |
 | 5 | Le plein, s’il vous plaît | Ramener deux véhicules avec une petite réserve d’essence en choisissant les détours utiles. La jauge semble avoir pris un jour de RTT. |
 | 6 | Le trottoir clandestin | Ouvrir trois accès en choisissant l’ordre des enlèvements d’encombrants. Un canapé occupe un emplacement avec la conviction d’un résident de longue date. |
 
