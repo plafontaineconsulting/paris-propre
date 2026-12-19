@@ -1,6 +1,6 @@
 # Parcours de Paris Propre !
 
-Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Six défis sont jouables dans la v0.10.9. Les autres sont des propositions de conception.
+Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Six défis sont jouables dans la v0.10.10. Les autres sont des propositions de conception.
 
 Une manche présente un objectif principal et introduit au plus une règle nouvelle. Les défis suivants combinent des règles déjà apprises, avec des messages ou un budget quand ils créent un vrai choix. La durée augmente progressivement jusqu’à dix minutes pour les dernières épreuves. Le chronomètre sert notamment aux épreuves de coordination, aux urgences et à certains objectifs de caisse. Les anecdotes ci-dessous relèvent de la fiction du jeu. Voir les [règles d’or](PROJET.md#règles-dor-des-défis).
 

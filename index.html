@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10.9"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10.10"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -338,7 +338,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.9</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.10</p></div>
       <button class="menu-destination" data-open-page="challenges">
         <span class="menu-symbol" aria-hidden="true">✦</span>
         <span><strong>Défis</strong><small id="menuChallengeProgress"></small></span>
@@ -3267,7 +3267,7 @@ function bulkyShape(piece,turn) {
     const height=1+Math.max(...cells.map(([,y])=>y));
     cells=cells.map(([x,y])=>[height-1-y,x]);
   }
-  return cells;
+  return [...cells].sort(([ax,ay],[bx,by])=>ay-by || ax-bx);
 }
 
 function bulkyAtRest() {
@@ -3379,13 +3379,27 @@ function renderBulkyBoard() {
   $('bulkyReset').disabled=!speed || !placements.size;
   setText('bulkyNote',bulky.note||(!arrived.has(piece)?'Examine les formes. Les meubles entrent par le bas de la grille.':
     !speed?'Reprends la manche pour charger.':placements.has(piece)?
-      'Touche une case pour déplacer le meuble sélectionné.':'Choisis une case pour poser le meuble sélectionné.'));
+      'Touche la nouvelle case du point blanc.':'Le point blanc indique la case à toucher pour poser le meuble.'));
 }
 
-function bulkyEntryBlocked(cells,occupied) {
-  for (const cell of cells) {
-    for (let behind=cell+BULKY_COLUMNS;behind<BULKY_COLUMNS*BULKY_ROWS;behind+=BULKY_COLUMNS) {
-      if (occupied.has(behind)) return true;
+function bulkyReachesDoor(cells,occupied) {
+  // Test the trip out in reverse so a clear entrance can include a sideways slide.
+  const shape=cells.map(cell=>[cell%BULKY_COLUMNS,Math.floor(cell/BULKY_COLUMNS)]);
+  const top=Math.min(...shape.map(([,y])=>y));
+  const queue=[[0,0]];
+  const seen=new Set(['0,0']);
+  for (const [x,y] of queue) {
+    if (top+y===BULKY_ROWS) return true;
+    for (const [dx,dy] of [[0,1],[-1,0],[1,0],[0,-1]]) {
+      const nextX=x+dx, nextY=y+dy, key=nextX+','+nextY;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const blocked=shape.some(([column,row])=>{
+        const col=column+nextX, line=row+nextY;
+        return col<0 || col>=BULKY_COLUMNS || line<0 ||
+          (line<BULKY_ROWS && occupied.has(line*BULKY_COLUMNS+col));
+      });
+      if (!blocked) queue.push([nextX,nextY]);
     }
   }
   return false;
@@ -3396,18 +3410,20 @@ function placeBulkyPiece(anchor) {
   const {bulky,challenge}=marketSession;
   const {piece,turn,arrived,placements}=bulky;
   if (!arrived.has(piece)) return;
-  const x=anchor%BULKY_COLUMNS, y=Math.floor(anchor/BULKY_COLUMNS);
   const shape=bulkyShape(challenge.bulky[piece],turn);
+  const x=anchor%BULKY_COLUMNS-shape[0][0], y=Math.floor(anchor/BULKY_COLUMNS);
   const cells=shape.map(([dx,dy])=>(y+dy)*BULKY_COLUMNS+x+dx);
   const occupied=new Set([...placements].flatMap(([other,placement])=>other===piece?[]:placement.cells));
   const current=placements.get(piece);
-  if (shape.some(([dx,dy])=>x+dx>=BULKY_COLUMNS || y+dy>=BULKY_ROWS)) {
+  if (shape.some(([dx,dy])=>x+dx<0 || x+dx>=BULKY_COLUMNS || y+dy>=BULKY_ROWS)) {
     bulky.note='Ça dépasse de la benne. Essaie une autre case ou pivote.';
   } else if (cells.some(cell=>occupied.has(cell))) {
     bulky.note='Ces cases sont déjà prises.';
-  } else if (current && bulkyEntryBlocked(current.cells,occupied)) {
+  } else if (current?.turn===turn && current.cells[0]===anchor) {
+    bulky.note='Ce meuble est déjà en place.';
+  } else if (current && !bulkyReachesDoor(current.cells,occupied)) {
     bulky.note='Ce meuble est coincé. Déplace d’abord ce qui bloque sa sortie.';
-  } else if (bulkyEntryBlocked(cells,occupied)) {
+  } else if (!bulkyReachesDoor(cells,occupied)) {
     bulky.note='La place est libre, mais un meuble bloque le passage depuis la porte.';
   } else {
     placements.set(piece,{turn,cells});

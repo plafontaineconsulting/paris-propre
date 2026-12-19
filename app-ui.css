@@ -525,6 +525,10 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
   grid-template:repeat(3,6px)/repeat(3,6px);gap:1px;
 }
 .bulky-diagram i {background:var(--piece);border-radius:1px}
+.bulky-pieces button[aria-pressed=true] .bulky-diagram i:first-child {position:relative}
+.bulky-pieces button[aria-pressed=true] .bulky-diagram i:first-child::after {
+  content:'';position:absolute;inset:1px;background:white;border-radius:50%
+}
 .bulky-grid {
   display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:clamp(44px,8dvh,54px);
   gap:4px;padding:6px;margin:7px auto 2px;width:min(100%,280px);border-radius:13px 13px 8px 8px;

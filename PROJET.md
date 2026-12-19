@@ -432,6 +432,12 @@ Le bureau en T et l’étagère en zigzag rejoignent les quatre encombrants de C
 
 Les essais Chrome à 320 et 390 px ont vérifié les six repères, les cibles tactiles, le chargement sans défilement, le refus d’un accès obstrué, le déplacement d’un meuble accessible, le rechargement et sa pénalité, le retour en une tournée et la conservation des records. Safari sur iPhone physique reste à essayer.
 
+## v0.10.10 — Correction du placement des meubles
+
+Le calcul de l’accès arrière accepte les déplacements latéraux quand la forme peut passer sans collision. Il permet de charger le bureau en T à côté d’un meuble en L dans des dispositions que le test d’insertion en ligne droite refusait. Le point blanc sur la forme sélectionnée indique la case à toucher après rotation.
+
+Les essais Chrome à 320 et 390 px ont vérifié l’emboîtement du T et du L dans les deux ordres, le refus lorsque l’accès est réellement obstrué, la tournée complète et la conservation des records. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses depuis l’adresse publique. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète.
