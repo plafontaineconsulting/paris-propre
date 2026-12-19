@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.9.4"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.9.5"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -25,7 +25,7 @@
       <canvas id="plan-background" aria-hidden="true"></canvas>
       <canvas id="map" aria-label="Carte interactive du jeu"></canvas>
       <div class="map-toolbar">
-        <button id="openMarket" class="market-entry" aria-haspopup="dialog" hidden>🧺 Défi marché</button>
+        <button id="openMarket" class="market-entry" hidden>🧺 Défi marché</button>
         <button data-open-page="search" aria-label="Chercher une poubelle" title="Chercher une poubelle"><span class="p2-icon i-search" aria-hidden="true"></span></button>
       </div>
       <div class="map-meta"><div class="tag" id="mode">Quartier fictif · démo</div><div class="tag"><span id="collected"></span> collectées</div><div class="tag work-stop" id="workStopTag" hidden></div></div>
@@ -60,6 +60,10 @@
       <button id="marketPause" aria-label="Mettre le défi en pause">Pause</button>
       <button id="marketExit">Quitter</button>
     </section>
+    <div id="marketControls" class="market-controls" role="group" aria-label="Choisir le camion du défi" hidden>
+      <button id="marketTruck0" type="button" aria-pressed="true"><strong>Camion 1</strong><span id="marketTruckStatus0"></span></button>
+      <button id="marketTruck1" type="button" aria-pressed="false"><strong>Camion 2</strong><span id="marketTruckStatus1"></span></button>
+    </div>
     <div class="map-quick">
       <div class="dispatch-status">
         <div class="dispatch-truck"><strong id="quickTruck">Camion 1</strong>
@@ -123,14 +127,11 @@
       <h2 id="marketTitle">Marché de Convention</h2>
       <button id="closeMarket" type="button" aria-label="Fermer">×</button>
     </div>
-    <p id="marketBrief">Tu as 90 secondes. Une rue passe au vert quand ses bacs du marché sont vides.</p>
-    <p id="marketResult" role="status" hidden></p>
-    <div class="market-choices">
-      <button data-market="duo"><strong>Duo express</strong><span>2 camions en auto · 5 bacs</span></button>
-      <button data-market="solo"><strong>Solo</strong><span>1 camion · tu choisis l’ordre des 5 bacs</span></button>
-      <button data-market="urgent"><strong>L’essentiel</strong><span>1 camion en auto · 3 bacs prioritaires</span></button>
+    <p id="marketResult" role="status"></p>
+    <div class="actions">
+      <button id="marketReplay" type="button" class="primary">Rejouer</button>
+      <button id="marketBack" type="button">Retour à la partie</button>
     </div>
-    <button id="marketBack" type="button" hidden>Retour à la partie</button>
   </dialog>
 
   <dialog id="sectorPicker" aria-labelledby="sectorPickerTitle">
@@ -305,7 +306,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.4</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.5</p></div>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
         <button id="rotate">Tourner la carte</button>
@@ -351,9 +352,9 @@ const TRUCK_SPEED=29;
 const CITY_TANK=80;
 const MARKET_SECONDS=90;
 const MARKET_STREETS=[
-  {name:'Rue de la Convention',nodes:[367,439],amounts:[96,86]},
-  {name:'Rue Blomet',nodes:[185,179],amounts:[94,85]},
-  {name:'Rue de Vaugirard',nodes:[310],amounts:[92]}
+  {name:'Rue de la Convention',nodes:[367,439],amounts:[55,42]},
+  {name:'Rue Blomet',nodes:[185,179],amounts:[82,47]},
+  {name:'Rue de Vaugirard',nodes:[310],amounts:[63]}
 ];
 let marketSession=null;
 let openedMail=null, mailPage=0;
@@ -771,7 +772,7 @@ function auto(truck) {
     const urgent=focus && mail.givesPriority(game,bin,dist(point,focus)<110);
     return {i,bin,score:bin.amount-dist(truck,point)*.09+(urgent?35:0)};
   })
-    .filter(x=>(!truck.sector || x.bin.sector===truck.sector) && x.bin.amount>(marketSession?.running ? .001 : 12) &&
+    .filter(x=>(!truck.sector || x.bin.sector===truck.sector) && x.bin.amount>12 &&
       !game.trucks.some(other=>other!==truck && other.target?.kind==='bin' && other.target.idx===x.i))
     .sort((a,b)=>b.score-a.score);
   for (const choice of choices) {
@@ -958,7 +959,7 @@ let followsTow=false;
 function selectTruck(index) {
   followsTow=false;
   selected=index;
-  truckPan={index,started:null};
+  truckPan=marketSession?null:{index,started:null};
   setTruckDrawer(false);
   updateUI();
 }
@@ -1868,16 +1869,20 @@ if (overview) drawAreaPins();
 const depot=project(map.nodes[game.depot]);
 circle(depot,12,'#405f69','#fff');
 label('D',depot.x,depot.y+4,12,'white');
-hit.push({kind:'depot',x:depot.x,y:depot.y,r:16});
+if (!marketSession) hit.push({kind:'depot',x:depot.x,y:depot.y,r:16});
 for (const [i,bin] of game.bins.entries()) {
   if (overview) break;
   const point=project(map.nodes[bin.node]);
   if (point.x< -20 || point.x>view.w+20 || point.y< -20 || point.y>view.h+20) continue;
-  const color=bin.amount>80?'#d75b45':bin.amount>45?'#f3b347':'#2b9471';
-  if (selectedBin===i || game.binRequests.includes(i)) circle(point,12,'#ffc460','#653619');
+  const challenge=marketSession?.streets;
+  const assignee=challenge?marketSession.orders.indexOf(i):-1;
+  const color=challenge?(bin.amount<.001?'#226c54':'#a7451b'):
+    bin.amount>80?'#d75b45':bin.amount>45?'#f3b347':'#2b9471';
+  if (assignee>=0 || selectedBin===i || game.binRequests.includes(i)) circle(point,12,'#ffc460','#653619');
   circle(point,9,color,'#fffdf5');
-  label(Math.round(bin.amount),point.x,point.y+3,8,bin.amount>45&&bin.amount<=80?'#40342c':'white');
-  if (zoom>=1.8 || selectedBin===i) label('#'+(i+1),point.x,point.y-13,9,'#362557');
+  label(Math.round(bin.amount),point.x,point.y+3,8,!challenge&&bin.amount>45&&bin.amount<=80?'#40342c':'white');
+  if (assignee>=0) label('Camion '+(assignee+1),point.x,point.y-15,9,'#362557');
+  else if (!challenge && (zoom>=1.8 || selectedBin===i)) label('#'+(i+1),point.x,point.y-13,9,'#362557');
   hit.push({kind:'bin',i,x:point.x,y:point.y,r:13});
 }
 game.trucks.forEach((truck, i) => { if (i !== selected) drawTruck(truck, i); });
@@ -1935,7 +1940,7 @@ function dispatchAt(kind,index) {
   const truck=game.trucks[selected];
   if (kind==='depot') requestDepot(truck);
   else if (marketSession?.running) {
-    if (game.bins[index].amount>=.001) sendBin(index,true);
+    orderMarketBin(index);
   } else showBin(index);
   updateUI();
 }
@@ -2506,11 +2511,11 @@ $('landmarkPlan').onclick=()=>{
   $('landmarkPicker').close();
   if (site) focusOnMap(site,1.6);
 };
-function marketScenario(onlyUrgent) {
+function marketScenario() {
   const bins=[];
   const base=window.CONVENTION_MAP;
   const streets=MARKET_STREETS.map(street=>{
-    const nodes=onlyUrgent?street.nodes.slice(0,1):street.nodes;
+    const nodes=street.nodes;
     const indexes=nodes.map((node,i)=>{
       bins.push({node,sector:'convention',amount:street.amounts[i]});
       return bins.length-1;
@@ -2524,7 +2529,7 @@ function marketScenario(onlyUrgent) {
   return {bins,streets};
 }
 
-function showMarketMenu() {
+function startMarket() {
   if (mode!=='real') return;
   if (!marketSession) {
     marketSession={campaign:{game,selected,speed,pan:{...pan},angle,zoom,selectedBin,
@@ -2532,30 +2537,17 @@ function showMarketMenu() {
         ...(bannerMessage?[bannerMessage]:[]),...mailQueue]}};
     if (bannerMessage) dismissMailBanner();
     mailQueue=[];
-    speed=0;
-    syncSpeed();
   }
-  $('marketResult').hidden=!marketSession.finished;
-  $('marketBack').hidden=!marketSession.finished;
-  $('marketDialog').showModal();
-}
-
-function startMarket(choice) {
-  if (!marketSession) return;
-  const {bins,streets}=marketScenario(choice==='urgent');
-  marketSession.streets=streets;
-  marketSession.running=true;
-  marketSession.finished=false;
+  const {bins,streets}=marketScenario();
+  Object.assign(marketSession,{streets,orders:[null,null],running:true,finished:false});
   $('marketDialog').close();
   document.body.classList.add('market-playing');
-  document.body.classList.toggle('market-solo',choice==='solo');
   $('marketHud').hidden=false;
+  $('marketControls').hidden=false;
   game=makeService(depotForMap(),bins,true);
   showBin(null);
-  const number=choice==='duo'?2:1;
-  for (let i=0;i<number;i++) {
+  for (let i=0;i<marketSession.orders.length;i++) {
     addTruck(false);
-    game.trucks[i].auto=choice!=='solo';
     // The short challenge has predictable vehicles and no random breakdowns.
     game.trucks[i].failureThreshold=Infinity;
   }
@@ -2565,7 +2557,35 @@ function startMarket(choice) {
   speed=1;
   syncSpeed();
   focusOnMap(centreOf(bins.map(bin=>map.nodes[bin.node])),1.55);
-  setText('hint',choice==='solo'?'Touche un bac orange pour envoyer le camion.':'Touche un bac pour changer la priorité.');
+  setText('hint','Choisis un camion, puis touche un bac orange.');
+}
+
+function sendMarketOrder(index) {
+  const truck=game.trucks[index];
+  const bin=marketSession.orders[index];
+  if (bin===null || truck.target) return;
+  if (game.bins[bin].amount<.001) {
+    marketSession.orders[index]=null;
+    return;
+  }
+  if (assign(truck,'bin',bin,true)) return;
+  // Only return to prepare an order that the player has already given.
+  if ((truck.node!==game.depot || truck.load>0 || truck.fuel<tankCapacity()-.01) &&
+      assign(truck,'depot',0,true)) return;
+  marketSession.orders[index]=null;
+  notice('Camion '+(index+1)+' · choisis un autre bac.');
+}
+
+function orderMarketBin(bin) {
+  if (game.bins[bin].amount<.001) return;
+  const assigned=marketSession.orders.indexOf(bin);
+  if (assigned!==-1) return notice('Ce bac est confié au camion '+(assigned+1)+'.');
+  if (marketSession.orders[selected]!==null) {
+    return notice('Camion '+(selected+1)+' occupé. Choisis l’autre camion ou attends sa collecte.');
+  }
+  marketSession.orders[selected]=bin;
+  sendMarketOrder(selected);
+  updateMarket();
 }
 
 function marketProgress() {
@@ -2579,13 +2599,15 @@ function marketStreetClean(street) {
 function tickMarket(dt) {
   const step=Math.min(dt,MARKET_SECONDS-game.time);
   game.time+=step;
-  dispatchWaitingBins();
-  for (const truck of game.trucks) {
-    if (!truck.target && truck.returnRequested) assign(truck,'depot',0,true);
-    else if (!truck.target && !truck.route.length && truck.suspendedStops?.length) resumeTrip(truck);
-    else auto(truck);
+  game.trucks.forEach((truck,index)=>{
+    sendMarketOrder(index);
     advanceTruck(truck,step);
-  }
+    const bin=marketSession.orders[index];
+    if (bin!==null && game.bins[bin].amount<.001) {
+      marketSession.orders[index]=null;
+      notice('Camion '+(index+1)+' disponible.');
+    }
+  });
   const done=marketProgress();
   if (done===game.bins.length || game.time>=MARKET_SECONDS) {
     marketSession.running=false;
@@ -2595,7 +2617,7 @@ function tickMarket(dt) {
     setText('marketResult',(done===game.bins.length?'Marché nettoyé ! ':'Temps écoulé. ')+
       done+'/'+game.bins.length+' bacs vidés en '+Math.ceil(game.time)+' s.');
     updateMarket();
-    showMarketMenu();
+    $('marketDialog').showModal();
   }
 }
 
@@ -2606,6 +2628,13 @@ function updateMarket() {
   setText('marketPause',speed?'Pause':'Reprendre');
   $('marketPause').disabled=marketSession.finished;
   $('marketPause').setAttribute('aria-label',speed?'Mettre le défi en pause':'Reprendre le défi');
+  game.trucks.forEach((truck,index)=>{
+    const bin=marketSession.orders[index];
+    $('marketTruck'+index).setAttribute('aria-pressed',String(index===selected));
+    setText('marketTruckStatus'+index,bin===null?
+      'Disponible · '+(100-Math.round(truck.load))+' % libres':
+      truck.target?.kind==='depot'?'Dépôt, puis bac '+(bin+1):'En route · bac '+(bin+1));
+  });
 }
 
 function drawMarketStreets() {
@@ -2634,7 +2663,8 @@ function leaveMarket() {
   marketSession=null;
   $('marketDialog').close();
   $('marketHud').hidden=true;
-  document.body.classList.remove('market-playing','market-solo');
+  $('marketControls').hidden=true;
+  document.body.classList.remove('market-playing');
   game=campaign.game;
   ({selected,speed,pan,angle,zoom,followsTow,truckPan,openedMail,mailPage,purchaseReview,mailQueue}=campaign);
   if (restore) showBin(campaign.selectedBin);
@@ -2644,7 +2674,10 @@ function leaveMarket() {
   showNextMailBanner();
 }
 
-$('openMarket').onclick=showMarketMenu;
+$('openMarket').onclick=startMarket;
+$('marketReplay').onclick=startMarket;
+$('marketTruck0').onclick=()=>selectTruck(0);
+$('marketTruck1').onclick=()=>selectTruck(1);
 $('closeMarket').onclick=leaveMarket;
 $('marketBack').onclick=leaveMarket;
 $('marketExit').onclick=leaveMarket;
@@ -2654,9 +2687,6 @@ $('marketPause').onclick=()=>{
   speed=speed?0:1;
   updateMarket();
 };
-document.querySelectorAll('[data-market]').forEach(button=>{
-  button.onclick=()=>startMarket(button.dataset.market);
-});
 
 function setSpeedMenu(open) {
   $('speeds').hidden=!open;

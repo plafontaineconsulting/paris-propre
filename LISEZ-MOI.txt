@@ -1,4 +1,4 @@
-PARIS PROPRE ! — v0.9.4
+PARIS PROPRE ! — v0.9.5
 
 Ouvrir index.html pour jouer sur le plan des 15e et 7e. Le bouton
 « Ouvrir les deux arrondissements » se trouve dans Secteurs.

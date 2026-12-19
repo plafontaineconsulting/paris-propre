@@ -301,6 +301,12 @@ Le défi emploie les itinéraires et la capacité de benne du jeu. Le scénario 
 
 Les essais Chrome à 320 et 390 px ont vérifié l’ouverture sans défilement, la réussite des trois stratégies, la pause, le passage progressif des rues de l’orange au vert, l’échéance, le rejeu et la reprise de la partie principale. Les affectations de quartier, le rechargement hors ligne et l’adresse Wi-Fi ont aussi été testés. L’essai sur Safari iPhone physique reste à faire.
 
+## v0.9.5 — Marché à piloter
+
+Le défi s’ouvre directement avec deux camions au dépôt, cinq bacs et 90 secondes. Le joueur choisit un camion, puis touche un bac. Chaque camion attend un nouvel ordre après sa collecte et ne reçoit qu’un ordre à la fois. Si nécessaire, il vide sa benne ou fait le plein avant la collecte demandée. Certains bacs peuvent tenir ensemble dans la benne. La fiche du camion indique sa disponibilité et l’espace restant, ou le bac affecté. Une même poubelle ne peut être confiée qu’à un camion.
+
+Les essais Chrome à 320 et 390 px ont confirmé le lancement direct, l’attente des ordres au dépôt, l’affectation aux deux camions, la protection contre les doublons, le passage au vert des trois rues, l’échéance, le rejeu et la reprise de la partie principale. Le lien Wi-Fi et le mode hors ligne ont été vérifiés. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.
