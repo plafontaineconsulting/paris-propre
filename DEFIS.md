@@ -1,6 +1,6 @@
 # Parcours de Paris Propre !
 
-Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Six défis sont jouables dans la v0.10.12. Les autres sont des propositions de conception.
+Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan affiche les étapes locales et leurs résultats. Sept défis sont jouables dans la v0.11.0. La première épreuve du deuxième chapitre se joue encore à Convention. Les autres sont des propositions de conception.
 
 Une manche présente un objectif principal et introduit au plus une règle nouvelle. Les défis suivants combinent des règles déjà apprises, avec des messages ou un budget quand ils créent un vrai choix. La durée augmente progressivement jusqu’à dix minutes pour les dernières épreuves. Le chronomètre sert notamment aux épreuves de coordination, aux urgences et à certains objectifs de caisse. Les anecdotes ci-dessous relèvent de la fiction du jeu. Voir les [règles d’or](PROJET.md#règles-dor-des-défis).
 
@@ -19,7 +19,7 @@ Une manche présente un objectif principal et introduit au plus une règle nouve
 
 | Nº | Défi | Ce qu’on doit réussir |
 |---:|---|---|
-| 7 | À un pour cent près | Répartir des bacs entre deux bennes et atteindre le dépôt avec le moins d’espace perdu. Le comptable a apporté une calculatrice et un sandwich. |
+| 7 | À un pour cent près | Redistribuer les quatre bacs en cours de route quand celui du marché passe de 40 à 42 %. Retour avec les deux bennes à 95 % ou plus dans les trois minutes. Les deux chauffeurs règlent à la radio la question de savoir qui avait dit « à demain ». |
 | 8 | Les feux de la rampe | Passer deux points de contrôle pendant leurs fenêtres de circulation. Le feu rouge a l’air de répéter son monologue. |
 | 9 | Le petit détour de 2 km | Comparer deux itinéraires et rester sous un budget en mètres. Le GPS du dépôt persiste à dire « presque arrivé ». |
 | 10 | Chargé comme un lundi | Trier plusieurs sortes de déchets dans des véhicules compatibles. Le camion à verre refuse les cartons, même très bien élevés. |

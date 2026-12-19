@@ -448,6 +448,12 @@ Les essais Chrome à 320 et 390 px ont vérifié le placement dans un espace lib
 
 Le délai du Trottoir clandestin passe à 3 minutes, du premier départ jusqu’au retour au dépôt. La fiche du défi continue d’afficher le meilleur chrono déjà établi.
 
+## v0.11.0 — À un pour cent près
+
+La victoire du Trottoir clandestin ouvre le septième défi. Les deux camions partent avec des bennes à 59 % et 32 %. Ils doivent vider quatre bacs de Convention et revenir une seule fois au dépôt, à 95 % ou plus chacun, en 3 minutes. Une hausse de 40 à 42 % au marché invalide le plan initial des deux camions pendant leur premier trajet. Le joueur compare les charges et réaffecte les bacs en cours de route. La radio montre le dialogue entre les chauffeurs et un rappel apparaît dans le bilan de victoire.
+
+Les essais Chrome à 320 et 390 px ont vérifié l’accès aux sept étapes, la hausse pendant que les deux camions roulent, l’échec du plan initial, deux répartitions gagnantes à 98 % et 100 %, la radio, l’échéance et les records après rechargement. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses depuis l’adresse publique. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète.
