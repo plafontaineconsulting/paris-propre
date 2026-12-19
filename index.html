@@ -78,7 +78,7 @@
       </section>
       <div id="fuelOffer" class="fuel-offer" hidden>
         <div><strong id="fuelOfferTitle">Chef mécano</strong><span id="fuelOfferText"></span></div>
-        <button id="fuelBuy" type="button"><strong id="fuelBuyPrice"></strong><span id="fuelBuyTruck"></span></button>
+        <button id="fuelCan" type="button"><strong id="fuelCanLitres"></strong><span id="fuelCanTruck"></span></button>
       </div>
     </section>
     <section id="fuelDispatch" class="fuel-dispatch" aria-label="Préparer la collecte" hidden>
@@ -406,6 +406,7 @@ const hasTruckTeam=crews.hasTeam ?? ((game,truck)=>{
 const mail=window.ServiceMail;
 const sectors=window.Sectors;
 const TRUCK_SPEED=29;
+const FUEL_RUN_SPEED=14;
 const CITY_TANK=80;
 const CHALLENGES=[
   {
@@ -451,14 +452,14 @@ const CHALLENGES=[
     ]
   },
   {
-    id:'fuel-run', recordId:'fuel-run-four-bins', name:'Le plein, s’il vous plaît', pin:36,
+    id:'fuel-run', recordId:'fuel-run-express', previousRecordIds:['fuel-run-four-bins'], name:'Le plein, s’il vous plaît', pin:36,
     brief:'Vide quatre bacs et ramène les deux camions au dépôt. Vérifie la place en benne, l’ordre des arrêts et les litres au retour.',
-    fuelRun:{tanks:[6.2,5.4],budget:12,canLitres:2,canPrice:8},
+    fuelRun:{tanks:[8.7,4.4],canLitres:2},
     streets:[
-      {name:'Rue Blomet',nodes:[185],amounts:[46]},
-      {name:'Rue de Vaugirard',nodes:[310],amounts:[45]},
-      {name:'Rue Dombasle',nodes:[377],amounts:[51]},
-      {name:'Rue Alain Chartier',nodes:[36],amounts:[53]}
+      {name:'Rue de Vaugirard',nodes:[310],amounts:[53]},
+      {name:'Rue Dombasle',nodes:[377],amounts:[54]},
+      {name:'Rue Alain Chartier',nodes:[36],amounts:[45]},
+      {name:'Rue Olivier de Serres',nodes:[109],amounts:[46]}
     ]
   }
 ];
@@ -2645,8 +2646,8 @@ function readChallengeProgress() {
 function readChallengeBestTimes() {
   try {
     const saved=JSON.parse(localStorage.getItem(CHALLENGE_RECORDS_KEY)??'{}');
-    return new Map(CHALLENGES.flatMap(({id,recordId,seconds})=>{
-      const keys=recordId?[id,recordId]:[id];
+    return new Map(CHALLENGES.flatMap(({id,recordId,previousRecordIds=[],seconds})=>{
+      const keys=recordId?[id,...previousRecordIds,recordId]:[id];
       return keys.flatMap(key=>{
         const time=saved?.[key];
         return Number.isSafeInteger(time) && time>0 && (seconds===undefined || time<=seconds*10)?
@@ -3227,7 +3228,7 @@ function fuelStopPlan(truck,bin) {
   const route=path(truck.node,node), back=path(node,game.depot);
   if (!route || !back || truck.load+game.bins[bin].amount>100) return null;
   const metres=routeDistance(truck,route)+routeDistance(map.nodes[node],back);
-  return {route,reserve:truck.fuel-metres*finance.LITRES_PER_METRE};
+  return {route,reserve:truck.fuel-metres*finance.LITRES_PER_METRE,seconds:Math.ceil(metres/FUEL_RUN_SPEED)};
 }
 
 function fuelReturnReserve(truck) {
@@ -3268,7 +3269,7 @@ function returnFuelTruck() {
   updateMarket();
 }
 
-function buyFuelCan() {
+function useFuelCan() {
   const session=marketSession;
   if (!session?.running || !session.fuelRun || session.fuelRun.bidonTruck!==null ||
       !fuelTruckAvailable(selected)) return;
@@ -3280,18 +3281,16 @@ function buyFuelCan() {
 function updateFuelRun() {
   const {challenge,fuelRun,running}=marketSession;
   const {bin,bidonTruck}=fuelRun;
-  const {budget,canLitres,canPrice}=challenge.fuelRun;
+  const {canLitres}=challenge.fuelRun;
   setText('marketCounters',marketProgress()+'/'+game.bins.length+' bacs · '+fuelRun.home.size+'/2 rentrés');
   $('fuelOffer').hidden=!running;
-  $('fuelBuy').hidden=bidonTruck!==null;
-  $('fuelBuy').disabled=!running || !fuelTruckAvailable(selected);
-  $('fuelBuy').setAttribute('aria-label','Acheter un bidon de '+canLitres+
-    ' litres pour '+canPrice+' euros et l’ajouter au camion '+(selected+1));
-  setText('fuelBuyPrice','Bidon +'+canLitres+' L · '+canPrice+' €');
-  setText('fuelBuyTruck','Pour le camion '+(selected+1));
-  setText('fuelOfferTitle',bidonTruck===null?'Chef mécano · '+budget+' € en caisse':
-    'Bidon versé · Camion '+(bidonTruck+1)+' · '+(budget-canPrice)+' € en caisse');
-  setText('fuelOfferText',bidonTruck===null?'« La jauge est fiable. C’est le plein d’hier qui est fictif. »':
+  $('fuelCan').hidden=bidonTruck!==null;
+  $('fuelCan').disabled=!running || !fuelTruckAvailable(selected);
+  $('fuelCan').setAttribute('aria-label','Verser le bidon de '+canLitres+' litres dans le camion '+(selected+1));
+  setText('fuelCanLitres','Verser +'+canLitres+' L');
+  setText('fuelCanTruck','Pour le camion '+(selected+1));
+  setText('fuelOfferTitle',bidonTruck===null?'Chef mécano · Un seul bidon':'Bidon versé · Camion '+(bidonTruck+1));
+  setText('fuelOfferText',bidonTruck===null?'Deux litres dans le bon camion et on s’épargne un détour.':
     '« La jauge vient de reprendre espoir. »');
   $('marketDepot').disabled=!running || !fuelTruckAvailable(selected) || game.trucks[selected].node===game.depot;
   const showPreview=running && bin!==null;
@@ -3301,7 +3300,7 @@ function updateFuelRun() {
     const amount=game.bins[bin].amount, space=100-truck.load;
     const plan=fuelPreview(selected,bin);
     setText('fuelStop',challenge.streets[bin].name+' · Camion '+(selected+1));
-    setText('fuelForecast',plan?(plan.reserve>.001?fuelLitres(plan.reserve)+' restants au retour':
+    setText('fuelForecast',plan?(plan.reserve>.001?fuelLitres(plan.reserve)+' au retour · '+plan.seconds+' s de trajet':
       'Il manque '+fuelLitres(Math.max(.01,-plan.reserve))+' pour rentrer'):
       headingToBin(bin)?'Camion déjà en route vers ce bac.':!fuelTruckAvailable(selected)?
         'Choisis un camion disponible.':amount>space?
@@ -3322,7 +3321,7 @@ function updateFuelRun() {
 
 function tickFuelRun(step) {
   const {fuelRun,challenge}=marketSession;
-  for (const truck of game.trucks) advanceTruck(truck,step,14);
+  for (const truck of game.trucks) advanceTruck(truck,step,FUEL_RUN_SPEED);
   if (game.trucks.some(truck=>truck.outOfFuel)) {
     return finishChallenge(false,'Un camion est à sec. Le chef mécano a sorti sa paire de chaussures de dépannage.');
   }
@@ -3538,7 +3537,7 @@ $('marketNext').onclick=()=>{
 $('marketTruck0').onclick=()=>selectTruck(0);
 $('marketTruck1').onclick=()=>selectTruck(1);
 $('marketDepot').onclick=requestMarketDepot;
-$('fuelBuy').onclick=buyFuelCan;
+$('fuelCan').onclick=useFuelCan;
 $('fuelSend').onclick=sendFuelTruck;
 $('chaseHold').onclick=()=>replyToChase(true);
 $('chaseHeadsUp').onclick=()=>replyToChase(false);

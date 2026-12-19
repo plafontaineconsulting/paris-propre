@@ -1,8 +1,8 @@
 # Parcours de Paris Propre !
 
-Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Cinq défis sont jouables dans la v0.10.6. Les autres sont des propositions de conception.
+Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Cinq défis sont jouables dans la v0.10.7. Les autres sont des propositions de conception.
 
-Une manche présente un objectif principal et introduit au plus une règle nouvelle. Les défis suivants combinent des règles déjà apprises, avec des messages ou un budget quand ils créent un vrai choix. La durée augmente progressivement jusqu’à dix minutes pour les dernières épreuves. Voir les [règles d’or](PROJET.md#règles-dor-des-défis). Le chronomètre sert aux épreuves de coordination et aux urgences. Les épreuves de budget, de distance ou de planification peuvent se jouer à son rythme. Les anecdotes ci-dessous relèvent de la fiction du jeu.
+Une manche présente un objectif principal et introduit au plus une règle nouvelle. Les défis suivants combinent des règles déjà apprises, avec des messages ou un budget quand ils créent un vrai choix. La durée augmente progressivement jusqu’à dix minutes pour les dernières épreuves. Le chronomètre sert notamment aux épreuves de coordination, aux urgences et à certains objectifs de caisse. Les anecdotes ci-dessous relèvent de la fiction du jeu. Voir les [règles d’or](PROJET.md#règles-dor-des-défis).
 
 ## 1. Prise de service · Convention
 
@@ -12,7 +12,7 @@ Une manche présente un objectif principal et introduit au plus une règle nouve
 | 2 | Dernier passage à Convention | Revoir la répartition des camions sur de nouvelles rues avec un délai plus court. Le fromager refuse une nocturne pour ses déchets. |
 | 3 | Le défilé des bennes | Récupérer les accessoires, puis placer deux camions pour la photo à neuf secondes d’intervalle maximum. Un pigeon réclame les droits à l’image. |
 | 4 | Poubelle en cavale | Intercepter le bac sur l’une de ses trois haltes, parmi six points possibles. Il choisit sa destination en roulant. Mme Roussel peut le retenir au départ ou annoncer plus tôt la prochaine halte. Le bac veut homologuer son chrono. |
-| 5 | Le plein, s’il vous plaît | Répartir quatre bacs entre deux camions presque à sec. L’ordre des collectes tient compte des sens uniques, de la réserve au retour et de la place en benne. Le chef mécano propose un bidon de 2 L pour 8 €. Selon lui, la jauge est fiable, c’est le plein d’hier qui est fictif. |
+| 5 | Le plein, s’il vous plaît | Répartir quatre bacs entre deux camions presque à sec. Choisir à quel camion donner le seul bidon de 2 L pour gagner du temps. Le mécano se réserve le bidon vide pour son café. |
 | 6 | Le trottoir clandestin | Ouvrir trois accès en choisissant l’ordre des enlèvements d’encombrants. Un canapé occupe un emplacement avec la conviction d’un résident de longue date. |
 
 ## 2. Rouler malin · 15ᵉ
@@ -52,7 +52,7 @@ Une manche présente un objectif principal et introduit au plus une règle nouve
 
 | Nº | Défi | Ce qu’on doit réussir |
 |---:|---|---|
-| 25 | La caisse à la loupe | Finir avec un budget minimal en choisissant location, révision ou équipe. Le trésorier négocie chaque euro comme un traité international. |
+| 25 | La caisse à la loupe | Finir avec au moins 100 € en moins de quatre minutes, avec des recettes de collecte et des dépenses facultatives pour gagner du temps. Le trésorier négocie chaque euro comme un traité international. |
 | 26 | Deux arrondissements, un café | Répartir les camions entre les deux arrondissements et garder les quartiers sous leur seuil d’alerte. La cafetière n’a pas obtenu de renfort. |
 | 27 | Le derby des dépôts | Redistribuer les véhicules après la fermeture d’un garage. Les deux chefs de dépôt revendiquent la meilleure place pour se garer en marche arrière. |
 | 28 | Papier, verre et mauvaise foi | Résoudre un problème de tri à partir de messages contradictoires. Le comité assure qu’une bouteille vide « ressemble beaucoup à du papier ». |
