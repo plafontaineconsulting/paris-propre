@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10.5"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10.8"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -89,6 +89,10 @@
       <button id="marketTruck0" type="button" aria-pressed="true"><strong>Camion 1</strong><span id="marketTruckStatus0"></span><small id="marketCapacity0"></small></button>
       <button id="marketTruck1" type="button" aria-pressed="false"><strong>Camion 2</strong><span id="marketTruckStatus1"></span><small id="marketCapacity1"></small></button>
       <button id="marketDepot" type="button">Au dépôt</button>
+    </div>
+    <div id="bulkyControls" class="bulky-controls" hidden>
+      <button id="bulkyOpen" type="button" aria-haspopup="dialog">Charger le camion</button>
+      <button id="bulkyDepot" type="button">Au dépôt</button>
     </div>
     <div class="map-quick">
       <div class="dispatch-status">
@@ -334,7 +338,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.4</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.8</p></div>
       <button class="menu-destination" data-open-page="challenges">
         <span class="menu-symbol" aria-hidden="true">✦</span>
         <span><strong>Défis</strong><small id="menuChallengeProgress"></small></span>
@@ -384,6 +388,19 @@
   <button id="openMailBanner"><strong id="mailBannerSender"></strong><span id="mailBannerTitle"></span></button>
   <button id="closeMailBanner" aria-label="Fermer la notification">×</button>
 </div>
+<dialog id="bulkyDialog" aria-labelledby="bulkyTitle">
+  <div class="bulky-head">
+    <h2 id="bulkyTitle">Chargement</h2><strong id="bulkyClock" aria-label="Temps restant"></strong>
+  </div>
+  <p id="bulkyNote" aria-live="polite"></p>
+  <div id="bulkyPieces" class="bulky-pieces" role="group" aria-label="Encombrants"></div>
+  <div id="bulkyGrid" class="bulky-grid" role="group" aria-label="Benne de quatre colonnes sur trois rangées"></div>
+  <div class="bulky-actions">
+    <button id="bulkyRotate" type="button">Pivoter ↻</button>
+    <button id="bulkyReset" type="button">Replacer</button>
+    <button id="bulkyClose" type="button" class="primary">Au plan</button>
+  </div>
+</dialog>
 <script src="data/convention.js"></script><script src="data/brassens.js?v=0.8"></script><script src="traffic.js?v=0.9.2"></script><script src="crews.js?v=0.6.2"></script><script src="finance.js?v=0.9"></script><script src="fleet-budget.js?v=0.9"></script><script src="data/paris-network.js?v=0.9.1"></script><script src="data/paris-buildings.js?v=0.9"></script><script src="landmarks.js?v=0.9.1"></script><script src="sectors.js?v=0.9.3"></script><script src="service-mail.js?v=0.9"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('map'), planContext=canvas.getContext('2d');
@@ -407,6 +424,7 @@ const mail=window.ServiceMail;
 const sectors=window.Sectors;
 const TRUCK_SPEED=29;
 const FUEL_RUN_SPEED=14;
+const BULKY_COLUMNS=4, BULKY_ROWS=3;
 const CITY_TANK=80;
 const CHALLENGES=[
   {
@@ -460,6 +478,16 @@ const CHALLENGES=[
       {name:'Rue Dombasle',nodes:[377],amounts:[54]},
       {name:'Rue Alain Chartier',nodes:[36],amounts:[45]},
       {name:'Rue Olivier de Serres',nodes:[109],amounts:[46]}
+    ]
+  },
+  {
+    id:'bulky', name:'Le trottoir clandestin', pin:377, seconds:150,
+    brief:'Quatre meubles, un seul trajet. « Le canapé est là depuis lundi. Mardi, il a reçu un coussin. Mercredi, du courrier. » — Mme Roussel',
+    bulky:[
+      {name:'Canapé',street:'Rue Blomet',node:185,icon:'🛋',color:'#733ca3',cells:[[0,0],[0,1],[0,2],[1,2]]},
+      {name:'Armoire',street:'Rue de Vaugirard',node:310,icon:'▤',color:'#a8472a',cells:[[0,0],[1,0],[2,0]]},
+      {name:'Fauteuil',street:'Rue Dombasle',node:377,icon:'▟',color:'#266c92',cells:[[0,0],[1,0],[0,1]]},
+      {name:'Matelas',street:'Rue Alain Chartier',node:36,icon:'▰',color:'#26734c',cells:[[0,0],[1,0]]}
     ]
   }
 ];
@@ -836,6 +864,12 @@ function requestDepot(truck) {
 function arrive(truck) {
   const target=truck.target;
   if (!target) return;
+  if (target.kind==='bulky') {
+    truck.target=null;
+    marketSession.bulky.arrived.add(target.idx);
+    openBulkyBoard(target.idx);
+    return;
+  }
   if (target.kind==='intercept') {
     truck.target=null;
     return;
@@ -2011,6 +2045,10 @@ for (const [i,bin] of game.bins.entries()) {
   if (overview) break;
   const point=project(map.nodes[bin.node]);
   if (point.x< -20 || point.x>view.w+20 || point.y< -20 || point.y>view.h+20) continue;
+  if (marketSession?.bulky) {
+    drawBulkyMarker(i,point);
+    continue;
+  }
   const challenge=marketSession?.streets;
   if (challenge && marketSession.urgent?.bin===i && bin.amount>=.001) continue;
   const assignee=challenge?marketSession.orders.findIndex(queue=>queue.includes(i)):-1;
@@ -2079,9 +2117,11 @@ function dispatchAt(kind,index) {
   if (kind==='truck') return selectTruck(index);
   if (kind==='parade') return orderParadeStop(index);
   if (kind==='chase') return orderChaseStop(index);
+  if (kind==='bulky') return orderBulkyStop(index);
   if (kind==='area') return focusOnMap(map.paris.areas[index].center,1.05);
   const truck=game.trucks[selected];
   if (kind==='depot') {
+    if (marketSession?.bulky) return returnBulkyTruck();
     if (marketSession?.running) requestMarketDepot();
     else requestDepot(truck);
   }
@@ -2735,7 +2775,7 @@ function showChallengeDetail() {
   $('challengeRecord').hidden=best===undefined && !completed;
   setText('challengeRecord',best===undefined?'Chrono à établir':'Meilleur chrono · '+challengeTimeText(best));
   const type=challenge.fuelRun?'Autonomie · sans limite de temps':challenge.seconds+' s · '+
-    (challenge.chase?'Interception':challenge.parade?'Coordination':'Collecte');
+    (challenge.bulky?'Chargement':challenge.chase?'Interception':challenge.parade?'Coordination':'Collecte');
   setText('challengeStatus',unlocked?(completed?'Réussi · ':'')+type:'Verrouillé · réussis le défi précédent');
   const play=$('playChallenge');
   play.disabled=!unlocked || mode!=='real';
@@ -2776,11 +2816,13 @@ function startMarket(index) {
     mailQueue=[];
   }
   const bins=[];
-  const streets=(challenge.streets??[]).map(street=>addMarketStreet(street,bins));
+  const streetStops=challenge.bulky?.map(piece=>({name:piece.street,nodes:[piece.node],amounts:[1]}))??challenge.streets??[];
+  const streets=streetStops.map(street=>addMarketStreet(street,bins));
   const parade=challenge.parade?{visited:new Set(),deadline:null}:null;
   const chase=challenge.chase?{stop:0,visited:new Set([0]),leavesAt:challenge.chase[0].wait,leg:null,reply:null}:null;
   const fuelRun=challenge.fuelRun?{bin:null,home:new Set(),bidonTruck:null}:null;
-  Object.assign(marketSession,{challenge,index,streets,parade,chase,fuelRun,orders:[[],[]],urgent:null,started:false,running:true,won:false});
+  const bulky=challenge.bulky?{arrived:new Set(),placements:new Map(),piece:0,turn:0,note:''}:null;
+  Object.assign(marketSession,{challenge,index,streets,parade,chase,fuelRun,bulky,orders:[[],[]],urgent:null,started:false,running:true,won:false});
   setText('challengeHudTitle',challenge.name);
   setText('marketUrgentStreet',challenge.urgent?'Urgence · '+challenge.urgent.name:'');
   if (challenge.urgent) $('marketLocate').setAttribute('aria-label','Localiser le bac urgent · '+challenge.urgent.name);
@@ -2788,14 +2830,16 @@ function startMarket(index) {
   document.body.classList.add('market-playing');
   document.body.classList.toggle('parade-playing',Boolean(parade||chase));
   $('marketHud').hidden=false;
-  $('marketControls').hidden=false;
+  $('marketControls').hidden=Boolean(bulky);
+  $('bulkyControls').hidden=!bulky;
   game=makeService(depotForMap(),bins,true);
   showBin(null);
-  for (let i=0;i<marketSession.orders.length;i++) {
+  for (let i=0;i<(bulky?1:marketSession.orders.length);i++) {
     addTruck(false);
     // The short challenge has predictable vehicles and no random breakdowns.
     game.trucks[i].failureThreshold=Infinity;
     if (fuelRun) game.trucks[i].fuel=challenge.fuelRun.tanks[i];
+    if (bulky) game.trucks[i].fuel=CITY_TANK;
   }
   crews.prepare(game);
   selected=0;
@@ -2803,7 +2847,7 @@ function startMarket(index) {
   speed=1;
   syncSpeed();
   const stops=challenge.chase??challenge.parade??bins;
-  focusOnMap(centreOf(stops.map(stop=>map.nodes[stop.node])),fuelRun?1.32:1.55);
+  focusOnMap(centreOf(stops.map(stop=>map.nodes[stop.node])),fuelRun||bulky?1.32:1.55);
   setText('hint',fuelRun?'Touche un bac pour comparer les réserves au retour.':
     chase?'Touche une halte pour y envoyer le camion sélectionné.':parade?'Choisis un camion et touche son repère.':'Un camion peut prendre deux bacs si leur total tient dans sa benne.');
   updateMarket();
@@ -3214,6 +3258,179 @@ function tickChase(step) {
   }
 }
 
+function bulkyShape(piece,turn) {
+  let cells=piece.cells;
+  for (let i=0;i<turn;i++) {
+    const height=1+Math.max(...cells.map(([,y])=>y));
+    cells=cells.map(([x,y])=>[height-1-y,x]);
+  }
+  return cells;
+}
+
+function bulkyAtRest() {
+  const truck=game.trucks[0];
+  return marketSession.running && !truck.target && !truck.route.length;
+}
+
+function nextBulkyPiece() {
+  const {arrived,placements}=marketSession.bulky;
+  return [...arrived].find(index=>!placements.has(index));
+}
+
+function drawBulkyMarker(index,point) {
+  const piece=marketSession.challenge.bulky[index];
+  const clean=game.bins[index].amount===0;
+  const pin={x:point.x,y:point.y-14};
+  line(point,pin,clean?'#157555':piece.color,4);
+  circle(pin,15,clean?'#157555':piece.color,'#fff');
+  label(clean?'✓':piece.icon,pin.x,pin.y+5,16,'#fff');
+  label(piece.name,pin.x,pin.y-21,11,'#3b285d');
+  if (!clean) hit.push({kind:'bulky',i:index,x:pin.x,y:pin.y,r:21});
+}
+
+function orderBulkyStop(index) {
+  if (!marketSession?.bulky || !bulkyAtRest()) return;
+  if (nextBulkyPiece()!==undefined) return openBulkyBoard();
+  if (game.bins[index].amount===0) return;
+  const truck=game.trucks[0];
+  const route=path(truck.node,game.bins[index].node);
+  if (!route) return notice('Ce passage est inaccessible depuis ici.');
+  truck.route=route;
+  truck.target={kind:'bulky',idx:index};
+  truck.driver=game.crews.indexOf(crews.active(game,truck));
+  updateBulky();
+}
+
+function returnBulkyTruck() {
+  if (!marketSession?.bulky || !bulkyAtRest()) return;
+  if (marketSession.bulky.placements.size!==game.bins.length) {
+    return notice('Charge les quatre meubles avant de rentrer.');
+  }
+  if (assign(game.trucks[0],'depot',0,true)) updateBulky();
+}
+
+function openBulkyBoard(index=nextBulkyPiece()??marketSession.bulky.piece) {
+  if (!bulkyAtRest()) return;
+  const {bulky,challenge}=marketSession;
+  bulky.piece=index;
+  bulky.turn=bulky.placements.get(index)?.turn??0;
+  bulky.note='';
+  $('bulkyPieces').replaceChildren(...challenge.bulky.map((piece,i)=>{
+    const button=document.createElement('button');
+    const diagram=document.createElement('span');
+    const name=document.createElement('span');
+    diagram.className='bulky-diagram';
+    diagram.setAttribute('aria-hidden','true');
+    button.style.setProperty('--piece',piece.color);
+    name.textContent=piece.name;
+    button.append(diagram,name);
+    button.onclick=()=>{
+      bulky.piece=i;
+      bulky.turn=bulky.placements.get(i)?.turn??0;
+      bulky.note='';
+      renderBulkyBoard();
+    };
+    return button;
+  }));
+  $('bulkyGrid').replaceChildren(...Array.from({length:BULKY_COLUMNS*BULKY_ROWS},(_,i)=>{
+    const button=document.createElement('button');
+    button.onclick=()=>placeBulkyPiece(i);
+    return button;
+  }));
+  renderBulkyBoard();
+  updateBulky();
+  if (!$('bulkyDialog').open) $('bulkyDialog').showModal();
+}
+
+function renderBulkyBoard() {
+  const {bulky,challenge}=marketSession;
+  const {arrived,placements,piece,turn}=bulky;
+  for (const [index,button] of [...$('bulkyPieces').children].entries()) {
+    const item=challenge.bulky[index];
+    const orientation=index===piece?turn:placements.get(index)?.turn??0;
+    const diagram=button.firstElementChild;
+    diagram.replaceChildren(...bulkyShape(item,orientation).map(([x,y])=>{
+      const cell=document.createElement('i');
+      cell.style.gridColumn=x+1;
+      cell.style.gridRow=y+1;
+      return cell;
+    }));
+    button.setAttribute('aria-pressed',String(index===piece));
+    button.dataset.state=placements.has(index)?'loaded':arrived.has(index)?'ready':'street';
+    button.setAttribute('aria-label',item.name+' · '+(placements.has(index)?'chargé':arrived.has(index)?'à placer':'sur le trottoir'));
+  }
+  const occupied=new Map();
+  for (const [index,{cells}] of placements) cells.forEach(cell=>occupied.set(cell,index));
+  for (const [i,cell] of [...$('bulkyGrid').children].entries()) {
+    const owner=occupied.get(i);
+    const item=challenge.bulky[owner];
+    const anchor=placements.get(owner)?.cells[0]===i;
+    cell.style.setProperty('--piece',item?.color??'');
+    cell.dataset.occupied=String(Boolean(item));
+    cell.setAttribute('aria-label','Rangée '+(Math.floor(i/BULKY_COLUMNS)+1)+
+      ', colonne '+(i%BULKY_COLUMNS+1)+(item?' · '+item.name:' · libre'));
+    cell.textContent=anchor?item.icon:'';
+    cell.disabled=!speed || !arrived.has(piece);
+  }
+  $('bulkyRotate').disabled=false;
+  $('bulkyReset').disabled=!speed || !placements.size;
+  setText('bulkyNote',bulky.note||(!arrived.has(piece)?'Cette forme est encore sur le trottoir.':
+    !speed?'Reprends la manche pour charger.':placements.has(piece)?
+      'Touche une case pour déplacer le meuble sélectionné.':'Choisis une case pour poser le meuble sélectionné.'));
+}
+
+function placeBulkyPiece(anchor) {
+  if (!speed || !bulkyAtRest()) return;
+  const {bulky,challenge}=marketSession;
+  const {piece,turn,arrived,placements}=bulky;
+  if (!arrived.has(piece)) return;
+  const x=anchor%BULKY_COLUMNS, y=Math.floor(anchor/BULKY_COLUMNS);
+  const shape=bulkyShape(challenge.bulky[piece],turn);
+  const cells=shape.map(([dx,dy])=>(y+dy)*BULKY_COLUMNS+x+dx);
+  if (shape.some(([dx,dy])=>x+dx>=BULKY_COLUMNS || y+dy>=BULKY_ROWS)) {
+    bulky.note='Ça dépasse de la benne. Essaie une autre case ou pivote.';
+  } else if ([...placements].some(([other,placement])=>other!==piece && cells.some(cell=>placement.cells.includes(cell)))) {
+    bulky.note='Ces cases sont déjà prises.';
+  } else {
+    placements.set(piece,{turn,cells});
+    game.bins[piece].amount=0;
+    const next=nextBulkyPiece();
+    bulky.note=next===undefined?'Meuble en place. Tu peux reprendre la tournée.':'Meuble en place. Choisis une case pour le suivant.';
+    if (next!==undefined) {
+      bulky.piece=next;
+      bulky.turn=0;
+    }
+  }
+  renderBulkyBoard();
+  updateBulky();
+}
+
+function updateBulky() {
+  const {bulky,challenge,running}=marketSession;
+  const truck=game.trucks[0];
+  const packed=bulky.placements.size;
+  const moving=Boolean(truck.target);
+  const ready=packed===challenge.bulky.length;
+  setText('marketCounters',packed+'/'+challenge.bulky.length+' chargés · '+
+    (truck.target?.kind==='depot'?'Vers le dépôt':moving?'Vers le meuble':ready?'Prêt à rentrer':
+      nextBulkyPiece()!==undefined?'À placer dans la benne':'Touche un meuble sur le plan'));
+  setText('bulkyClock',$('marketShiftClock').textContent);
+  setText('bulkyOpen',nextBulkyPiece()!==undefined?'Charger le camion':'Plan de chargement');
+  $('bulkyOpen').disabled=!running || moving;
+  $('bulkyDepot').disabled=!running || moving || !ready;
+}
+
+function tickBulky(step) {
+  const truck=game.trucks[0];
+  advanceTruck(truck,step);
+  if (!truck.target && truck.node===game.depot && marketSession.bulky.placements.size===game.bins.length) {
+    return finishChallenge(true,'Mme Roussel peut enfin barrer le canapé des boîtes aux lettres.');
+  }
+  if (game.time>=marketSession.challenge.seconds) {
+    finishChallenge(false,'Le service ferme. Le fauteuil a réservé une nuit de plus sur le trottoir.');
+  }
+}
+
 function fuelLitres(litres) {
   return Math.abs(litres).toFixed(2).replace('.',',')+' L';
 }
@@ -3363,6 +3580,7 @@ function tickMarket(dt) {
   game.time=nextTime;
   if (marketSession.parade) return tickParade(step);
   if (marketSession.chase) return tickChase(step);
+  if (marketSession.bulky) return tickBulky(step);
   const allBusy=game.trucks.every(truck=>truck.target?.kind==='bin');
   if (!marketSession.urgent && ((game.time>=1 && allBusy) || game.time>=25)) addMarketUrgency();
   game.trucks.forEach((truck,index)=>{
@@ -3393,6 +3611,7 @@ function finishChallenge(won,reason) {
   marketSession.running=false;
   marketSession.won=won;
   speed=0;
+  $('bulkyDialog').close();
   syncSpeed();
   clearTimeout(toastTimer);
   $('toast').classList.remove('show');
@@ -3418,7 +3637,8 @@ function finishChallenge(won,reason) {
   $('marketNext').hidden=!won || !CHALLENGES[marketSession.index+1];
   $('marketReplay').classList.toggle('primary',$('marketNext').hidden);
   setText('marketTitle',won?'Défi réussi !':'Défi perdu');
-  const result=marketSession.fuelRun?(won?game.bins.length+' bacs vidés · 2 camions au dépôt':''):
+  const result=marketSession.bulky?(won?'4 passages libérés · un seul trajet':''):
+    marketSession.fuelRun?(won?game.bins.length+' bacs vidés · 2 camions au dépôt':''):
     marketSession.parade?marketSession.parade.visited.size+'/4 repères':
     marketSession.chase?(won?'Interception':'Fin de la course'):
     marketProgress()+'/'+game.bins.length+' bacs vidés';
@@ -3453,6 +3673,7 @@ function updateMarket() {
   if (marketSession.parade) return updateParade();
   if (marketSession.chase) return updateChase();
   if (marketSession.fuelRun) return updateFuelRun();
+  if (marketSession.bulky) return updateBulky();
   const chosen=game.trucks[selected];
   $('marketDepot').disabled=!canRequestMarketDepot(chosen);
   game.trucks.forEach((truck,index)=>{
@@ -3520,6 +3741,8 @@ function leaveMarket() {
   $('marketDialog').close();
   $('marketHud').hidden=true;
   $('marketControls').hidden=true;
+  $('bulkyControls').hidden=true;
+  $('bulkyDialog').close();
   $('fuelDispatch').hidden=true;
   document.body.classList.remove('market-playing','parade-playing');
   game=campaign.game;
@@ -3537,6 +3760,24 @@ $('marketNext').onclick=()=>{
 $('marketTruck0').onclick=()=>selectTruck(0);
 $('marketTruck1').onclick=()=>selectTruck(1);
 $('marketDepot').onclick=requestMarketDepot;
+$('bulkyOpen').onclick=()=>openBulkyBoard();
+$('bulkyDepot').onclick=returnBulkyTruck;
+$('bulkyClose').onclick=()=>$('bulkyDialog').close();
+$('bulkyRotate').onclick=()=>{
+  const {bulky}=marketSession;
+  bulky.turn=(bulky.turn+1)%4;
+  bulky.note='';
+  renderBulkyBoard();
+};
+$('bulkyReset').onclick=()=>{
+  const {bulky}=marketSession;
+  bulky.placements.clear();
+  bulky.piece=nextBulkyPiece();
+  bulky.turn=0;
+  bulky.note='Replace les meubles avant de repartir.';
+  renderBulkyBoard();
+  updateBulky();
+};
 $('fuelCan').onclick=useFuelCan;
 $('fuelSend').onclick=sendFuelTruck;
 $('chaseHold').onclick=()=>replyToChase(true);

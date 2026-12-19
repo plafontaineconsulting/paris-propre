@@ -420,6 +420,12 @@ Le défi 5 propose un seul bidon de 2 L à verser dans l’un des deux camions. 
 
 Les essais Chrome à 320 et 390 px ont mesuré 1 min 17,1 s sans bidon et 47,5 s en l’utilisant sur la tournée rapide. Ils ont vérifié la précision de la réserve au retour, l’usage unique du bidon et la conservation des records après rechargement. L’essai Safari sur iPhone physique reste à faire.
 
+## v0.10.8 — Le trottoir clandestin
+
+La sixième épreuve se débloque après Le plein, s’il vous plaît. À Convention, un seul camion doit charger quatre encombrants dans douze cases et rentrer au dépôt avant 2 min 30. Le plan de chargement montre les formes avant le départ. À chaque arrivée, le joueur sélectionne, pivote et pose le meuble par touches. Le passage devient vert une fois libéré. À l’arrêt, le joueur peut déplacer un meuble ou reprendre le placement des meubles déjà ramassés. La manche commence au premier départ et le meilleur chrono est enregistré au retour du camion chargé.
+
+Les essais Chrome à 320 et 390 px ont vérifié le verrouillage, les repères accessibles au départ, les cibles de 44 px, le panneau sans défilement, le refus des collisions et des débordements, la réorganisation, les quatre passages libérés, le trajet unique, la défaite pendant le chargement au terme du délai et la persistance du record. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses depuis l’adresse publique. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète.
