@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10.1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10.2"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -68,6 +68,14 @@
         <strong id="marketUrgentClock" aria-label="Temps restant pour le bac urgent"></strong>
       </button>
       <p id="marketUrgencyResult" hidden></p>
+      <section id="chaseMessage" class="chase-message" aria-labelledby="chaseSender" hidden>
+        <strong id="chaseSender">Mme Roussel · Gardienne</strong>
+        <p>Votre bac a pris le passage pour piétons. Il attend le bonhomme vert.</p>
+        <div class="chase-replies">
+          <button id="chaseHold" type="button">Retenir le bac <span>+12 s à Eugène Millon</span></button>
+          <button id="chaseShortcut" type="button">Direction Dombasle <span>Le bac saute l’arrêt Blomet</span></button>
+        </div>
+      </section>
     </section>
     <div id="marketControls" class="market-controls" role="group" aria-label="Choisir le camion du défi" hidden>
       <button id="marketTruck0" type="button" aria-pressed="true"><strong>Camion 1</strong><span id="marketTruckStatus0"></span><small id="marketCapacity0"></small></button>
@@ -318,7 +326,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.1</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.2</p></div>
       <button class="menu-destination" data-open-page="challenges">
         <span class="menu-symbol" aria-hidden="true">✦</span>
         <span><strong>Défis</strong><small id="menuChallengeProgress"></small></span>
@@ -420,6 +428,15 @@ const CHALLENGES=[
       {truck:1,node:310,label:'Paillettes'},
       {truck:0,node:378,label:'Pose A'},
       {truck:1,node:292,label:'Pose B'}
+    ]
+  },
+  {
+    id:'runaway', name:'Poubelle en cavale', pin:60, seconds:105,
+    brief:'Un bac s’est inscrit à une course sur roulettes. Envoie un camion à une halte pour l’intercepter.',
+    chase:[
+      {node:60,name:'Eugène Millon',wait:8},
+      {node:185,name:'Blomet',wait:9},
+      {node:378,name:'Dombasle',wait:12}
     ]
   }
 ];
@@ -796,6 +813,10 @@ function requestDepot(truck) {
 function arrive(truck) {
   const target=truck.target;
   if (!target) return;
+  if (target.kind==='intercept') {
+    truck.target=null;
+    return;
+  }
   if (target.kind==='parade') {
     marketSession.parade.visited.add(target.idx);
     truck.target=null;
@@ -1977,6 +1998,7 @@ drawTruck(game.trucks[selected], selected);
 drawTow();
 if (marketSession?.urgent) drawMarketUrgent();
 if (marketSession?.parade) drawParadeStops();
+if (marketSession?.chase) drawChase();
 }
 
 const pointers = new Map();
@@ -2026,6 +2048,7 @@ function tapMap(point) {
 function dispatchAt(kind,index) {
   if (kind==='truck') return selectTruck(index);
   if (kind==='parade') return orderParadeStop(index);
+  if (kind==='chase') return orderChaseStop(index);
   if (kind==='area') return focusOnMap(map.paris.areas[index].center,1.05);
   const truck=game.trucks[selected];
   if (kind==='depot') {
@@ -2677,7 +2700,7 @@ function showChallengeDetail() {
   $('challengeRecord').hidden=best===undefined && !completed;
   setText('challengeRecord',best===undefined?'Chrono à établir':'Meilleur chrono · '+challengeTimeText(best));
   setText('challengeStatus',completed?'Réussi · limite '+challenge.seconds+' s':
-    unlocked?challenge.seconds+' s · '+(challenge.parade?'Coordination':'Collecte'):
+    unlocked?challenge.seconds+' s · '+(challenge.chase?'Interception':challenge.parade?'Coordination':'Collecte'):
     'Verrouillé · réussis le défi précédent');
   const play=$('playChallenge');
   play.disabled=!unlocked || mode!=='real';
@@ -2720,13 +2743,14 @@ function startMarket(index) {
   const bins=[];
   const streets=(challenge.streets??[]).map(street=>addMarketStreet(street,bins));
   const parade=challenge.parade?{visited:new Set(),deadline:null}:null;
-  Object.assign(marketSession,{challenge,index,streets,parade,orders:[[],[]],urgent:null,started:false,running:true,won:false});
+  const chase=challenge.chase?{stop:0,leavesAt:challenge.chase[0].wait,leg:null,reply:null}:null;
+  Object.assign(marketSession,{challenge,index,streets,parade,chase,orders:[[],[]],urgent:null,started:false,running:true,won:false});
   setText('challengeHudTitle',challenge.name);
   setText('marketUrgentStreet',challenge.urgent?'Urgence · '+challenge.urgent.name:'');
   if (challenge.urgent) $('marketLocate').setAttribute('aria-label','Localiser le bac urgent · '+challenge.urgent.name);
   $('marketDialog').close();
   document.body.classList.add('market-playing');
-  document.body.classList.toggle('parade-playing',Boolean(parade));
+  document.body.classList.toggle('parade-playing',Boolean(parade||chase));
   $('marketHud').hidden=false;
   $('marketControls').hidden=false;
   game=makeService(depotForMap(),bins,true);
@@ -2741,9 +2765,9 @@ function startMarket(index) {
   angle=0;
   speed=1;
   syncSpeed();
-  const stops=parade?challenge.parade:bins;
+  const stops=challenge.chase??challenge.parade??bins;
   focusOnMap(centreOf(stops.map(stop=>map.nodes[stop.node])),1.55);
-  setText('hint',parade?'Choisis un camion et touche son repère.':'Un camion peut prendre deux bacs si leur total tient dans sa benne.');
+  setText('hint',chase?'Touche une halte pour y envoyer le camion sélectionné.':parade?'Choisis un camion et touche son repère.':'Un camion peut prendre deux bacs si leur total tient dans sa benne.');
 }
 
 function marketRouteNow(truck,goal) {
@@ -2803,7 +2827,7 @@ function sendMarketOrder(index) {
 }
 
 function canRequestMarketDepot(truck) {
-  return marketSession?.running && !marketSession.parade && !truck.returnRequested && truck.target?.kind!=='depot' &&
+  return marketSession?.running && !marketSession.parade && !marketSession.chase && !truck.returnRequested && truck.target?.kind!=='depot' &&
     (truck.target || truck.node!==game.depot || truck.load>0 || truck.fuel<tankCapacity()-.01);
 }
 
@@ -2953,6 +2977,142 @@ function tickParade(step) {
   }
 }
 
+const CHASE_SPEED=40;
+
+function chaseNextStop() {
+  const {chase,challenge}=marketSession;
+  return chase.leg?.to??(chase.stop===0 && chase.reply==='shortcut'?2:
+    Math.min(chase.stop+1,challenge.chase.length-1));
+}
+
+function chaseOfferVisible() {
+  const {chase,running}=marketSession;
+  return running && !chase.reply && chase.stop===0 && !chase.leg &&
+    game.time>=1 && game.time<chase.leavesAt;
+}
+
+function replyToChase(hold) {
+  if (!marketSession?.chase || !chaseOfferVisible()) return;
+  const {chase}=marketSession;
+  chase.reply=hold?'hold':'shortcut';
+  if (hold) chase.leavesAt+=12;
+  notice(hold?'« Douze secondes. J’ai mis mon cabas devant. »':
+    '« Il saute Blomet et roule tout droit vers Dombasle. »');
+  updateMarket();
+}
+
+function orderChaseStop(index) {
+  if (!marketSession?.running) return;
+  const {chase,challenge}=marketSession;
+  const stop=challenge.chase[index];
+  if (!stop || index<(chase.leg?.to??chase.stop) || (index===1 && chase.reply==='shortcut')) return;
+  const truck=game.trucks[selected];
+  const plan=marketRouteNow(truck,stop.node);
+  if (!plan) return notice('Ce camion n’a pas l’autonomie pour cette halte.');
+  truck.node=plan.node;
+  truck.route=plan.route;
+  truck.target={kind:'intercept',idx:index};
+  truck.driver=game.crews.indexOf(crews.active(game,truck));
+  updateMarket();
+}
+
+function chasePosition() {
+  const {chase,challenge}=marketSession;
+  if (!chase.leg) return map.nodes[challenge.chase[chase.stop].node];
+  let metres=(game.time-chase.leg.start)*CHASE_SPEED;
+  const {points,lengths}=chase.leg;
+  for (let i=0;i<lengths.length;i++) {
+    if (metres<=lengths[i] && lengths[i]>0) {
+      const a=points[i],b=points[i+1],fraction=metres/lengths[i];
+      return {x:a.x+(b.x-a.x)*fraction,y:a.y+(b.y-a.y)*fraction};
+    }
+    metres-=lengths[i];
+  }
+  return points.at(-1);
+}
+
+function drawChase() {
+  const {chase,challenge}=marketSession;
+  const first=chase.leg?.to??chase.stop;
+  for (const [index,stop] of challenge.chase.entries()) {
+    if (index<first || (index===1 && chase.reply==='shortcut')) continue;
+    const point=project(map.nodes[stop.node]);
+    const next=index===chaseNextStop();
+    circle(point,15,next?'#0c7664':'#64428f','#fff');
+    label(String(index+1),point.x,point.y+5,14,'white');
+    label(stop.name,point.x,point.y+30,11,'#38295d');
+    hit.push({kind:'chase',i:index,x:point.x,y:point.y,r:19});
+  }
+  const point=project(chasePosition());
+  const marker={x:point.x,y:point.y-20};
+  line(point,marker,'#6d2e83',3);
+  circle(marker,16,'#853b9f','#fff');
+  label('B',marker.x,marker.y+5,15,'#fff');
+  label('Bac en cavale',marker.x,marker.y-23,11,'#452565');
+  hit.push({kind:'chase',i:chase.leg?.to??chase.stop,x:marker.x,y:marker.y,r:18});
+}
+
+function updateChase() {
+  const {chase,challenge}=marketSession;
+  const stop=challenge.chase[chase.stop],next=challenge.chase[chaseNextStop()];
+  if (chase.leg) {
+    setText('marketCounters','Vers '+next.name+' · '+Math.max(0,Math.ceil(chase.leg.until-game.time))+' s');
+  } else {
+    setText('marketCounters',stop.name+' · repart dans '+Math.max(0,Math.ceil(chase.leavesAt-game.time))+' s');
+    const nextRoute=next===stop?null:path(stop.node,next.node);
+    if (nextRoute) {
+      const eta=Math.ceil(chase.leavesAt-game.time+routeDistance(map.nodes[stop.node],nextRoute)/CHASE_SPEED);
+      $('marketUrgencyResult').hidden=false;
+      setText('marketUrgencyResult','Prochaine halte · '+next.name+' dans '+eta+' s');
+    }
+  }
+  $('chaseMessage').hidden=!chaseOfferVisible();
+  for (const [index,truck] of game.trucks.entries()) {
+    $('marketTruck'+index).setAttribute('aria-pressed',String(index===selected));
+    const target=truck.target?.kind==='intercept'?challenge.chase[truck.target.idx]:null;
+    const atStop=challenge.chase.find(item=>item.node===truck.node);
+    setText('marketTruckStatus'+index,target?'Vers '+target.name:atStop?'En attente · '+atStop.name:'Au dépôt');
+    const eta=target?Math.ceil(travelSeconds(truck.node,truck,truck.route)):null;
+    setText('marketCapacity'+index,eta===null?'':eta+' s de trajet');
+  }
+}
+
+function tickChase(step) {
+  const {chase,challenge}=marketSession;
+  for (const truck of game.trucks) advanceTruck(truck,step);
+  if (game.time-step<1 && game.time>=1 && chaseOfferVisible()) notice('Mme Roussel peut intervenir sur la course du bac.');
+  if (chase.leg && game.time>=chase.leg.until) {
+    chase.stop=chase.leg.to;
+    chase.leavesAt=chase.leg.until+challenge.chase[chase.stop].wait;
+    chase.leg=null;
+    notice('Le bac fait une pause rue '+challenge.chase[chase.stop].name+'.');
+  }
+  if (!chase.leg) {
+    const node=challenge.chase[chase.stop].node;
+    const caught=game.time<=chase.leavesAt && game.trucks.some(truck=>truck.node===node && !truck.route.length);
+    if (caught) {
+      finishChallenge(true,'Bac intercepté. Il demande que son temps soit homologué.');
+      return;
+    }
+  }
+  if (game.time>=challenge.seconds || (!chase.leg && game.time>=chase.leavesAt && chase.stop===challenge.chase.length-1)) {
+    finishChallenge(false,'Le bac a quitté sa dernière halte. On l’a inscrit au marathon.');
+    return;
+  }
+  if (!chase.leg && game.time>=chase.leavesAt) {
+    const to=chaseNextStop(),from=challenge.chase[chase.stop].node;
+    const route=path(from,challenge.chase[to].node);
+    if (!route) {
+      finishChallenge(false,'La course a été interrompue.');
+      return;
+    }
+    const points=[map.nodes[from],...route.map(node=>map.nodes[node])];
+    const lengths=points.slice(1).map((point,index)=>dist(points[index],point));
+    chase.leg={to,points,lengths,start:chase.leavesAt,until:chase.leavesAt+lengths.reduce((sum,n)=>sum+n,0)/CHASE_SPEED};
+    notice('Le bac file vers '+challenge.chase[to].name+'.');
+  }
+}
+
 function tickMarket(dt) {
   if (!marketSession.started) {
     // An order may be entered while paused. Count from the first movement out of the depot.
@@ -2967,6 +3127,7 @@ function tickMarket(dt) {
   const step=nextTime-game.time;
   game.time=nextTime;
   if (marketSession.parade) return tickParade(step);
+  if (marketSession.chase) return tickChase(step);
   const allBusy=game.trucks.every(truck=>truck.target?.kind==='bin');
   if (!marketSession.urgent && ((game.time>=1 && allBusy) || game.time>=25)) addMarketUrgency();
   game.trucks.forEach((truck,index)=>{
@@ -3023,6 +3184,7 @@ function finishChallenge(won,reason) {
   $('marketReplay').classList.toggle('primary',$('marketNext').hidden);
   setText('marketTitle',won?'Défi réussi !':'Défi perdu');
   const result=marketSession.parade?marketSession.parade.visited.size+'/4 repères':
+    marketSession.chase?(won?'Interception':'Fin de la course'):
     marketProgress()+'/'+game.bins.length+' bacs vidés';
   setText('marketResult',reason+' '+result+' en '+challengeTimeText(elapsed)+'.');
   updateMarket();
@@ -3046,7 +3208,9 @@ function updateMarket() {
   setText('marketPause',speed?'Pause':'Reprendre');
   $('marketPause').disabled=!marketSession.running;
   $('marketPause').setAttribute('aria-label',speed?'Mettre le défi en pause':'Reprendre le défi');
+  $('chaseMessage').hidden=true;
   if (marketSession.parade) return updateParade();
+  if (marketSession.chase) return updateChase();
   const chosen=game.trucks[selected];
   $('marketDepot').disabled=!canRequestMarketDepot(chosen);
   game.trucks.forEach((truck,index)=>{
@@ -3130,6 +3294,8 @@ $('marketNext').onclick=()=>{
 $('marketTruck0').onclick=()=>selectTruck(0);
 $('marketTruck1').onclick=()=>selectTruck(1);
 $('marketDepot').onclick=requestMarketDepot;
+$('chaseHold').onclick=()=>replyToChase(true);
+$('chaseShortcut').onclick=()=>replyToChase(false);
 $('marketLocate').onclick=()=>{
   const stop=game.bins[marketSession.urgent.bin];
   focusOnMap(map.nodes[stop.node],Math.max(1.55,zoom));

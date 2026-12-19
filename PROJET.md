@@ -370,6 +370,14 @@ Le jeu enregistre le meilleur temps de chaque défi réussi au dixième de secon
 
 Les essais Chrome à 320 et 390 px ont vérifié l’ancien déblocage, le premier record, un temps plus lent, un temps égal, un temps plus rapide et une défaite. Deux défis ont conservé des records distincts après rechargement et hors ligne. Le lien Wi-Fi est accessible. L’essai Safari sur iPhone physique reste à faire.
 
+## v0.10.2 — Poubelle en cavale
+
+Le quatrième défi s’ouvre après la réussite du Défilé des bennes. Un bac simulé emprunte les vraies rues entre Eugène Millon, Blomet et Dombasle. Le joueur choisit une halte et peut y faire attendre un camion. Les temps de trajet et de passage sont visibles. La manche dure jusqu’à 105 secondes et peut se terminer plus tôt avec la capture ou le départ de la dernière halte.
+
+Mme Roussel intervient au début de la course. Le joueur peut retenir le bac douze secondes à Eugène Millon ou l’envoyer directement vers Dombasle. La course continue pendant la lecture du message. Les deux réponses sont facultatives et leur effet est annoncé. La capture conserve le meilleur chrono comme dans les trois autres défis.
+
+Les essais Chrome à 320 et 390 px ont vérifié le verrouillage, les repères sur le plan, les deux réponses de Mme Roussel, l’interception sans répondre, le déplacement du bac et la défaite à la dernière halte. Ils ont confirmé le retour à la partie, la reprise de la progression et du chrono, le lien Wi-Fi et le mode hors ligne. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.
