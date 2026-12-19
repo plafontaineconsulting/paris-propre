@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10.1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -138,6 +138,7 @@
       <button id="closeMarket" type="button" aria-label="Fermer">×</button>
     </div>
     <p id="marketResult" role="status"></p>
+    <p id="marketRecord" hidden></p>
     <div class="actions">
       <button id="marketNext" type="button" class="primary" hidden>Défi suivant</button>
       <button id="marketReplay" type="button">Rejouer</button>
@@ -317,7 +318,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.1</p></div>
       <button class="menu-destination" data-open-page="challenges">
         <span class="menu-symbol" aria-hidden="true">✦</span>
         <span><strong>Défis</strong><small id="menuChallengeProgress"></small></span>
@@ -348,6 +349,7 @@
         <p id="challengeStatus"></p>
         <h3 id="challengeName"></h3>
         <p id="challengeBrief"></p>
+        <p id="challengeRecord" hidden></p>
         <button id="playChallenge" type="button" class="primary">Jouer</button>
       </section>
       <p class="muted" id="challengeMapNote" hidden>Pour jouer aux défis, ouvre Convention depuis le menu.</p>
@@ -422,7 +424,9 @@ const CHALLENGES=[
   }
 ];
 const CHALLENGE_PROGRESS_KEY='paris-propre-challenges-v1';
+const CHALLENGE_RECORDS_KEY='paris-propre-challenge-times-v1';
 const completedChallenges=readChallengeProgress();
+const challengeBestTimes=readChallengeBestTimes();
 let marketSession=null, selectedChallenge=0;
 let openedMail=null, mailPage=0;
 let mailQueue=[], bannerMessage=null, bannerTimer;
@@ -2585,6 +2589,25 @@ function readChallengeProgress() {
   }
 }
 
+function readChallengeBestTimes() {
+  try {
+    const saved=JSON.parse(localStorage.getItem(CHALLENGE_RECORDS_KEY)??'{}');
+    return new Map(CHALLENGES.flatMap(challenge=>{
+      const time=saved?.[challenge.id];
+      return Number.isInteger(time) && time>0 && time<=challenge.seconds*10?[[challenge.id,time]]:[];
+    }));
+  } catch {
+    return new Map();
+  }
+}
+
+function challengeTimeText(tenths) {
+  const minutes=Math.floor(tenths/600);
+  const seconds=Math.floor(tenths/10)%60;
+  const fraction=','+(tenths%10)+' s';
+  return minutes?minutes+' min '+String(seconds).padStart(2,'0')+fraction:seconds+fraction;
+}
+
 function challengeUnlocked(index) {
   return index===0 || completedChallenges.has(CHALLENGES[index-1]?.id);
 }
@@ -2650,6 +2673,9 @@ function showChallengeDetail() {
     button.setAttribute('aria-pressed',String(index===selectedChallenge)));
   setText('challengeName',challenge.name);
   setText('challengeBrief',challenge.brief);
+  const best=challengeBestTimes.get(challenge.id);
+  $('challengeRecord').hidden=best===undefined && !completed;
+  setText('challengeRecord',best===undefined?'Chrono à établir':'Meilleur chrono · '+challengeTimeText(best));
   setText('challengeStatus',completed?'Réussi · limite '+challenge.seconds+' s':
     unlocked?challenge.seconds+' s · '+(challenge.parade?'Coordination':'Collecte'):
     'Verrouillé · réussis le défi précédent');
@@ -2974,20 +3000,31 @@ function finishChallenge(won,reason) {
   syncSpeed();
   clearTimeout(toastTimer);
   $('toast').classList.remove('show');
+  const id=marketSession.challenge.id;
+  const elapsed=Math.round(game.time*10);
+  const previousBest=challengeBestTimes.get(id);
+  const record=won && elapsed>0 && (previousBest===undefined || elapsed<previousBest);
   if (won) {
-    completedChallenges.add(marketSession.challenge.id);
+    completedChallenges.add(id);
+    if (record) challengeBestTimes.set(id,elapsed);
     try {
       localStorage.setItem(CHALLENGE_PROGRESS_KEY,JSON.stringify([...completedChallenges]));
+      if (record) localStorage.setItem(CHALLENGE_RECORDS_KEY,JSON.stringify(Object.fromEntries(challengeBestTimes)));
     } catch {
-      // Unavailable storage still allows progression for the current page session.
+      // Unavailable storage still allows progression and records for the current page session.
     }
   }
+  const best=challengeBestTimes.get(id);
+  $('marketRecord').hidden=best===undefined;
+  $('marketRecord').classList.toggle('record-beaten',record);
+  if (best!==undefined) setText('marketRecord',(record?
+    (previousBest===undefined?'Premier record':'Nouveau record'):'Meilleur chrono')+' · '+challengeTimeText(best));
   $('marketNext').hidden=!won || !CHALLENGES[marketSession.index+1];
   $('marketReplay').classList.toggle('primary',$('marketNext').hidden);
   setText('marketTitle',won?'Défi réussi !':'Défi perdu');
   const result=marketSession.parade?marketSession.parade.visited.size+'/4 repères':
     marketProgress()+'/'+game.bins.length+' bacs vidés';
-  setText('marketResult',reason+' '+result+' en '+Math.ceil(game.time)+' s.');
+  setText('marketResult',reason+' '+result+' en '+challengeTimeText(elapsed)+'.');
   updateMarket();
   $('marketDialog').showModal();
 }

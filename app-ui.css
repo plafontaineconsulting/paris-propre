@@ -472,3 +472,9 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 .parade-playing .market-controls {grid-template-columns:repeat(2,minmax(0,1fr))}
 
 #challengePins .challenge-pin:active {transform:translate(-50%,-50%) scale(.96)}
+
+#challengeRecord,#marketRecord {
+  color:#443271;font-weight:780;font-variant-numeric:tabular-nums
+}
+#marketRecord {background:#eee5fa;border-radius:9px;padding:7px 8px}
+#marketRecord.record-beaten {background:#dff5e8;color:#255744}
