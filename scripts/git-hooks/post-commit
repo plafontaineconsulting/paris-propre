@@ -1,0 +1,10 @@
+#!/bin/sh
+
+branch=$(git symbolic-ref --quiet --short HEAD) || exit 0
+[ "$branch" = "main" ] || exit 0
+[ "$(git config --local --get branch.main.remote)" = "origin" ] || exit 0
+[ "$(git config --local --get branch.main.merge)" = "refs/heads/main" ] || exit 0
+
+if ! GIT_TERMINAL_PROMPT=0 git -c credential.interactive=never push origin HEAD:refs/heads/main; then
+  printf '%s\n' 'Commit enregistré en local. Le push a échoué. Vérifie la connexion GitHub puis relance git push.' >&2
+fi

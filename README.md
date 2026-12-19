@@ -20,4 +20,6 @@ Sélectionne un camion, puis touche jusqu’à deux bacs qui tiennent dans sa be
 
 L’ouverture par double-clic ne nécessite aucune installation. Pour tester la PWA sur PC, lancer `python -m http.server 8000` dans ce dossier puis ouvrir `http://localhost:8000`. Sur iPhone, le PC et le téléphone peuvent utiliser le même réseau pour un essai Safari. Le mode hors connexion demande une adresse de test HTTPS reconnue par Safari. Aucune adresse publique n’a été créée.
 
+Pour mettre en ligne le jeu, suivre le [guide GitHub et Cloudflare](DEPLOIEMENT.md).
+
 Voir [DEFIS.md](DEFIS.md) pour le parcours proposé en 30 épreuves. Voir [PROJET.md](PROJET.md) pour l’état du projet et [data/README.md](data/README.md) pour la provenance et la préparation de la carte.

@@ -394,6 +394,10 @@ Mme Roussel peut encore retenir le bac douze secondes à Eugène Millon. Sa deux
 
 Les essais Chrome à 320 et 390 px ont vérifié que les six repères sont visibles et identiques avant l’annonce, que deux tirages produisent des trajets différents et que la bifurcation repositionne le bac sans saut. Ils ont couvert la réussite après une annonce, l’échec après la troisième halte, les deux réponses à Mme Roussel, la persistance du record, le lien Wi-Fi et le mode hors ligne. Safari sur iPhone physique reste à essayer.
 
+## Préparation de la mise en ligne
+
+Le propriétaire a autorisé la publication du dépôt Git par le lien GitHub fourni et le push automatique des futurs commits sur `main`. Le projet prévoit un Worker statique Cloudflare relié à cette branche. Le script Node prépare un dossier `dist` avec une liste explicite de ressources et les crédits cartographiques. Le hook Git se configure au niveau de ce dépôt uniquement. Les réglages Cloudflare et le fonctionnement du push sont documentés dans [DEPLOIEMENT.md](DEPLOIEMENT.md).
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.
