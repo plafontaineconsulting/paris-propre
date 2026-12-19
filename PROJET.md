@@ -315,6 +315,14 @@ Le bouton **Au dépôt** commande un retour immédiat pour un camion disponible 
 
 Les essais Chrome à 320 et 390 px ont vérifié l’apparition du bac pendant deux trajets simultanés, le détour et la reprise, le respect du délai, les retours du camion libre et du camion occupé, ainsi que le passage au dépôt quand l’urgence ne tient pas dans la benne. Le trajet 59 % + 40 % a été exécuté sans passage au dépôt et une combinaison trop lourde a été refusée. Le mode hors ligne, l’adresse Wi-Fi et le retour à la partie ont passé les essais. L’essai Safari sur iPhone physique reste à faire.
 
+## v0.9.7 — Chronos et lecture du plan
+
+Les 90 secondes du marché commencent quand le premier camion quitte le dépôt. Le bac urgent porte un repère violet agrandi avec un point d’exclamation. Un bouton le recentre sur le plan et affiche ses 22 secondes séparément du chrono général. Après l’échéance, le bouton reste disponible pour retrouver le bac et le vider. La pause arrête les deux chronos.
+
+Le pourcentage affiché à côté d’un camion en mouvement indique le remplissage réel de sa benne sur le plan du défi et de la partie principale. Les places réservées par les prochains arrêts sont toujours indiquées dans les commandes du défi.
+
+Les essais Chrome à 320 et 390 px ont vérifié l’attente avant le départ, y compris avec un ordre donné en pause, les deux compteurs, le recentrage d’un bac hors écran, le repère agrandi et la collecte urgente. La charge réelle affichée a été vérifiée sur le plan du défi et de la partie principale. Les tests ont aussi couvert le mode hors ligne et le lien Wi-Fi. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.
