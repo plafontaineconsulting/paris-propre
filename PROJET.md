@@ -331,6 +331,14 @@ L’échéance du chrono du bac urgent ou du chrono principal arrête la manche 
 
 Les essais Chrome à 320 et 390 px ont vérifié l’accès par le menu, le verrouillage initial, les défaites sur chacun des deux chronos, le rejeu, la réussite des deux défis, la réouverture des réussites après rechargement et le retour à la partie. Le mode hors ligne et l’adresse Wi-Fi ont également passé les essais. L’iPhone physique reste à essayer.
 
+## v0.9.9 — Intervention partagée sur l’urgence
+
+Le joueur peut affecter les deux camions au même bac urgent. Ils changent aussitôt de destination et gardent leurs précédents ordres en attente. Le calcul choisit le meilleur accès depuis la position réelle du véhicule. Il autorise un demi-tour sur un tronçon à double sens et conserve la direction sur un sens unique. Un camion qui a peu de place peut collecter une partie du bac. Un camion plein passe d’abord au dépôt.
+
+Le chrono d’urgence est satisfait quand le dernier déchet du bac est ramassé. Si la collecte termine avant l’arrivée de tous les renforts, les camions qui étaient encore en route reprennent leurs ordres depuis leur position. Les bacs ordinaires gardent une seule affectation à la fois.
+
+Les essais Chrome à 320 et 390 px ont vérifié le changement d’itinéraire immédiat des deux camions, la collecte partagée de 41 % et 50 % sur un bac à 91 %, la reprise des ordres et l’annulation du second détour quand le premier camion vide tout. Un test du graphe a comparé un demi-tour autorisé et le maintien du sens unique. Le lien Wi-Fi et le mode hors ligne ont été vérifiés. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.

@@ -1,6 +1,6 @@
 # Paris Propre !
 
-Jeu jouable v0.9.8 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
+Jeu jouable v0.9.9 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
 
 1. Ouvrir `index.html`. Dans **Tournées**, choisir le camion avec les boutons numérotés sous le plan ou en touchant son repère. Au-delà de deux camions, le bouton **···** ouvre la flotte disponible sur la carte. Le plan se recentre sur le camion choisi sans changer le zoom. Les couleurs des repères indiquent l’état du véhicule. Le pourcentage à côté d’un camion en mouvement indique le remplissage de sa benne. Toucher une poubelle pour envoyer le camion sélectionné ou celui qui peut arriver le plus vite. Le camion reprend ses destinations précédentes après un détour, même en mode manuel. Une demande attend si aucun camion ne peut partir. Un camion **Sans équipe** porte un **!**. Toucher **Affecter** pour ouvrir son planning. **Au dépôt** interrompt la collecte automatique après le ramassage en cours et programme le retour pour vider la benne et faire le plein.
 2. Toucher l’horloge pour mettre en pause ou accélérer. Sur le plan, glisser pour se déplacer et pincer pour zoomer. La loupe localise une poubelle par numéro. **Menu** permet de tourner le plan.
@@ -16,7 +16,7 @@ Ouvre **Menu › Défis** pour jouer au **Marché de Convention**. Une réussite
 
 Le chrono général commence au départ du premier camion. Le bac urgent possède son propre compte à rebours. L’échéance de l’un ou l’autre chrono termine le défi par une défaite si son objectif reste à remplir. **Rejouer** redémarre la même manche. En cas de victoire, **Défi suivant** ouvre directement la prochaine épreuve.
 
-Sélectionne un camion, puis touche jusqu’à deux bacs qui tiennent dans sa benne. Le bouton violet **Urgence** recentre le plan sur le bac urgent. **Au dépôt** permet de vider la benne et de refaire le plein. Une rue passe au vert au vidage de son dernier bac. **Quitter** ou **Liste des défis** retrouve la partie principale, que tu peux rouvrir dans **Tournées**.
+Sélectionne un camion, puis touche jusqu’à deux bacs qui tiennent dans sa benne. Le bouton violet **Urgence** recentre le plan sur le bac urgent. Pour y envoyer les deux camions, sélectionne-les l’un après l’autre et touche le bac violet à chaque fois. Leur destination change immédiatement. Chaque camion prend la quantité qui tient dans sa benne, puis reprend ses ordres. Si le premier vide tout, le second reprend sa tournée depuis sa position. **Au dépôt** permet de vider la benne et de refaire le plein. Une rue passe au vert au vidage de son dernier bac. **Quitter** ou **Liste des défis** retrouve la partie principale, que tu peux rouvrir dans **Tournées**.
 
 L’ouverture par double-clic ne nécessite aucune installation. Pour tester la PWA sur PC, lancer `python -m http.server 8000` dans ce dossier puis ouvrir `http://localhost:8000`. Sur iPhone, le PC et le téléphone peuvent utiliser le même réseau pour un essai Safari. Le mode hors connexion demande une adresse de test HTTPS reconnue par Safari. Aucune adresse publique n’a été créée.
 

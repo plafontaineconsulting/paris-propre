@@ -317,7 +317,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.8</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.9</p></div>
       <button class="primary open-challenges" data-open-page="challenges">Défis</button>
       <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
       <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
@@ -2659,14 +2659,55 @@ function startMarket(index) {
   setText('hint','Un camion peut prendre deux bacs si leur total tient dans sa benne.');
 }
 
+function marketRouteNow(truck,goal) {
+  const next=truck.route[0];
+  const moving=next!==undefined && dist(truck,map.nodes[truck.node])>.01;
+  // Evaluate both ends of the occupied segment when it permits a U-turn.
+  const entries=moving?[{from:next,node:truck.node}]:[{from:truck.node,node:truck.node}];
+  if (moving && map.adj[next].some(edge=>edge.to===truck.node)) {
+    entries.push({from:truck.node,node:next});
+  }
+  let best=null, bestTime=Infinity;
+  for (const {from,node} of entries) {
+    const approach=moving?dist(truck,map.nodes[from]):0;
+    const rest=fuelSafeRoute(from,goal,finance.metresLeft(truck)-approach);
+    if (!rest) continue;
+    const route=moving?[from,...rest]:rest;
+    const time=travelSeconds(node,truck,route);
+    if (time<bestTime) {
+      best={node,route};
+      bestTime=time;
+    }
+  }
+  return best;
+}
+
+function redirectMarketTruck(truck,bin) {
+  const goal=bin===undefined?game.depot:game.bins[bin].node;
+  const plan=marketRouteNow(truck,goal);
+  if (!plan) return false;
+  truck.node=plan.node;
+  if (bin===undefined) {
+    truck.route=plan.route;
+    truck.target={kind:'depot',idx:0};
+    if (plan.route.length) truck.driver=game.crews.indexOf(crews.active(game,truck));
+  } else {
+    const returnRequested=truck.returnRequested;
+    startCollection(truck,bin,plan.route,true);
+    truck.returnRequested=returnRequested;
+  }
+  return true;
+}
+
 function sendMarketOrder(index) {
   const truck=game.trucks[index];
-  if (truck.target) return;
+  if (truck.target || truck.route.length) return;
   if (truck.returnRequested && assign(truck,'depot',0,true)) return;
   const queue=marketSession.orders[index];
   const bin=queue[0];
   if (bin===undefined) return;
-  if (assign(truck,'bin',bin,true)) return;
+  const urgent=bin===marketSession.urgent?.bin;
+  if (urgent ? truck.load<100-.001 && redirectMarketTruck(truck,bin) : assign(truck,'bin',bin,true)) return;
   // A full truck can return to prepare an order that was already given.
   if ((truck.node!==game.depot || truck.load>0 || truck.fuel<tankCapacity()-.01) &&
       assign(truck,'depot',0,true)) return;
@@ -2695,28 +2736,22 @@ function marketCapacity(truck,queue) {
 
 function orderMarketBin(bin) {
   if (game.bins[bin].amount<.001) return;
-  const assigned=marketSession.orders.findIndex(queue=>queue.includes(bin));
-  if (assigned!==-1) return notice('Ce bac est confié au camion '+(assigned+1)+'.');
   const truck=game.trucks[selected];
   const queue=marketSession.orders[selected];
-  if (bin===marketSession.urgent?.bin && queue.length) {
-    if (truck.target?.kind==='bin') {
-      const plan=collectionPlan(truck,bin,true);
-      if (plan.route) {
-        queue.unshift(bin);
-        const returnRequested=truck.returnRequested;
-        startCollection(truck,bin,plan.route,true);
-        truck.returnRequested=returnRequested;
-        notice('Urgence d’abord, puis reprise du premier bac.');
-      } else {
-        queue.splice(1,0,bin);
-        notice('Urgence programmée après le bac en cours et le dépôt si nécessaire.');
-      }
-    } else {
+  if (bin===marketSession.urgent?.bin) {
+    if (queue.includes(bin)) return notice('Le camion '+(selected+1)+' est déjà affecté à l’urgence.');
+    if (truck.load<100-.001 && redirectMarketTruck(truck,bin)) {
       queue.unshift(bin);
-      notice('Cap sur l’urgence après le dépôt.');
+      notice('Camion '+(selected+1)+' détourné vers l’urgence.');
+    } else if (redirectMarketTruck(truck)) {
+      queue.unshift(bin);
+      notice('Camion '+(selected+1)+' au dépôt pour préparer l’urgence.');
+    } else {
+      return notice('Autonomie insuffisante. Essaie l’autre camion.');
     }
   } else {
+    const assigned=marketSession.orders.findIndex(other=>other.includes(bin));
+    if (assigned!==-1) return notice('Ce bac est confié au camion '+(assigned+1)+'.');
     if (queue.length>=2) return notice('Camion '+(selected+1)+' · deux bacs déjà prévus.');
     const capacity=marketCapacity(truck,queue);
     if (queue.length && game.bins[bin].amount>capacity+.001) {
@@ -2734,6 +2769,27 @@ function marketProgress() {
 
 function marketStreetClean(street) {
   return street.indexes.every(index=>game.bins[index].amount<.001);
+}
+
+function resolveMarketUrgency() {
+  const urgent=marketSession.urgent;
+  if (!urgent || urgent.collectedAt!==null || game.bins[urgent.bin].amount>=.001) return;
+  urgent.collectedAt=game.time;
+  game.trucks.forEach((truck,index)=>{
+    const queue=marketSession.orders[index];
+    const position=queue.indexOf(urgent.bin);
+    if (position===-1) return;
+    queue.splice(position,1);
+    if (truck.target?.kind!=='bin' || truck.target.idx!==urgent.bin) return;
+    const next=queue[0];
+    if (!truck.returnRequested && next!==undefined && truck.load+game.bins[next].amount<=100 &&
+        redirectMarketTruck(truck,next)) return;
+    if ((truck.returnRequested || next!==undefined) && redirectMarketTruck(truck)) return;
+    // Without another order, finish the occupied road segment and stop there.
+    truck.route=dist(truck,map.nodes[truck.node])>.01?truck.route.slice(0,1):[];
+    truck.target=null;
+  });
+  notice('Bac urgent vidé. Les camions reprennent leurs ordres.');
 }
 
 function tickMarket(dt) {
@@ -2754,11 +2810,11 @@ function tickMarket(dt) {
   game.trucks.forEach((truck,index)=>{
     sendMarketOrder(index);
     advanceTruck(truck,step);
+    resolveMarketUrgency();
     const queue=marketSession.orders[index];
     const bin=queue[0];
     if (bin!==undefined && game.bins[bin].amount<.001) {
       queue.shift();
-      if (bin===marketSession.urgent?.bin) marketSession.urgent.collectedAt=game.time;
       if (!queue.length && !truck.returnRequested) notice('Camion '+(index+1)+' disponible.');
     }
   });
@@ -2824,7 +2880,9 @@ function updateMarket() {
       bin===undefined?'Disponible':
       bin===marketSession.urgent?.bin?'Vers l’urgence'+(next?' · puis '+(queue[1]+1):''):'Bac '+(bin+1)+next);
     const space=marketCapacity(truck,queue);
-    setText('marketCapacity'+index,space<0?'Dépôt à prévoir':Math.floor(space+.001)+' % libres'+(queue.length?' après collecte':''));
+    setText('marketCapacity'+index,bin!==undefined && bin===urgent?.bin?
+      Math.floor(100-truck.load+.001)+' % libres · urgence':
+      space<0?'Dépôt à prévoir':Math.floor(space+.001)+' % libres'+(queue.length?' après collecte':''));
   });
 }
 
@@ -2835,13 +2893,14 @@ function drawMarketUrgent() {
   const ground=project(map.nodes[stop.node]);
   if (ground.x< -24 || ground.x>view.w+24 || ground.y< -24 || ground.y>view.h+24) return;
   const pin={x:ground.x,y:ground.y-16};
-  const assignee=marketSession.orders.findIndex(queue=>queue.includes(bin));
+  const assignees=marketSession.orders.flatMap((queue,index)=>queue.includes(bin)?[index+1]:[]);
   line(ground,pin,'#583184',4);
   circle(ground,4,'#583184','#fff');
   circle(pin,22,'#d7aaffbd');
   circle(pin,17,'#6629a6','#fff');
   label('!',pin.x,pin.y+6,21,'#fff');
-  const caption=assignee>=0?'Urgence · camion '+(assignee+1):'BAC URGENT';
+  const caption=assignees.length?'Urgence · camion'+(assignees.length>1?'s ':' ')+assignees.join(' et '):
+    'BAC URGENT · '+Math.ceil(stop.amount)+' %';
   ctx.font='750 10px system-ui';
   const width=ctx.measureText(caption).width+14;
   ctx.fillStyle='#49246c';
