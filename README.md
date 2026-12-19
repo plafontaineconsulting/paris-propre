@@ -1,6 +1,6 @@
 # Paris Propre !
 
-Jeu jouable v0.10.11 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
+Jeu jouable v0.10.12 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
 
 [Jouer à Paris Propre !](https://paris-propre.pierrelaf.workers.dev/)
 
@@ -18,7 +18,7 @@ Ouvre **Menu › Défis** pour jouer au **Marché de Convention**. Une réussite
 
 Le cinquième défi, **Le plein, s’il vous plaît**, demande de vider quatre bacs avec deux camions presque à sec, puis de les ramener au dépôt. Touche un bac et choisis un camion pour comparer le temps de trajet et les litres restants après la collecte et le retour. Le chef mécano peut verser 2 L dans un seul camion. Ce bidon ouvre une tournée plus courte. **Au dépôt** termine le service du camion sélectionné pour cette manche. Le chrono mesure la performance sans limite de temps.
 
-Le sixième défi, **Le trottoir clandestin**, demande de charger six encombrants dans une benne de vingt cases, dont un bureau en T et une étagère en zigzag. Touche un meuble sur le plan pour envoyer le camion. À l’arrivée, sélectionne la forme et pivote-la si nécessaire. Le point blanc indique quelle case toucher dans la grille. Le meuble se pose si toutes ses cases tiennent dans la grille et sont libres. Le passage devient vert. **Replacer** permet de recommencer le chargement en ajoutant 12 secondes au chrono. Examine les formes via **Plan de chargement** avant le premier départ, puis ramène le chargement complet au dépôt avant la fin des 2 min 30.
+Le sixième défi, **Le trottoir clandestin**, demande de charger six encombrants dans une benne de vingt cases, dont un bureau en T et une étagère en zigzag. Touche un meuble sur le plan pour envoyer le camion. À l’arrivée, sélectionne la forme et pivote-la si nécessaire. Le point blanc indique quelle case toucher dans la grille. Le meuble se pose si toutes ses cases tiennent dans la grille et sont libres. Le passage devient vert. **Replacer** permet de recommencer le chargement en ajoutant 12 secondes au chrono. Examine les formes via **Plan de chargement** avant le premier départ, puis ramène le chargement complet au dépôt dans les 3 minutes.
 
 Le chrono général commence au départ du premier camion. Le bac urgent possède son propre compte à rebours. L’échéance d’un compte à rebours termine le défi par une défaite si son objectif reste à remplir. **Rejouer** redémarre la même manche. En cas de victoire, **Défi suivant** ouvre directement la prochaine épreuve si elle existe.
 

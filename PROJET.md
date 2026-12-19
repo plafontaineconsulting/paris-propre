@@ -444,6 +444,10 @@ Le placement et le déplacement se valident par la géométrie de la grille. Le 
 
 Les essais Chrome à 320 et 390 px ont vérifié le placement dans un espace libre auparavant refusé, le déplacement d’un meuble, le refus des collisions et des débordements, la tournée complète et la conservation des records. Safari sur iPhone physique reste à essayer.
 
+## v0.10.12 — Trois minutes pour le défi 6
+
+Le délai du Trottoir clandestin passe à 3 minutes, du premier départ jusqu’au retour au dépôt. La fiche du défi continue d’afficher le meilleur chrono déjà établi.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses depuis l’adresse publique. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète.
