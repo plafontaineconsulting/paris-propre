@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10.8"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10.9"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -338,7 +338,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.8</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.9</p></div>
       <button class="menu-destination" data-open-page="challenges">
         <span class="menu-symbol" aria-hidden="true">✦</span>
         <span><strong>Défis</strong><small id="menuChallengeProgress"></small></span>
@@ -394,10 +394,11 @@
   </div>
   <p id="bulkyNote" aria-live="polite"></p>
   <div id="bulkyPieces" class="bulky-pieces" role="group" aria-label="Encombrants"></div>
-  <div id="bulkyGrid" class="bulky-grid" role="group" aria-label="Benne de quatre colonnes sur trois rangées"></div>
+  <div id="bulkyGrid" class="bulky-grid" role="group" aria-label="Benne de cinq colonnes sur quatre rangées, porte en bas"></div>
+  <p class="bulky-door">↑ Entrée par la porte arrière</p>
   <div class="bulky-actions">
     <button id="bulkyRotate" type="button">Pivoter ↻</button>
-    <button id="bulkyReset" type="button">Replacer</button>
+    <button id="bulkyReset" type="button">Replacer <small id="bulkyResetTime"></small></button>
     <button id="bulkyClose" type="button" class="primary">Au plan</button>
   </div>
 </dialog>
@@ -424,7 +425,7 @@ const mail=window.ServiceMail;
 const sectors=window.Sectors;
 const TRUCK_SPEED=29;
 const FUEL_RUN_SPEED=14;
-const BULKY_COLUMNS=4, BULKY_ROWS=3;
+const BULKY_COLUMNS=5, BULKY_ROWS=4, BULKY_RELOAD_SECONDS=12;
 const CITY_TANK=80;
 const CHALLENGES=[
   {
@@ -481,13 +482,15 @@ const CHALLENGES=[
     ]
   },
   {
-    id:'bulky', name:'Le trottoir clandestin', pin:377, seconds:150,
-    brief:'Quatre meubles, un seul trajet. « Le canapé est là depuis lundi. Mardi, il a reçu un coussin. Mercredi, du courrier. » — Mme Roussel',
+    id:'bulky', recordId:'bulky-rear-door', name:'Le trottoir clandestin', pin:377, seconds:150,
+    brief:'Charge six meubles par la porte arrière, en une tournée. « Le canapé est là depuis lundi. Mercredi, il a reçu du courrier. » — Mme Roussel',
     bulky:[
       {name:'Canapé',street:'Rue Blomet',node:185,icon:'🛋',color:'#733ca3',cells:[[0,0],[0,1],[0,2],[1,2]]},
       {name:'Armoire',street:'Rue de Vaugirard',node:310,icon:'▤',color:'#a8472a',cells:[[0,0],[1,0],[2,0]]},
       {name:'Fauteuil',street:'Rue Dombasle',node:377,icon:'▟',color:'#266c92',cells:[[0,0],[1,0],[0,1]]},
-      {name:'Matelas',street:'Rue Alain Chartier',node:36,icon:'▰',color:'#26734c',cells:[[0,0],[1,0]]}
+      {name:'Matelas',street:'Rue Alain Chartier',node:36,icon:'▰',color:'#26734c',cells:[[0,0],[1,0]]},
+      {name:'Bureau en T',street:'Rue Eugène Millon',node:60,icon:'⊤',color:'#a23768',cells:[[0,0],[1,0],[2,0],[1,1]]},
+      {name:'Étagère zigzag',street:'Rue Olivier de Serres',node:292,icon:'ϟ',color:'#525097',cells:[[0,0],[1,0],[1,1],[2,1]]}
     ]
   }
 ];
@@ -3374,9 +3377,18 @@ function renderBulkyBoard() {
   }
   $('bulkyRotate').disabled=false;
   $('bulkyReset').disabled=!speed || !placements.size;
-  setText('bulkyNote',bulky.note||(!arrived.has(piece)?'Cette forme est encore sur le trottoir.':
+  setText('bulkyNote',bulky.note||(!arrived.has(piece)?'Examine les formes. Les meubles entrent par le bas de la grille.':
     !speed?'Reprends la manche pour charger.':placements.has(piece)?
       'Touche une case pour déplacer le meuble sélectionné.':'Choisis une case pour poser le meuble sélectionné.'));
+}
+
+function bulkyEntryBlocked(cells,occupied) {
+  for (const cell of cells) {
+    for (let behind=cell+BULKY_COLUMNS;behind<BULKY_COLUMNS*BULKY_ROWS;behind+=BULKY_COLUMNS) {
+      if (occupied.has(behind)) return true;
+    }
+  }
+  return false;
 }
 
 function placeBulkyPiece(anchor) {
@@ -3387,10 +3399,16 @@ function placeBulkyPiece(anchor) {
   const x=anchor%BULKY_COLUMNS, y=Math.floor(anchor/BULKY_COLUMNS);
   const shape=bulkyShape(challenge.bulky[piece],turn);
   const cells=shape.map(([dx,dy])=>(y+dy)*BULKY_COLUMNS+x+dx);
+  const occupied=new Set([...placements].flatMap(([other,placement])=>other===piece?[]:placement.cells));
+  const current=placements.get(piece);
   if (shape.some(([dx,dy])=>x+dx>=BULKY_COLUMNS || y+dy>=BULKY_ROWS)) {
     bulky.note='Ça dépasse de la benne. Essaie une autre case ou pivote.';
-  } else if ([...placements].some(([other,placement])=>other!==piece && cells.some(cell=>placement.cells.includes(cell)))) {
+  } else if (cells.some(cell=>occupied.has(cell))) {
     bulky.note='Ces cases sont déjà prises.';
+  } else if (current && bulkyEntryBlocked(current.cells,occupied)) {
+    bulky.note='Ce meuble est coincé. Déplace d’abord ce qui bloque sa sortie.';
+  } else if (bulkyEntryBlocked(cells,occupied)) {
+    bulky.note='La place est libre, mais un meuble bloque le passage depuis la porte.';
   } else {
     placements.set(piece,{turn,cells});
     game.bins[piece].amount=0;
@@ -3637,7 +3655,7 @@ function finishChallenge(won,reason) {
   $('marketNext').hidden=!won || !CHALLENGES[marketSession.index+1];
   $('marketReplay').classList.toggle('primary',$('marketNext').hidden);
   setText('marketTitle',won?'Défi réussi !':'Défi perdu');
-  const result=marketSession.bulky?(won?'4 passages libérés · un seul trajet':''):
+  const result=marketSession.bulky?(won?game.bins.length+' passages libérés · un seul trajet':''):
     marketSession.fuelRun?(won?game.bins.length+' bacs vidés · 2 camions au dépôt':''):
     marketSession.parade?marketSession.parade.visited.size+'/4 repères':
     marketSession.chase?(won?'Interception':'Fin de la course'):
@@ -3769,14 +3787,18 @@ $('bulkyRotate').onclick=()=>{
   bulky.note='';
   renderBulkyBoard();
 };
+setText('bulkyResetTime','+'+BULKY_RELOAD_SECONDS+' s');
 $('bulkyReset').onclick=()=>{
+  if (!speed || !bulkyAtRest() || !marketSession.bulky.placements.size) return;
   const {bulky}=marketSession;
   bulky.placements.clear();
   bulky.piece=nextBulkyPiece();
   bulky.turn=0;
   bulky.note='Replace les meubles avant de repartir.';
+  game.time=Math.min(marketSession.challenge.seconds,game.time+BULKY_RELOAD_SECONDS);
+  if (game.time>=marketSession.challenge.seconds) return tickBulky(0);
   renderBulkyBoard();
-  updateBulky();
+  updateMarket();
 };
 $('fuelCan').onclick=useFuelCan;
 $('fuelSend').onclick=sendFuelTruck;

@@ -426,6 +426,12 @@ La sixième épreuve se débloque après Le plein, s’il vous plaît. À Conven
 
 Les essais Chrome à 320 et 390 px ont vérifié le verrouillage, les repères accessibles au départ, les cibles de 44 px, le panneau sans défilement, le refus des collisions et des débordements, la réorganisation, les quatre passages libérés, le trajet unique, la défaite pendant le chargement au terme du délai et la persistance du record. Safari sur iPhone physique reste à essayer.
 
+## v0.10.9 — Six encombrants et une porte arrière
+
+Le bureau en T et l’étagère en zigzag rejoignent les quatre encombrants de Convention. Les six meubles occupent ensemble les vingt cases de la benne. Poser ou déplacer un meuble exige un passage libre depuis la porte arrière. Le chargement intégral peut être repris pour 12 secondes. Le parcours rééquilibré garde le délai de 2 min 30 et possède son propre meilleur chrono. Les victoires et les anciens records restent conservés.
+
+Les essais Chrome à 320 et 390 px ont vérifié les six repères, les cibles tactiles, le chargement sans défilement, le refus d’un accès obstrué, le déplacement d’un meuble accessible, le rechargement et sa pénalité, le retour en une tournée et la conservation des records. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses depuis l’adresse publique. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète.

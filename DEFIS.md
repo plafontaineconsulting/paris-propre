@@ -1,6 +1,6 @@
 # Parcours de Paris Propre !
 
-Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Six défis sont jouables dans la v0.10.8. Les autres sont des propositions de conception.
+Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Six défis sont jouables dans la v0.10.9. Les autres sont des propositions de conception.
 
 Une manche présente un objectif principal et introduit au plus une règle nouvelle. Les défis suivants combinent des règles déjà apprises, avec des messages ou un budget quand ils créent un vrai choix. La durée augmente progressivement jusqu’à dix minutes pour les dernières épreuves. Le chronomètre sert notamment aux épreuves de coordination, aux urgences et à certains objectifs de caisse. Les anecdotes ci-dessous relèvent de la fiction du jeu. Voir les [règles d’or](PROJET.md#règles-dor-des-défis).
 
@@ -13,7 +13,7 @@ Une manche présente un objectif principal et introduit au plus une règle nouve
 | 3 | Le défilé des bennes | Récupérer les accessoires, puis placer deux camions pour la photo à neuf secondes d’intervalle maximum. Un pigeon réclame les droits à l’image. |
 | 4 | Poubelle en cavale | Intercepter le bac sur l’une de ses trois haltes, parmi six points possibles. Il choisit sa destination en roulant. Mme Roussel peut le retenir au départ ou annoncer plus tôt la prochaine halte. Le bac veut homologuer son chrono. |
 | 5 | Le plein, s’il vous plaît | Répartir quatre bacs entre deux camions presque à sec. Choisir à quel camion donner le seul bidon de 2 L pour gagner du temps. Le mécano se réserve le bidon vide pour son café. |
-| 6 | Le trottoir clandestin | Libérer quatre passages et faire tenir le canapé, l’armoire, le fauteuil et le matelas dans une benne de douze cases. Retour au dépôt en un seul trajet avant 2 min 30. Le canapé reçoit déjà du courrier. |
+| 6 | Le trottoir clandestin | Libérer six passages et charger les encombrants par la porte arrière d’une benne de vingt cases. Le bureau en T et l’étagère en zigzag compliquent le placement. Retour au dépôt en un seul trajet avant 2 min 30. Le canapé reçoit déjà du courrier. |
 
 ## 2. Rouler malin · 15ᵉ
 
