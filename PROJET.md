@@ -323,6 +323,14 @@ Le pourcentage affiché à côté d’un camion en mouvement indique le rempliss
 
 Les essais Chrome à 320 et 390 px ont vérifié l’attente avant le départ, y compris avec un ordre donné en pause, les deux compteurs, le recentrage d’un bac hors écran, le repère agrandi et la collecte urgente. La charge réelle affichée a été vérifiée sur le plan du défi et de la partie principale. Les tests ont aussi couvert le mode hors ligne et le lien Wi-Fi. Safari sur iPhone physique reste à essayer.
 
+## v0.9.8 — Parcours de défis
+
+**Menu › Défis** ouvre une liste ordonnée. Le Marché de Convention est accessible en premier. Sa réussite ouvre **Dernier passage à Convention**, qui déplace les bacs et l’urgence et ramène la manche de 90 à 65 secondes. Le parcours enregistre localement les identifiants des défis réussis, séparément de la sauvegarde de la partie principale. Les épreuves déjà réussies restent rejouables.
+
+L’échéance du chrono du bac urgent ou du chrono principal arrête la manche si l’objectif correspondant reste à remplir. La défaite propose de rejouer ou de revenir à la liste. Une réussite propose aussi de passer au défi suivant s’il existe. La partie principale reprend son état quand le joueur quitte l’épreuve.
+
+Les essais Chrome à 320 et 390 px ont vérifié l’accès par le menu, le verrouillage initial, les défaites sur chacun des deux chronos, le rejeu, la réussite des deux défis, la réouverture des réussites après rechargement et le retour à la partie. Le mode hors ligne et l’adresse Wi-Fi ont également passé les essais. L’iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.

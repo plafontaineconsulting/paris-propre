@@ -1,6 +1,6 @@
 # Paris Propre !
 
-Jeu jouable v0.9.7 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
+Jeu jouable v0.9.8 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
 
 1. Ouvrir `index.html`. Dans **Tournées**, choisir le camion avec les boutons numérotés sous le plan ou en touchant son repère. Au-delà de deux camions, le bouton **···** ouvre la flotte disponible sur la carte. Le plan se recentre sur le camion choisi sans changer le zoom. Les couleurs des repères indiquent l’état du véhicule. Le pourcentage à côté d’un camion en mouvement indique le remplissage de sa benne. Toucher une poubelle pour envoyer le camion sélectionné ou celui qui peut arriver le plus vite. Le camion reprend ses destinations précédentes après un détour, même en mode manuel. Une demande attend si aucun camion ne peut partir. Un camion **Sans équipe** porte un **!**. Toucher **Affecter** pour ouvrir son planning. **Au dépôt** interrompt la collecte automatique après le ramassage en cours et programme le retour pour vider la benne et faire le plein.
 2. Toucher l’horloge pour mettre en pause ou accélérer. Sur le plan, glisser pour se déplacer et pincer pour zoomer. La loupe localise une poubelle par numéro. **Menu** permet de tourner le plan.
@@ -12,9 +12,11 @@ Dans **Quartiers**, sélectionne une zone pour voir les bacs urgents, les tourn�
 
 **Quartiers › Étendre la collecte** regroupe les ouvertures de zones. **Ouvrir le 15ᵉ et le 7ᵉ** ajoute les huit quartiers administratifs en une fois. Le service reçoit 2 400 €, passe aux réservoirs de 80 L et peut acquérir jusqu’à 12 camions. Les quartiers partagent le dépôt, le garage et la caisse. **Vue d’ensemble** cadre les deux arrondissements. **Repères sur le plan** permet de retrouver les monuments.
 
-Dans **Tournées**, **Défi marché** lance le défi à Convention. Les 90 secondes commencent au départ du premier camion. Sélectionne un camion, puis touche jusqu’à deux bacs. Leurs volumes doivent tenir dans la benne. Par exemple, 59 % + 40 % occupent 99 %. La fiche du camion indique la place libre après les collectes programmées.
+Ouvre **Menu › Défis** pour jouer au **Marché de Convention**. Une réussite débloque **Dernier passage à Convention**, qui accorde moins de temps et change les rues à desservir. Les défis réussis restent rejouables et la progression est enregistrée sur l’appareil.
 
-Le bac urgent apparaît en violet rue Dombasle avec un compte à rebours de 22 secondes. Le bouton **Urgence · rue Dombasle** le recentre sur le plan. Touche le repère avec un camion sélectionné pour le faire passer en priorité. Si le camion peut le ramasser tout de suite, il fait le détour puis reprend sa tournée. **Au dépôt** permet de faire vider la benne et refaire le plein, après le bac en cours si le camion roule déjà. Une rue passe au vert au vidage de son dernier bac. **Quitter** ou **Retour à la partie** reprend ta partie au point où tu l’as laissée.
+Le chrono général commence au départ du premier camion. Le bac urgent possède son propre compte à rebours. L’échéance de l’un ou l’autre chrono termine le défi par une défaite si son objectif reste à remplir. **Rejouer** redémarre la même manche. En cas de victoire, **Défi suivant** ouvre directement la prochaine épreuve.
+
+Sélectionne un camion, puis touche jusqu’à deux bacs qui tiennent dans sa benne. Le bouton violet **Urgence** recentre le plan sur le bac urgent. **Au dépôt** permet de vider la benne et de refaire le plein. Une rue passe au vert au vidage de son dernier bac. **Quitter** ou **Liste des défis** retrouve la partie principale, que tu peux rouvrir dans **Tournées**.
 
 L’ouverture par double-clic ne nécessite aucune installation. Pour tester la PWA sur PC, lancer `python -m http.server 8000` dans ce dossier puis ouvrir `http://localhost:8000`. Sur iPhone, le PC et le téléphone peuvent utiliser le même réseau pour un essai Safari. Le mode hors connexion demande une adresse de test HTTPS reconnue par Safari. Aucune adresse publique n’a été créée.
 
