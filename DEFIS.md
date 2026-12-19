@@ -1,6 +1,6 @@
 # Parcours de Paris Propre !
 
-Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Cinq défis sont jouables dans la v0.10.5. Les autres sont des propositions de conception.
+Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Cinq défis sont jouables dans la v0.10.6. Les autres sont des propositions de conception.
 
 Une manche présente un objectif principal et introduit au plus une règle nouvelle. Les défis suivants combinent des règles déjà apprises, avec des messages ou un budget quand ils créent un vrai choix. La durée augmente progressivement jusqu’à dix minutes pour les dernières épreuves. Voir les [règles d’or](PROJET.md#règles-dor-des-défis). Le chronomètre sert aux épreuves de coordination et aux urgences. Les épreuves de budget, de distance ou de planification peuvent se jouer à son rythme. Les anecdotes ci-dessous relèvent de la fiction du jeu.
 
@@ -12,7 +12,7 @@ Une manche présente un objectif principal et introduit au plus une règle nouve
 | 2 | Dernier passage à Convention | Revoir la répartition des camions sur de nouvelles rues avec un délai plus court. Le fromager refuse une nocturne pour ses déchets. |
 | 3 | Le défilé des bennes | Récupérer les accessoires, puis placer deux camions pour la photo à neuf secondes d’intervalle maximum. Un pigeon réclame les droits à l’image. |
 | 4 | Poubelle en cavale | Intercepter le bac sur l’une de ses trois haltes, parmi six points possibles. Il choisit sa destination en roulant. Mme Roussel peut le retenir au départ ou annoncer plus tôt la prochaine halte. Le bac veut homologuer son chrono. |
-| 5 | Le plein, s’il vous plaît | Vider trois bacs et ramener les deux camions au dépôt. Le plan tient compte du carburant nécessaire pour rentrer. Le chef mécano propose un bidon de 2 L pour 8 €. Selon lui, la jauge est fiable, c’est le plein d’hier qui est fictif. |
+| 5 | Le plein, s’il vous plaît | Répartir quatre bacs entre deux camions presque à sec. L’ordre des collectes tient compte des sens uniques, de la réserve au retour et de la place en benne. Le chef mécano propose un bidon de 2 L pour 8 €. Selon lui, la jauge est fiable, c’est le plein d’hier qui est fictif. |
 | 6 | Le trottoir clandestin | Ouvrir trois accès en choisissant l’ordre des enlèvements d’encombrants. Un canapé occupe un emplacement avec la conviction d’un résident de longue date. |
 
 ## 2. Rouler malin · 15ᵉ

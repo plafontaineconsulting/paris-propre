@@ -451,13 +451,14 @@ const CHALLENGES=[
     ]
   },
   {
-    id:'fuel-run', name:'Le plein, s’il vous plaît', pin:36,
-    brief:'Vide trois bacs avec deux camions presque à sec, puis ramène-les au dépôt. Le chef mécano a un bidon en réserve.',
-    fuelRun:{tanks:[6.4,4.6],budget:12,canLitres:2,canPrice:8},
+    id:'fuel-run', recordId:'fuel-run-four-bins', name:'Le plein, s’il vous plaît', pin:36,
+    brief:'Vide quatre bacs et ramène les deux camions au dépôt. Vérifie la place en benne, l’ordre des arrêts et les litres au retour.',
+    fuelRun:{tanks:[6.2,5.4],budget:12,canLitres:2,canPrice:8},
     streets:[
-      {name:'Rue Eugène Millon',nodes:[60],amounts:[37]},
-      {name:'Rue Blomet',nodes:[185],amounts:[31]},
-      {name:'Rue de Vaugirard',nodes:[310],amounts:[46]}
+      {name:'Rue Blomet',nodes:[185],amounts:[46]},
+      {name:'Rue de Vaugirard',nodes:[310],amounts:[45]},
+      {name:'Rue Dombasle',nodes:[377],amounts:[51]},
+      {name:'Rue Alain Chartier',nodes:[36],amounts:[53]}
     ]
   }
 ];
@@ -2644,10 +2645,13 @@ function readChallengeProgress() {
 function readChallengeBestTimes() {
   try {
     const saved=JSON.parse(localStorage.getItem(CHALLENGE_RECORDS_KEY)??'{}');
-    return new Map(CHALLENGES.flatMap(challenge=>{
-      const time=saved?.[challenge.id];
-      return Number.isSafeInteger(time) && time>0 && (challenge.seconds===undefined || time<=challenge.seconds*10)?
-        [[challenge.id,time]]:[];
+    return new Map(CHALLENGES.flatMap(({id,recordId,seconds})=>{
+      const keys=recordId?[id,recordId]:[id];
+      return keys.flatMap(key=>{
+        const time=saved?.[key];
+        return Number.isSafeInteger(time) && time>0 && (seconds===undefined || time<=seconds*10)?
+          [[key,time]]:[];
+      });
     }));
   } catch {
     return new Map();
@@ -2726,7 +2730,7 @@ function showChallengeDetail() {
     button.setAttribute('aria-pressed',String(index===selectedChallenge)));
   setText('challengeName',challenge.name);
   setText('challengeBrief',challenge.brief);
-  const best=challengeBestTimes.get(challenge.id);
+  const best=challengeBestTimes.get(challenge.recordId??challenge.id);
   $('challengeRecord').hidden=best===undefined && !completed;
   setText('challengeRecord',best===undefined?'Chrono à établir':'Meilleur chrono · '+challengeTimeText(best));
   const type=challenge.fuelRun?'Autonomie · sans limite de temps':challenge.seconds+' s · '+
@@ -3293,19 +3297,22 @@ function updateFuelRun() {
   const showPreview=running && bin!==null;
   $('fuelDispatch').hidden=!showPreview;
   if (showPreview) {
+    const truck=game.trucks[selected];
+    const amount=game.bins[bin].amount, space=100-truck.load;
     const plan=fuelPreview(selected,bin);
     setText('fuelStop',challenge.streets[bin].name+' · Camion '+(selected+1));
     setText('fuelForecast',plan?(plan.reserve>.001?fuelLitres(plan.reserve)+' restants au retour':
       'Il manque '+fuelLitres(Math.max(.01,-plan.reserve))+' pour rentrer'):
-      headingToBin(bin)?'Camion déjà en route vers ce bac.':fuelTruckAvailable(selected)?
-        'Trajet ou place en benne insuffisants.':'Choisis un camion disponible.');
+      headingToBin(bin)?'Camion déjà en route vers ce bac.':!fuelTruckAvailable(selected)?
+        'Choisis un camion disponible.':amount>space?
+          'Benne : '+space+' % libres · ce bac prend '+amount+' %.':'Trajet indisponible.');
     $('fuelForecast').dataset.short=String(!plan || plan.reserve<=.001);
     $('fuelSend').disabled=!plan || plan.reserve<=.001;
   }
   for (const [index,truck] of game.trucks.entries()) {
     $('marketTruck'+index).setAttribute('aria-pressed',String(index===selected));
     setText('marketTruckStatus'+index,truck.target?.kind==='depot'?'Vers le dépôt':
-      truck.target?'En collecte':fuelRun.home.has(index)?'Rentré':truck.node===game.depot?'Au départ':'Disponible');
+      truck.target?'En collecte':fuelRun.home.has(index)?'Rentré':(100-truck.load)+' % libres');
     const plan=showPreview?fuelPreview(index,bin):null;
     const reserve=plan?plan.reserve:fuelReturnReserve(truck);
     setText('marketCapacity'+index,reserve===null?fuelLitres(truck.fuel):
@@ -3390,13 +3397,13 @@ function finishChallenge(won,reason) {
   syncSpeed();
   clearTimeout(toastTimer);
   $('toast').classList.remove('show');
-  const id=marketSession.challenge.id;
+  const {id,recordId=id}=marketSession.challenge;
   const elapsed=Math.round(game.time*10);
-  const previousBest=challengeBestTimes.get(id);
+  const previousBest=challengeBestTimes.get(recordId);
   const record=won && elapsed>0 && (previousBest===undefined || elapsed<previousBest);
   if (won) {
     completedChallenges.add(id);
-    if (record) challengeBestTimes.set(id,elapsed);
+    if (record) challengeBestTimes.set(recordId,elapsed);
     try {
       localStorage.setItem(CHALLENGE_PROGRESS_KEY,JSON.stringify([...completedChallenges]));
       if (record) localStorage.setItem(CHALLENGE_RECORDS_KEY,JSON.stringify(Object.fromEntries(challengeBestTimes)));
@@ -3404,7 +3411,7 @@ function finishChallenge(won,reason) {
       // Unavailable storage still allows progression and records for the current page session.
     }
   }
-  const best=challengeBestTimes.get(id);
+  const best=challengeBestTimes.get(recordId);
   $('marketRecord').hidden=best===undefined;
   $('marketRecord').classList.toggle('record-beaten',record);
   if (best!==undefined) setText('marketRecord',(record?
@@ -3412,7 +3419,7 @@ function finishChallenge(won,reason) {
   $('marketNext').hidden=!won || !CHALLENGES[marketSession.index+1];
   $('marketReplay').classList.toggle('primary',$('marketNext').hidden);
   setText('marketTitle',won?'Défi réussi !':'Défi perdu');
-  const result=marketSession.fuelRun?(won?'3 bacs vidés · 2 camions au dépôt':''):
+  const result=marketSession.fuelRun?(won?game.bins.length+' bacs vidés · 2 camions au dépôt':''):
     marketSession.parade?marketSession.parade.visited.size+'/4 repères':
     marketSession.chase?(won?'Interception':'Fin de la course'):
     marketProgress()+'/'+game.bins.length+' bacs vidés';

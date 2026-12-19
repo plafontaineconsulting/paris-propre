@@ -408,6 +408,12 @@ Le chef mécano propose un seul bidon de 2 L pour 8 € sur les 12 € de la man
 
 Les essais Chrome à 320 et 390 px ont vérifié le déblocage, les commandes visibles, les parcours gagnants avec et sans bidon, la correspondance entre l’estimation et le carburant à l’arrivée, la défaite lorsque les deux camions rentrent trop tôt et la persistance du record. Le test Safari sur iPhone physique reste à faire.
 
+## v0.10.6 — Rééquilibrage du défi carburant
+
+Quatre bacs à répartir, rue Blomet, rue de Vaugirard, rue Dombasle et rue Alain Chartier. Chaque camion peut prendre n’importe quel premier bac. Ensuite, le sens des rues et la place en benne limitent les combinaisons. L’affectation sans bidon demande un ordre précis pour chaque camion. Le bidon offre plusieurs autres parcours gagnants. Les commandes indiquent la place libre et expliquent pourquoi un bac ne tient pas.
+
+Les victoires et les records des autres défis restent disponibles. Le parcours à quatre bacs ouvre un nouveau chrono pour cette épreuve. Les essais Chrome à 320 et 390 px ont vérifié les combinaisons sur le graphe, les victoires avec et sans bidon, l’échec après un retour prématuré, le carburant restant et la sauvegarde du nouveau chrono. Le test Safari sur iPhone physique reste à faire.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses depuis l’adresse publique. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète.
