@@ -398,6 +398,8 @@ Les essais Chrome à 320 et 390 px ont vérifié que les six repères sont visib
 
 Le propriétaire a autorisé la publication du dépôt Git par le lien GitHub fourni et le push automatique des futurs commits sur `main`. Le projet prévoit un Worker statique Cloudflare relié à cette branche. Le script Node prépare un dossier `dist` avec une liste explicite de ressources et les crédits cartographiques. Le hook Git se configure au niveau de ce dépôt uniquement. Les réglages Cloudflare et le fonctionnement du push sont documentés dans [DEPLOIEMENT.md](DEPLOIEMENT.md).
 
+Le code et son historique sont publiés sur GitHub. Le push automatique est activé dans le dépôt local sur le PC de développement. La simulation de déploiement avec Wrangler a réussi. Le raccordement au compte Cloudflare et la vérification de la première version en ligne restent à faire.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.
