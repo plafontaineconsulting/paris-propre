@@ -339,6 +339,16 @@ Le chrono d’urgence est satisfait quand le dernier déchet du bac est ramassé
 
 Les essais Chrome à 320 et 390 px ont vérifié le changement d’itinéraire immédiat des deux camions, la collecte partagée de 41 % et 50 % sur un bac à 91 %, la reprise des ordres et l’annulation du second détour quand le premier camion vide tout. Un test du graphe a comparé un demi-tour autorisé et le maintien du sens unique. Le lien Wi-Fi et le mode hors ligne ont été vérifiés. Safari sur iPhone physique reste à essayer.
 
+## v0.10 — Défilé des bennes et carnet de défis
+
+Menu ouvre deux accès, **Défis** et **Partie**. La section de choix de quartier et les commandes qu’elle contenait sont retirées. Les quartiers restent accessibles dans l’écran de gestion. Le quartier fictif reste le repli si les données de Convention sont absentes.
+
+Le parcours représente les trois étapes sur un extrait du réseau réel de Convention. Un repère permet de consulter son objectif. Les statuts distinguent les défis à jouer, réussis et verrouillés. Le plan et la fiche tiennent sur un écran mobile. [DEFIS.md](DEFIS.md) décrit 30 propositions en cinq chapitres, dont les trois épreuves jouables.
+
+Le troisième défi, **Le défilé des bennes**, demande de faire récupérer un accessoire par chaque camion. Les deux places photo apparaissent après cette étape. Dès le premier camion placé, le deuxième dispose de neuf secondes, dans la limite des 60 secondes de la manche. Les commandes affichent les temps de trajet. Le dialogue de résultat suit les démêlés du photographe avec un pigeon.
+
+Les essais Chrome à 320 et 390 px ont vérifié le menu, les trois repères visibles, l’accès verrouillé, les deux phases du défilé, la défaite et la réussite dans la fenêtre photo, ainsi que la reprise de la partie. Le marché, les délais de son bac urgent, la persistance de la progression, le mode hors ligne et le lien Wi-Fi ont également passé les essais. L’iPhone physique reste à essayer pour cette version.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.

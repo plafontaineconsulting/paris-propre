@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.9.8"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -317,19 +317,39 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.9.9</p></div>
-      <button class="primary open-challenges" data-open-page="challenges">Défis</button>
-      <section class="panel"><h3>Partie</h3><div class="actions"><button id="save">Sauvegarder</button><button id="restore">Reprendre</button><button id="reset">Nouvelle partie</button></div></section>
-      <section class="panel"><h3>Quartier</h3><div class="actions"><button id="real">Convention</button><button id="demo">Quartier fictif</button></div><p id="dataStatus" class="status" role="status"></p><div class="actions">
-        <button id="rotate">Tourner la carte</button>
-      </div></section>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10</p></div>
+      <button class="menu-destination" data-open-page="challenges">
+        <span class="menu-symbol" aria-hidden="true">✦</span>
+        <span><strong>Défis</strong><small id="menuChallengeProgress"></small></span>
+        <span aria-hidden="true">→</span>
+      </button>
+      <section class="panel campaign-card" aria-labelledby="campaignTitle">
+        <h3 id="campaignTitle">Partie</h3>
+        <div class="campaign-actions">
+          <button id="save"><strong>Sauvegarder</strong><small>Sur cet appareil</small></button>
+          <button id="restore"><strong>Reprendre</strong><small>Dernière sauvegarde</small></button>
+          <button id="reset"><strong>Nouvelle partie</strong><small>Repartir du dépôt</small></button>
+        </div>
+      </section>
       <p class="attribution"><a class="text-link" href="https://www.openstreetmap.org/copyright">© contributeurs OpenStreetMap · ODbL</a>. Jeu indépendant de la Ville de Paris. Collecte et trafic simulés.</p>
     </div>
   </section>
   <section class="workspace manage-workspace" data-page="challenges" hidden aria-labelledby="challengesTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="challengesTitle">Défis</h2><button data-open-page="menu">Retour au menu</button></div>
-      <ol class="challenge-list" id="challengeList"></ol>
+      <div class="page-title"><h2 id="challengesTitle">Défis</h2><button class="challenge-back" data-open-page="menu">‹ Menu</button></div>
+      <section class="route-board" aria-label="Parcours des défis de Convention">
+        <div class="route-board-head"><strong>Convention</strong><span id="challengeProgress"></span></div>
+        <div class="route-board-map">
+          <canvas id="challengeMap" width="480" height="192" aria-hidden="true"></canvas>
+          <div id="challengePins" role="group" aria-label="Étapes du parcours"></div>
+        </div>
+      </section>
+      <section class="panel challenge-detail" aria-labelledby="challengeName">
+        <p id="challengeStatus"></p>
+        <h3 id="challengeName"></h3>
+        <p id="challengeBrief"></p>
+        <button id="playChallenge" type="button" class="primary">Jouer</button>
+      </section>
       <p class="muted" id="challengeMapNote" hidden>Pour jouer aux défis, ouvre Convention depuis le menu.</p>
     </div>
   </section>
@@ -371,7 +391,8 @@ const TRUCK_SPEED=29;
 const CITY_TANK=80;
 const CHALLENGES=[
   {
-    id:'market', name:'Marché de Convention', seconds:90, urgentSeconds:22,
+    id:'market', name:'Marché de Convention', pin:185, seconds:90, urgentSeconds:22,
+    brief:'Vide les bacs du marché. Les cagettes ont visiblement organisé un festival sans prévenir.',
     streets:[
       {name:'Rue de la Convention',nodes:[367,439],amounts:[59,40]},
       {name:'Rue Blomet',nodes:[185,179],amounts:[82,47]},
@@ -380,18 +401,29 @@ const CHALLENGES=[
     urgent:{name:'Rue Dombasle',nodes:[377],amounts:[91]}
   },
   {
-    id:'closing', name:'Dernier passage à Convention', seconds:65, urgentSeconds:20,
+    id:'closing', name:'Dernier passage à Convention', pin:310, seconds:65, urgentSeconds:20,
+    brief:'Boucle la tournée avant la fermeture. Le fromager refuse de faire une nocturne pour ses déchets.',
     streets:[
       {name:'Rue Blomet',nodes:[179,185],amounts:[68,31]},
       {name:'Rue Dombasle',nodes:[377,295],amounts:[46,54]},
       {name:'Rue Alain Chartier',nodes:[168],amounts:[71]}
     ],
     urgent:{name:'Rue Ferdinand Fabre',nodes:[33],amounts:[83]}
+  },
+  {
+    id:'parade', name:'Le défilé des bennes', pin:292, seconds:60,
+    brief:'Deux camions, une photo officielle. Récupère les accessoires, puis gare les deux vedettes à 9 secondes d’intervalle maximum.',
+    parade:[
+      {truck:0,node:179,label:'Nœud papillon'},
+      {truck:1,node:310,label:'Paillettes'},
+      {truck:0,node:378,label:'Pose A'},
+      {truck:1,node:292,label:'Pose B'}
+    ]
   }
 ];
 const CHALLENGE_PROGRESS_KEY='paris-propre-challenges-v1';
 const completedChallenges=readChallengeProgress();
-let marketSession=null;
+let marketSession=null, selectedChallenge=0;
 let openedMail=null, mailPage=0;
 let mailQueue=[], bannerMessage=null, bannerTimer;
 const preciseMoney=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
@@ -760,6 +792,11 @@ function requestDepot(truck) {
 function arrive(truck) {
   const target=truck.target;
   if (!target) return;
+  if (target.kind==='parade') {
+    marketSession.parade.visited.add(target.idx);
+    truck.target=null;
+    return;
+  }
   if (target.kind==='depot') {
     truck.returnRequested=false;
     if (truck.load>0) log('Camion vidé : '+Math.round(truck.load*10)+' kg.');
@@ -1935,6 +1972,7 @@ game.trucks.forEach((truck, i) => { if (i !== selected) drawTruck(truck, i); });
 drawTruck(game.trucks[selected], selected);
 drawTow();
 if (marketSession?.urgent) drawMarketUrgent();
+if (marketSession?.parade) drawParadeStops();
 }
 
 const pointers = new Map();
@@ -1983,6 +2021,7 @@ function tapMap(point) {
 
 function dispatchAt(kind,index) {
   if (kind==='truck') return selectTruck(index);
+  if (kind==='parade') return orderParadeStop(index);
   if (kind==='area') return focusOnMap(map.paris.areas[index].center,1.05);
   const truck=game.trucks[selected];
   if (kind==='depot') {
@@ -2043,10 +2082,6 @@ canvas.addEventListener('wheel', event => {
 
 $('plus').onclick=()=>{ zoom=clamp(zoom*1.25,map.paris ? .10 : .5,4); };
 $('minus').onclick=()=>{ zoom=clamp(zoom/1.25,map.paris ? .10 : .5,4); };
-$('rotate').onclick=()=>{
-  openPage('map');
-  angle+=Math.PI/4;
-};
 $('center').onclick=fit;
 $('auto').onclick=()=>{
   const truck=game.trucks[selected];
@@ -2132,27 +2167,7 @@ function setMode(next) {
   }
   $('sectorsNav').hidden=mode!=='real';
   $('mapCredit').hidden=mode!=='real';
-  $('real').classList.toggle('selected', mode === 'real');
-  $('demo').classList.toggle('selected', mode === 'demo');
-  $('dataStatus').textContent = mode === 'real'
-    ? map.buildings.length + ' bâtiments. Hauteurs estimées si inconnues.'
-    : 'Carte fictive et points de collecte simulés.';
 }
-function openConvention() {
-  try {
-    setMode(convention());
-  } catch {
-    $('dataStatus').textContent = 'Carte de Convention indisponible. Le quartier fictif reste jouable.';
-  }
-}
-function selectDistrict(kind) {
-  if (kind === mode) return;
-  if (game.time > 2 && !confirm('Changer de quartier et démarrer une nouvelle partie ?')) return;
-  if (kind === 'real') openConvention();
-  else setMode(demo());
-}
-$('real').onclick = () => selectDistrict('real');
-$('demo').onclick = () => selectDistrict('demo');
 
 function showBin(index) {
   selectedBin=index;
@@ -2576,29 +2591,72 @@ function challengeUnlocked(index) {
 
 function renderChallenges() {
   $('challengeMapNote').hidden=mode==='real';
-  $('challengeList').replaceChildren(...CHALLENGES.map((challenge,index)=>{
-    const card=document.createElement('li');
-    card.className='panel challenge-card';
-    const title=document.createElement('h3');
-    title.textContent=challenge.name;
-    const detail=document.createElement('p');
-    detail.textContent=challenge.seconds+' s · urgence en '+challenge.urgentSeconds+' s';
-    const start=document.createElement('button');
-    start.type='button';
-    const unlocked=challengeUnlocked(index);
-    const complete=completedChallenges.has(challenge.id);
-    start.textContent=unlocked?(complete?'Rejouer':'Jouer'):'Verrouillé';
-    start.className=unlocked&&!complete?'primary':'';
-    start.disabled=!unlocked || mode!=='real';
-    start.setAttribute('aria-label',start.textContent+' · '+challenge.name);
-    start.onclick=()=>startMarket(index);
-    const status=document.createElement('p');
-    status.className='challenge-status';
-    status.textContent=complete?'Réussi':unlocked?'': 'Réussis le défi précédent pour l’ouvrir.';
-    status.hidden=!status.textContent;
-    card.append(title,detail,status,start);
-    return card;
+  const base=window.CONVENTION_MAP;
+  const canvas=$('challengeMap'),ctx=canvas.getContext('2d');
+  const w=canvas.width,h=canvas.height;
+  const positions=base?CHALLENGES.map(challenge=>base.nodes[challenge.pin]):[];
+  const x=positions.map(point=>point.x),y=positions.map(point=>point.y);
+  const minX=Math.min(...x),maxX=Math.max(...x),minY=Math.min(...y),maxY=Math.max(...y);
+  const scale=Math.min((w-88)/Math.max(maxX-minX,1),(h-88)/Math.max(maxY-minY,1));
+  const projectPin=node=>({x:w/2+(node.x-(minX+maxX)/2)*scale,y:h/2+(node.y-(minY+maxY)/2)*scale});
+  const pins=CHALLENGES.map((challenge,index)=>base?projectPin(positions[index]):
+    {x:w*(.2+.3*index),y:h/2});
+  ctx.clearRect(0,0,w,h);
+  if (base) {
+    ctx.beginPath();
+    for (const edge of base.edges) {
+      const a=projectPin(base.nodes[edge.a]),b=projectPin(base.nodes[edge.b]);
+      ctx.moveTo(a.x,a.y);
+      ctx.lineTo(b.x,b.y);
+    }
+    ctx.lineWidth=7;
+    ctx.strokeStyle='#e2d6f4';
+    ctx.stroke();
+    ctx.lineWidth=4;
+    ctx.strokeStyle='#fffbf6';
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  pins.forEach((point,index)=>index?ctx.lineTo(point.x,point.y):ctx.moveTo(point.x,point.y));
+  ctx.setLineDash([6,5]);
+  ctx.lineWidth=3;
+  ctx.strokeStyle='#7955a8';
+  ctx.stroke();
+  ctx.setLineDash([]);
+  $('challengePins').replaceChildren(...CHALLENGES.map((challenge,index)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='challenge-pin';
+    button.style.left=pins[index].x/w*100+'%';
+    button.style.top=pins[index].y/h*100+'%';
+    button.textContent=completedChallenges.has(challenge.id)?'✓':String(index+1);
+    button.dataset.open=String(challengeUnlocked(index));
+    button.onclick=()=>{
+      selectedChallenge=index;
+      showChallengeDetail();
+    };
+    button.setAttribute('aria-label',(index+1)+'. '+challenge.name);
+    return button;
   }));
+  setText('challengeProgress',completedChallenges.size+'/'+CHALLENGES.length+' réussis');
+  showChallengeDetail();
+}
+
+function showChallengeDetail() {
+  const challenge=CHALLENGES[selectedChallenge];
+  const unlocked=challengeUnlocked(selectedChallenge);
+  const completed=completedChallenges.has(challenge.id);
+  $('challengePins').querySelectorAll('button').forEach((button,index)=>
+    button.setAttribute('aria-pressed',String(index===selectedChallenge)));
+  setText('challengeName',challenge.name);
+  setText('challengeBrief',challenge.brief);
+  setText('challengeStatus',completed?'Réussi · limite '+challenge.seconds+' s':
+    unlocked?challenge.seconds+' s · '+(challenge.parade?'Coordination':'Collecte'):
+    'Verrouillé · réussis le défi précédent');
+  const play=$('playChallenge');
+  play.disabled=!unlocked || mode!=='real';
+  setText('playChallenge',unlocked?(completed?'Rejouer':'Jouer'):'Verrouillé');
+  play.onclick=()=>startMarket(selectedChallenge);
 }
 
 function addMarketStreet(street,bins) {
@@ -2634,13 +2692,15 @@ function startMarket(index) {
     mailQueue=[];
   }
   const bins=[];
-  const streets=challenge.streets.map(street=>addMarketStreet(street,bins));
-  Object.assign(marketSession,{challenge,index,streets,orders:[[],[]],urgent:null,started:false,running:true,won:false});
+  const streets=(challenge.streets??[]).map(street=>addMarketStreet(street,bins));
+  const parade=challenge.parade?{visited:new Set(),deadline:null}:null;
+  Object.assign(marketSession,{challenge,index,streets,parade,orders:[[],[]],urgent:null,started:false,running:true,won:false});
   setText('challengeHudTitle',challenge.name);
-  setText('marketUrgentStreet','Urgence · '+challenge.urgent.name);
-  $('marketLocate').setAttribute('aria-label','Localiser le bac urgent · '+challenge.urgent.name);
+  setText('marketUrgentStreet',challenge.urgent?'Urgence · '+challenge.urgent.name:'');
+  if (challenge.urgent) $('marketLocate').setAttribute('aria-label','Localiser le bac urgent · '+challenge.urgent.name);
   $('marketDialog').close();
   document.body.classList.add('market-playing');
+  document.body.classList.toggle('parade-playing',Boolean(parade));
   $('marketHud').hidden=false;
   $('marketControls').hidden=false;
   game=makeService(depotForMap(),bins,true);
@@ -2655,8 +2715,9 @@ function startMarket(index) {
   angle=0;
   speed=1;
   syncSpeed();
-  focusOnMap(centreOf(bins.map(bin=>map.nodes[bin.node])),1.55);
-  setText('hint','Un camion peut prendre deux bacs si leur total tient dans sa benne.');
+  const stops=parade?challenge.parade:bins;
+  focusOnMap(centreOf(stops.map(stop=>map.nodes[stop.node])),1.55);
+  setText('hint',parade?'Choisis un camion et touche son repère.':'Un camion peut prendre deux bacs si leur total tient dans sa benne.');
 }
 
 function marketRouteNow(truck,goal) {
@@ -2716,7 +2777,7 @@ function sendMarketOrder(index) {
 }
 
 function canRequestMarketDepot(truck) {
-  return marketSession?.running && !truck.returnRequested && truck.target?.kind!=='depot' &&
+  return marketSession?.running && !marketSession.parade && !truck.returnRequested && truck.target?.kind!=='depot' &&
     (truck.target || truck.node!==game.depot || truck.load>0 || truck.fuel<tankCapacity()-.01);
 }
 
@@ -2792,19 +2853,94 @@ function resolveMarketUrgency() {
   notice('Bac urgent vidé. Les camions reprennent leurs ordres.');
 }
 
+function orderParadeStop(index) {
+  const {parade,challenge,running}=marketSession;
+  const photo=parade.visited.has(0)&&parade.visited.has(1);
+  if (!running || photo!==(index>=2) || parade.visited.has(index)) return;
+  const stop=challenge.parade[index];
+  if (stop.truck!==selected) return notice('Ce repère attend le camion '+(stop.truck+1)+'.');
+  const truck=game.trucks[selected];
+  if (truck.target) return;
+  const route=fuelSafeRoute(truck.node,stop.node,finance.metresLeft(truck));
+  if (!route) return notice('Le camion ne peut pas rejoindre ce repère.');
+  truck.route=route;
+  truck.target={kind:'parade',idx:index};
+  truck.driver=game.crews.indexOf(crews.active(game,truck));
+  updateMarket();
+}
+
+function drawParadeStops() {
+  const {challenge,parade}=marketSession;
+  const photo=parade.visited.has(0)&&parade.visited.has(1);
+  challenge.parade.forEach((stop,index)=>{
+    if (photo!==(index>=2)) return;
+    const point=project(map.nodes[stop.node]);
+    const visited=parade.visited.has(index);
+    circle(point,15,visited?'#137c65':stop.truck===0?'#693dab':'#af531e','#fff');
+    label(visited?'✓':String(stop.truck+1),point.x,point.y+5,15,'#fff');
+    label(stop.label,point.x,point.y-21,11,'#3d295f');
+    if (!visited) hit.push({kind:'parade',i:index,x:point.x,y:point.y,r:20});
+  });
+}
+
+function updateParade() {
+  const {challenge,parade}=marketSession;
+  const photo=parade.visited.has(0)&&parade.visited.has(1);
+  setText('marketCounters',photo?'Photo · '+(parade.visited.size-2)+'/2 en place':'Accessoires · '+parade.visited.size+'/2');
+  const waitingForPhoto=photo && parade.visited.size<4 && marketSession.running;
+  $('marketUrgencyResult').hidden=!waitingForPhoto;
+  if (waitingForPhoto) setText('marketUrgencyResult',parade.deadline===null?'Écart maximum · 9 s':
+    'Photo dans '+Math.ceil(parade.deadline-game.time)+' s');
+  game.trucks.forEach((truck,index)=>{
+    const stop=photo?index+2:index;
+    $('marketTruck'+index).setAttribute('aria-pressed',String(index===selected));
+    setText('marketTruckStatus'+index,parade.visited.has(stop)?(photo?'En place':'Accessoire récupéré'):
+      truck.target?'En route · '+challenge.parade[stop].label:challenge.parade[stop].label);
+    const route=parade.visited.has(stop)?null:
+      truck.target?truck.route:path(truck.node,challenge.parade[stop].node,game.jam);
+    const eta=route?Math.ceil(travelSeconds(truck.node,truck,route)):null;
+    setText('marketCapacity'+index,eta===null?'':(truck.target?'Arrivée dans ':'Trajet estimé · ')+eta+' s');
+  });
+}
+
+function tickParade(step) {
+  const {parade,challenge}=marketSession;
+  const hadAccessories=parade.visited.has(0)&&parade.visited.has(1);
+  for (const truck of game.trucks) advanceTruck(truck,step);
+  if (parade.visited.size===4) {
+    finishChallenge(true,'Photo réussie. Le pigeon du protocole réclame les droits à l’image.');
+    return;
+  }
+  if (parade.deadline!==null && game.time>=parade.deadline) {
+    finishChallenge(false,'Le photographe a cadré un camion et un pigeon. Le pigeon exige de passer en premier.');
+    return;
+  }
+  if (game.time>=challenge.seconds) {
+    finishChallenge(false,'L’heure de la photo est passée. Le pigeon a pris le créneau suivant.');
+    return;
+  }
+  if (parade.visited.size===3 && parade.deadline===null) {
+    parade.deadline=Math.min(challenge.seconds,game.time+9);
+    notice('Le photographe compte jusqu’à 9. Place le deuxième camion !');
+  } else if (!hadAccessories && parade.visited.has(0)&&parade.visited.has(1)) {
+    notice('Look validé. Envoie les deux vedettes sur leurs poses !');
+  }
+}
+
 function tickMarket(dt) {
   if (!marketSession.started) {
     // An order may be entered while paused. Count from the first movement out of the depot.
-    const leaving=game.trucks.some(truck=>truck.node===game.depot && truck.target?.kind==='bin' && truck.route.length);
+    const leaving=game.trucks.some(truck=>truck.node===game.depot && truck.target && truck.target.kind!=='depot' && truck.route.length);
     if (!leaving || dt<=0) return;
     marketSession.started=true;
     updateMarket();
   }
   const {challenge,urgent}=marketSession;
-  const cutoff=urgent && urgent.collectedAt===null?urgent.deadline:challenge.seconds;
+  const cutoff=marketSession.parade?.deadline??(urgent && urgent.collectedAt===null?urgent.deadline:challenge.seconds);
   const nextTime=Math.min(game.time+dt,cutoff);
   const step=nextTime-game.time;
   game.time=nextTime;
+  if (marketSession.parade) return tickParade(step);
   const allBusy=game.trucks.every(truck=>truck.target?.kind==='bin');
   if (!marketSession.urgent && ((game.time>=1 && allBusy) || game.time>=25)) addMarketUrgency();
   game.trucks.forEach((truck,index)=>{
@@ -2836,6 +2972,8 @@ function finishChallenge(won,reason) {
   marketSession.won=won;
   speed=0;
   syncSpeed();
+  clearTimeout(toastTimer);
+  $('toast').classList.remove('show');
   if (won) {
     completedChallenges.add(marketSession.challenge.id);
     try {
@@ -2847,7 +2985,9 @@ function finishChallenge(won,reason) {
   $('marketNext').hidden=!won || !CHALLENGES[marketSession.index+1];
   $('marketReplay').classList.toggle('primary',$('marketNext').hidden);
   setText('marketTitle',won?'Défi réussi !':'Défi perdu');
-  setText('marketResult',reason+' '+marketProgress()+'/'+game.bins.length+' bacs vidés en '+Math.ceil(game.time)+' s.');
+  const result=marketSession.parade?marketSession.parade.visited.size+'/4 repères':
+    marketProgress()+'/'+game.bins.length+' bacs vidés';
+  setText('marketResult',reason+' '+result+' en '+Math.ceil(game.time)+' s.');
   updateMarket();
   $('marketDialog').showModal();
 }
@@ -2869,6 +3009,7 @@ function updateMarket() {
   setText('marketPause',speed?'Pause':'Reprendre');
   $('marketPause').disabled=!marketSession.running;
   $('marketPause').setAttribute('aria-label',speed?'Mettre le défi en pause':'Reprendre le défi');
+  if (marketSession.parade) return updateParade();
   const chosen=game.trucks[selected];
   $('marketDepot').disabled=!canRequestMarketDepot(chosen);
   game.trucks.forEach((truck,index)=>{
@@ -2936,7 +3077,7 @@ function leaveMarket() {
   $('marketDialog').close();
   $('marketHud').hidden=true;
   $('marketControls').hidden=true;
-  document.body.classList.remove('market-playing');
+  document.body.classList.remove('market-playing','parade-playing');
   game=campaign.game;
   ({selected,speed,pan,angle,zoom,followsTow,truckPan,openedMail,mailPage,purchaseReview,mailQueue}=campaign);
   setText('hint','Touche une poubelle pour choisir un camion.');
@@ -2975,7 +3116,12 @@ function openPage(page) {
   if ((marketSession && page!=='map') || (page==='sectors' && mode!=='real')) return;
   if (page!=='map') showBin(null);
   if (page==='search') updateBinSearch();
-  if (page==='challenges') renderChallenges();
+  if (page==='challenges') {
+    const next=CHALLENGES.findIndex((challenge,index)=>challengeUnlocked(index)&&!completedChallenges.has(challenge.id));
+    if (next!==-1) selectedChallenge=next;
+    renderChallenges();
+  }
+  if (page==='menu') setText('menuChallengeProgress',completedChallenges.size+'/'+CHALLENGES.length+' réussis · Parcours de Convention');
   for (const screen of document.querySelectorAll('[data-page]')) screen.hidden=screen.dataset.page!==page;
   for (const tab of document.querySelectorAll('.app-nav [data-open-page]')) {
     if (tab.dataset.openPage===page) tab.setAttribute('aria-current','page');
@@ -3049,7 +3195,6 @@ try {
   setMode(convention());
 } catch {
   setMode(demo());
-  $('dataStatus').textContent = 'Carte de Convention indisponible. Le quartier fictif reste jouable.';
 }
 openingScene();
 function frame(now) {

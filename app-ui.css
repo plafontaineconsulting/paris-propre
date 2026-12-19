@@ -432,11 +432,43 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 
 .market-controls small {font-size:.68rem;font-weight:650;line-height:1.15}
 
-.open-challenges {width:100%;margin-bottom:8px;text-align:left}
-.challenge-list {display:grid;gap:7px;margin:0;padding-left:28px}
-.challenge-card {margin:0;padding:9px 10px}
-.challenge-card::marker {font-weight:850;color:#5d408c}
-.challenge-card h3,.challenge-card p {margin:0 0 4px}
-.challenge-card p {font-size:.77rem}
-.challenge-status {color:#326c57;font-weight:750}
-.challenge-card button {min-width:100px}
+
+.menu-destination {
+  width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;
+  text-align:left;gap:12px;padding:13px;border-radius:20px;margin-bottom:10px
+}
+.manage-workspace .menu-destination {background:#29204d;color:#fff}
+.menu-destination strong,.menu-destination small,.campaign-actions strong,.campaign-actions small {display:block}
+.menu-destination strong {font-size:1.04rem}
+.menu-destination small {margin-top:3px;color:#dfd4fb}
+.menu-symbol {display:grid;place-items:center;width:42px;height:42px;background:#a0f1d5;color:#2d2751;
+  border-radius:14px;font-size:1.4rem}
+.campaign-card {border-radius:20px}
+.campaign-actions {display:grid;gap:1px}
+.manage-workspace .campaign-actions button {background:#f4eef9;text-align:left;border-radius:10px}
+.campaign-actions small {margin-top:2px;color:#665579;font-size:.73rem;font-weight:550}
+.manage-workspace .challenge-back {background:transparent;color:#4d376c}
+.route-board {background:#eae0fa;border-radius:18px;overflow:hidden;border:1px solid #d5c4f1}
+.route-board-head {display:flex;justify-content:space-between;align-items:center;padding:8px 11px 0;color:#433065}
+.route-board-head span {font-size:.76rem;font-weight:750}
+.route-board-map {position:relative;aspect-ratio:2.5;overflow:hidden}
+.route-board-map canvas {display:block;width:100%;height:100%}
+#challengePins {position:absolute;inset:0;pointer-events:none}
+.manage-workspace .challenge-pin {
+  position:absolute;transform:translate(-50%,-50%);pointer-events:auto;
+  width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;
+  border:3px solid #fff9f3;background:#512e86;color:white;font-size:1rem;
+  box-shadow:0 2px 6px #37245155
+}
+.manage-workspace .challenge-pin[data-open=false] {background:#d9c9ee;color:#543a77}
+.manage-workspace .challenge-pin[aria-pressed=true] {outline:3px solid #8a64bf;outline-offset:2px}
+.challenge-detail {margin:8px 0 0;border-radius:17px}
+.challenge-detail h3 {margin:3px 0 4px;font-size:1.1rem}
+.challenge-detail p {margin:0 0 7px;font-size:.81rem}
+#challengeStatus {font-weight:780;color:#5f3c8c}
+#playChallenge {width:100%;background:#13745e;color:white}
+#playChallenge:disabled {background:#ded3ec;color:#4d3569}
+.parade-playing #marketDepot {display:none}
+.parade-playing .market-controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+
+#challengePins .challenge-pin:active {transform:translate(-50%,-50%) scale(.96)}
