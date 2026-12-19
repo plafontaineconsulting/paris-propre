@@ -1,6 +1,6 @@
 # Mise en ligne de Paris Propre !
 
-Le projet GitHub est [plafontaineconsulting/paris-propre](https://github.com/plafontaineconsulting/paris-propre). Le Worker attendu s’appelle `paris-propre`.
+Le Worker `paris-propre` est relié au dépôt [plafontaineconsulting/paris-propre](https://github.com/plafontaineconsulting/paris-propre). Le jeu est accessible à son [adresse publique](https://paris-propre.pierrelaf.workers.dev/).
 
 ## Connecter Cloudflare à GitHub
 
