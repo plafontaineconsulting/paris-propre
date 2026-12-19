@@ -454,6 +454,12 @@ La victoire du Trottoir clandestin ouvre le septième défi. Les deux camions pa
 
 Les essais Chrome à 320 et 390 px ont vérifié l’accès aux sept étapes, la hausse pendant que les deux camions roulent, l’échec du plan initial, deux répartitions gagnantes à 98 % et 100 %, la radio, l’échéance et les records après rechargement. Safari sur iPhone physique reste à essayer.
 
+## v0.11.1 — Des ordres explicites pour le défi 7
+
+Le joueur lance les camions individuellement. Il choisit le bac à 39 % ou à 40 % pour le premier camion. Le bac choisi passe à 42 % pendant le trajet. L’alerte affiche le calcul du débordement, les pourcentages prévus et un bouton pour transmettre le bac au camion 2. Sur les autres bacs, les commandes distinguent un départ d’un changement de destination. La radio reste disponible séparément.
+
+Les essais Chrome à 320 et 390 px ont vérifié les deux bacs de départ, le chrono immobile tant qu’aucun ordre n’est donné, la réaffectation directe et depuis la carte, le dialogue et son rappel, les deux victoires, l’échéance, la conservation de la progression et les records. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses depuis l’adresse publique. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète.

@@ -1,6 +1,6 @@
 # Paris Propre !
 
-Jeu jouable v0.11.0 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
+Jeu jouable v0.11.1 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
 
 [Jouer à Paris Propre !](https://paris-propre.pierrelaf.workers.dev/)
 
@@ -20,7 +20,7 @@ Le cinquième défi, **Le plein, s’il vous plaît**, demande de vider quatre b
 
 Le sixième défi, **Le trottoir clandestin**, demande de charger six encombrants dans une benne de vingt cases, dont un bureau en T et une étagère en zigzag. Touche un meuble sur le plan pour envoyer le camion. À l’arrivée, sélectionne la forme et pivote-la si nécessaire. Le point blanc indique quelle case toucher dans la grille. Le meuble se pose si toutes ses cases tiennent dans la grille et sont libres. Le passage devient vert. **Replacer** permet de recommencer le chargement en ajoutant 12 secondes au chrono. Examine les formes via **Plan de chargement** avant le premier départ, puis ramène le chargement complet au dépôt dans les 3 minutes.
 
-Le septième défi, **À un pour cent près**, commence avec deux tournées déjà programmées. Après le départ, une annonce radio signale que le bac du marché passe de 40 à 42 %. Touche un bac pour comparer les charges prévues, puis choisis le camion qui s’en charge. Une réaffectation remplace la destination en cours de route. Vide les quatre bacs et ramène chaque camion une seule fois au dépôt avec au moins 95 % dans sa benne, en 3 minutes.
+Dans le septième défi, **À un pour cent près**, choisis d’abord le bac à 39 % ou à 40 % pour le camion 1. Quand ce bac passe à 42 %, l’alerte montre que la première benne dépasserait 100 % et propose de confier le bac au camion 2. Pour modifier ensuite un trajet, sélectionne un camion, touche un bac et confirme **Réorienter**. Le bouton **Radio** ouvre le dialogue des chauffeurs. Vide les quatre bacs et ramène chaque camion une seule fois au dépôt avec au moins 95 % dans sa benne, en 3 minutes.
 
 Le chrono général commence au départ du premier camion. Le bac urgent possède son propre compte à rebours. L’échéance d’un compte à rebours termine le défi par une défaite si son objectif reste à remplir. **Rejouer** redémarre la même manche. En cas de victoire, **Défi suivant** ouvre directement la prochaine épreuve si elle existe.
 

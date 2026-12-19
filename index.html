@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.11.0"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.11.1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -59,6 +59,7 @@
         <div class="market-summary"><strong id="challengeHudTitle"></strong><span id="marketCounters"></span>
           <span id="marketWaiting">Le chrono démarre au départ</span></div>
         <span class="market-clock"><span id="marketClockLabel">Manche</span><strong id="marketShiftClock"></strong></span>
+        <button id="weighRadio" type="button" aria-label="Lire le dialogue à la radio" aria-expanded="false" aria-controls="weighDialogue" hidden>Radio</button>
         <button id="marketPause" aria-label="Mettre le défi en pause">Pause</button>
         <button id="marketExit">Quitter</button>
       </div>
@@ -68,7 +69,6 @@
         <strong id="marketUrgentClock" aria-label="Temps restant pour le bac urgent"></strong>
       </button>
       <p id="marketUrgencyResult" hidden></p>
-      <button id="weighRadio" type="button" aria-expanded="false" aria-controls="weighDialogue" hidden>Radio · Marché 40 → 42 %</button>
       <div id="weighDialogue" class="chase-message" hidden>
         <p><b>Camion 1</b> — Qui lui a promis qu’on repasserait ?<br>
         <b>Camion 2</b> — Toi.<br>
@@ -92,9 +92,13 @@
       <div><strong id="fuelStop"></strong><p id="fuelForecast" aria-live="polite"></p></div>
       <button id="fuelSend" type="button">Envoyer</button>
     </section>
+    <section id="weighAlert" class="weigh-alert fuel-dispatch" aria-label="Changement de collecte" hidden>
+      <div><strong id="weighAlertTitle"></strong><p id="weighAlertDetail"></p></div>
+      <button id="weighFix" type="button">Confier au camion 2</button>
+    </section>
     <section id="weighDispatch" class="fuel-dispatch" aria-label="Répartir la collecte" hidden>
       <div><strong id="weighStop"></strong><p id="weighForecast" aria-live="polite"></p></div>
-      <button id="weighSend" type="button">Lancer les tournées</button>
+      <button id="weighSend" type="button">Envoyer</button>
     </section>
     <div id="marketControls" class="market-controls" role="group" aria-label="Choisir le camion du défi" hidden>
       <button id="marketTruck0" type="button" aria-pressed="true"><strong>Camion 1</strong><span id="marketTruckStatus0"></span><small id="marketCapacity0"></small></button>
@@ -352,7 +356,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.11.0</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.11.1</p></div>
       <button class="menu-destination" data-open-page="challenges">
         <span class="menu-symbol" aria-hidden="true">✦</span>
         <span><strong>Défis</strong><small id="menuChallengeProgress"></small></span>
@@ -509,7 +513,7 @@ const CHALLENGES=[
   {
     id:'weigh-in', name:'À un pour cent près', pin:63, seconds:180,
     brief:'Vide les quatre bacs. Chaque camion rentre une seule fois, avec au moins 95 % dans sa benne.',
-    weigh:{loads:[59,32],firstBins:[0,1],minLoad:95,marketBin:0,marketAt:3,add:2},
+    weigh:{loads:[59,32],openingBins:[0,1],minLoad:95,alertAt:3,alertAmount:42},
     streets:[
       {name:'Rue Dombasle',nodes:[377],amounts:[40],label:'Marché'},
       {name:'Rue Eugène Millon',nodes:[60],amounts:[39],label:'Eugène Millon'},
@@ -2091,12 +2095,12 @@ for (const [i,bin] of game.bins.entries()) {
   }
   const challenge=marketSession?.streets;
   const weigh=marketSession?.weigh;
-  if (weigh?.revised && i===marketSession.challenge.weigh.marketBin && bin.amount>0) {
+  if (weigh?.raisedBin===i && weigh.raisedFrom!==null && bin.amount>0) {
     const pin={x:point.x,y:point.y-10};
     line(point,pin,'#674099',3);
     circle(pin,16,'#674099','#fff');
     label(bin.amount+' %',pin.x,pin.y+4,10,'#fff');
-    label('Marché +2',pin.x,pin.y-21,11,'#55247c');
+    label('+'+(bin.amount-weigh.raisedFrom)+' pts',pin.x,pin.y-21,11,'#55247c');
     hit.push({kind:'bin',i,x:pin.x,y:pin.y,r:21});
     continue;
   }
@@ -2874,7 +2878,7 @@ function startMarket(index) {
   const chase=challenge.chase?{stop:0,visited:new Set([0]),leavesAt:challenge.chase[0].wait,leg:null,reply:null}:null;
   const fuelRun=challenge.fuelRun?{bin:null,home:new Set(),bidonTruck:null}:null;
   const bulky=challenge.bulky?{arrived:new Set(),placements:new Map(),piece:0,turn:0,note:''}:null;
-  const weigh=challenge.weigh?{launched:false,revised:false,bin:null,home:new Set(),radioOpen:false}:null;
+  const weigh=challenge.weigh?{bin:null,raisedBin:null,raisedFrom:null,home:new Set(),radioOpen:false}:null;
   Object.assign(marketSession,{challenge,index,streets,parade,chase,fuelRun,bulky,weigh,orders:[[],[]],urgent:null,started:false,running:true,won:false});
   setText('challengeHudTitle',challenge.name);
   setText('marketUrgentStreet',challenge.urgent?'Urgence · '+challenge.urgent.name:'');
@@ -3620,47 +3624,53 @@ function tickFuelRun(step) {
   }
 }
 
-function launchWeighRoutes() {
-  const {weigh,challenge}=marketSession;
-  if (!marketSession.running || weigh.launched) return;
-  const stops=challenge.weigh.firstBins;
-  const routes=stops.map(bin=>path(game.depot,game.bins[bin].node));
-  if (routes.some(route=>!route?.length)) return notice('La tournée prévue est inaccessible.');
-  weigh.launched=true;
-  game.trucks.forEach((truck,index)=>startCollection(truck,stops[index],routes[index],true));
-  updateMarket();
-}
-
 function weighTruckAvailable(index) {
   const truck=game.trucks[index];
   return !marketSession.weigh.home.has(index) && truck.target?.kind!=='depot' && !truck.outOfFuel;
 }
 
 function selectWeighBin(bin) {
-  if (!marketSession.weigh.revised || game.bins[bin].amount<=0) return;
+  if (game.bins[bin].amount<=0) return;
   marketSession.weigh.bin=bin;
   marketSession.weigh.radioOpen=false;
   updateMarket();
 }
 
-function sendWeighTruck() {
-  const {weigh,running}=marketSession;
-  if (!running) return;
-  if (!weigh.launched) return launchWeighRoutes();
-  const {bin}=weigh;
-  if (!weigh.revised || bin===null || !weighTruckAvailable(selected)) return;
-  const truck=game.trucks[selected];
+function weighOrderIssue(index,bin) {
+  const {weigh,challenge}=marketSession;
+  if (!weighTruckAvailable(index)) return 'Ce camion termine sa tournée.';
+  const truck=game.trucks[index];
   const amount=game.bins[bin].amount;
-  if (amount<=0 || truck.load+amount>100) return;
+  if (amount<=0) return 'Bac déjà vidé.';
+  if (weigh.raisedFrom===null) {
+    if (weigh.raisedBin===null && index!==0) return 'Fais partir le camion 1 en premier.';
+    if (index===0 && !challenge.weigh.openingBins.includes(bin)) return 'Commence par le bac à 39 % ou celui à 40 %.';
+    if (index!==0 && weigh.raisedBin===bin) return 'Le camion 1 se dirige déjà vers ce bac.';
+  }
+  if (truck.load+amount>100) return 'Dépasse la capacité.';
+  if (truck.target?.kind==='bin' && truck.target.idx===bin) return 'Déjà en route vers ce bac.';
+  return '';
+}
+
+function sendWeighTruck(index,bin) {
+  const {weigh,running}=marketSession;
+  if (!running || bin===null || weighOrderIssue(index,bin)) return;
+  const truck=game.trucks[index];
   const other=headingToBin(bin);
-  if (other===truck) return;
+  const redirect=Boolean(truck.target);
   if (!redirectMarketTruck(truck,bin)) return notice('Ce camion ne peut pas atteindre le bac.');
+  if (index===0 && weigh.raisedFrom===null) weigh.raisedBin=bin;
+  let message='Camion '+(index+1)+(redirect?' réorienté.':' envoyé.');
   if (other) {
     // Let the relieved truck finish the segment it has already entered.
     other.route=dist(other,map.nodes[other.node])>.01?other.route.slice(0,1):[];
     other.target=null;
+    message+=' Camion '+(game.trucks.indexOf(other)+1)+' libéré.';
   }
+  selected=index;
   weigh.bin=null;
+  weigh.radioOpen=false;
+  notice(message);
   updateMarket();
 }
 
@@ -3687,41 +3697,54 @@ function returnWeighTruck() {
 function updateWeigh() {
   const {weigh,running,challenge}=marketSession;
   const bin=weigh.bin;
-  const config=challenge.weigh;
-  setText('marketCounters',marketProgress()+'/'+game.bins.length+' bacs · '+weigh.home.size+'/2 rentrés');
-  $('weighRadio').hidden=!running || !weigh.revised;
+  const raised=weigh.raisedFrom!==null;
+  const atStart=weigh.raisedBin===null;
+  const raisedBin=raised?game.bins[weigh.raisedBin]:null;
+  const needsTransfer=raised && raisedBin.amount>0 && headingToBin(weigh.raisedBin)!==game.trucks[1];
+  setText('marketCounters',marketProgress()+'/'+game.bins.length+' bacs vidés · 95 % min. par camion');
+  $('weighRadio').hidden=!running || !raised;
   $('weighRadio').setAttribute('aria-expanded',String(weigh.radioOpen));
   $('weighDialogue').hidden=!running || !weigh.radioOpen;
-  $('weighDispatch').hidden=!running || (weigh.launched && bin===null);
+  $('weighAlert').hidden=!running || !needsTransfer;
+  if (needsTransfer) {
+    setText('weighAlertTitle',challenge.streets[weigh.raisedBin].label+' : le bac passe de '+weigh.raisedFrom+' % à '+raisedBin.amount+' %.');
+    const first=game.trucks[0].load, second=game.trucks[1].load;
+    setText('weighAlertDetail','Camion 1 : '+first+' + '+raisedBin.amount+' = '+(first+raisedBin.amount)+
+      ' %, trop plein. Camion 2 : '+(second+raisedBin.amount)+' % après collecte.');
+    const issue=weighOrderIssue(1,weigh.raisedBin);
+    $('weighFix').disabled=Boolean(issue);
+  }
+  $('weighDispatch').hidden=!running || (needsTransfer && bin===null);
   $('marketDepot').disabled=!canReturnWeighTruck(selected);
-  if (!weigh.launched) {
-    setText('weighStop','95 % minimum par camion');
-    setText('weighForecast','Les premiers arrêts sont programmés.');
+  $('weighSend').hidden=bin===null;
+  if (bin===null) {
+    setText('weighStop',atStart?'À toi de lancer le camion 1':
+      marketProgress()===game.bins.length?'Ramène les deux camions au dépôt':'Choisis un camion, puis touche un bac');
+    setText('weighForecast',atStart?'Touche le bac à 39 % ou à 40 % et confirme l’envoi.':
+      marketProgress()===game.bins.length?'Utilise « Au dépôt » pour faire rentrer chaque camion.':
+        'Un nouvel ordre change sa destination, même s’il roule.');
     $('weighForecast').dataset.short='false';
-    setText('weighSend','Lancer les tournées');
-    $('weighSend').disabled=!running;
-  } else if (bin!==null) {
+  } else {
     const truck=game.trucks[selected], amount=game.bins[bin].amount;
     const planned=truck.load+amount;
-    const owner=headingToBin(bin);
+    const issue=weighOrderIssue(selected,bin);
     setText('weighStop',challenge.streets[bin].label+' · '+amount+' %');
-    setText('weighForecast',amount<=0?'Bac déjà vidé.':!weighTruckAvailable(selected)?'Ce camion termine sa tournée.':
-      planned>100?'Camion '+(selected+1)+' · '+planned+' % · déborde':
-      owner===truck?'Ce camion va déjà à ce bac.':'Camion '+(selected+1)+' · '+planned+' % après collecte');
+    setText('weighForecast','Camion '+(selected+1)+' : '+truck.load+' + '+amount+' = '+planned+' %.'+
+      (issue?' '+issue:''));
     $('weighForecast').dataset.short=String(planned>100);
-    setText('weighSend',owner&&owner!==truck?'Réaffecter':'Envoyer');
-    $('weighSend').disabled=!running || !weighTruckAvailable(selected) || planned>100 || amount<=0 || owner===truck;
+    setText('weighSend',(truck.target?'Réorienter':'Envoyer')+' camion '+(selected+1));
+    $('weighSend').disabled=!running || Boolean(issue);
   }
   for (const [index,truck] of game.trucks.entries()) {
     const target=truck.target;
-    const pickup=target?.kind==='bin'?target.idx:!weigh.launched?config.firstBins[index]:null;
+    const pickup=target?.kind==='bin'?target.idx:null;
     const planned=pickup===null?null:truck.load+game.bins[pickup].amount;
     $('marketTruck'+index).setAttribute('aria-pressed',String(index===selected));
     setText('marketTruckStatus'+index,weigh.home.has(index)?'Au dépôt':target?.kind==='depot'?'Vers le dépôt':
-      pickup===null?'Disponible':challenge.streets[pickup].label);
+      pickup===null?atStart?'Au dépôt':'Disponible':challenge.streets[pickup].label);
     const forecast=bin!==null && game.bins[bin].amount>0 && weighTruckAvailable(index)?
       truck.load+game.bins[bin].amount:planned;
-    setText('marketCapacity'+index,truck.load+' %'+(forecast===null?'':' → '+forecast+' %'+(forecast>100?' !':'')));
+    setText('marketCapacity'+index,truck.load+' % en benne'+(forecast===null?'':' · '+forecast+' % après bac'+(forecast>100?' !':'')));
   }
 }
 
@@ -3742,11 +3765,13 @@ function canCompleteWeigh(returning) {
 
 function tickWeigh(step) {
   const {weigh,challenge}=marketSession;
-  const {marketAt,marketBin,add}=challenge.weigh;
-  if (!weigh.revised && game.time>=marketAt) {
-    weigh.revised=true;
-    game.bins[marketBin].amount+=add;
-    notice('Radio · Marché 40 → 42 % · Revois les deux tournées.');
+  const {alertAt,alertAmount}=challenge.weigh;
+  const raisedBin=weigh.raisedBin;
+  if (weigh.raisedFrom===null && raisedBin!==null && game.time>=alertAt) {
+    weigh.raisedFrom=game.bins[raisedBin].amount;
+    game.bins[raisedBin].amount=alertAmount;
+    weigh.bin=null;
+    notice('Le bac grossit : '+weigh.raisedFrom+' % → '+alertAmount+' %.');
     updateMarket();
   }
   const collected=marketProgress();
@@ -3755,11 +3780,11 @@ function tickWeigh(step) {
     return finishChallenge(true,game.trucks.map(truck=>truck.load+' %').join(' et ')+' au dépôt.');
   }
   if (game.time>=challenge.seconds) return finishChallenge(false,'Le dépôt ferme. Les deux tournées devaient être terminées.');
-  if (weigh.revised && collected!==marketProgress() && !canCompleteWeigh()) {
-    const amount=game.bins[marketBin].amount;
-    const marketReachable=game.trucks.some((truck,index)=>weighTruckAvailable(index) && truck.load+amount<=100);
-    finishChallenge(false,amount>0 && !marketReachable?
-      'Le bac du marché prend '+amount+' %. Aucun camion n’a assez de place pour le vider.':
+  if (weigh.raisedFrom!==null && collected!==marketProgress() && !canCompleteWeigh()) {
+    const amount=game.bins[raisedBin].amount;
+    const reachable=game.trucks.some((truck,index)=>weighTruckAvailable(index) && truck.load+amount<=100);
+    finishChallenge(false,amount>0 && !reachable?
+      'Ce bac prend '+amount+' %. Aucun camion n’a assez de place pour le vider.':
       'Les bacs restants ne permettent plus de rentrer avec deux bennes à au moins 95 %.');
   }
 }
@@ -3879,6 +3904,7 @@ function updateMarket() {
     $('weighRadio').hidden=true;
     $('weighDialogue').hidden=true;
     $('weighDispatch').hidden=true;
+    $('weighAlert').hidden=true;
   }
   if (marketSession.parade) return updateParade();
   if (marketSession.chase) return updateChase();
@@ -3956,6 +3982,7 @@ function leaveMarket() {
   $('bulkyDialog').close();
   $('fuelDispatch').hidden=true;
   $('weighDispatch').hidden=true;
+  $('weighAlert').hidden=true;
   document.body.classList.remove('market-playing','parade-playing');
   game=campaign.game;
   ({selected,speed,pan,angle,zoom,followsTow,truckPan,openedMail,mailPage,purchaseReview,mailQueue}=campaign);
@@ -3972,7 +3999,8 @@ $('marketNext').onclick=()=>{
 $('marketTruck0').onclick=()=>selectTruck(0);
 $('marketTruck1').onclick=()=>selectTruck(1);
 $('marketDepot').onclick=requestMarketDepot;
-$('weighSend').onclick=sendWeighTruck;
+$('weighSend').onclick=()=>sendWeighTruck(selected,marketSession.weigh.bin);
+$('weighFix').onclick=()=>sendWeighTruck(1,marketSession.weigh.raisedBin);
 $('weighRadio').onclick=()=>{
   const {weigh}=marketSession;
   weigh.radioOpen=!weigh.radioOpen;
