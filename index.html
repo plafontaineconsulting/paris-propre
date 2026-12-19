@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10.2"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201b41"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="app-ui.css?v=0.10.5"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Paris Propre ! — prototype</title>
 </head>
 <body>
 <header class="command-header">
@@ -54,11 +54,11 @@
         <button id="skipIntro">Jouer</button>
       </div>
     </div>
-    <section id="marketHud" class="market-hud" aria-label="Défi marché" hidden>
+    <section id="marketHud" class="market-hud" aria-label="Défi en cours" hidden>
       <div class="market-base">
         <div class="market-summary"><strong id="challengeHudTitle"></strong><span id="marketCounters"></span>
           <span id="marketWaiting">Le chrono démarre au départ</span></div>
-        <span class="market-clock"><span>Manche</span><strong id="marketShiftClock"></strong></span>
+        <span class="market-clock"><span id="marketClockLabel">Manche</span><strong id="marketShiftClock"></strong></span>
         <button id="marketPause" aria-label="Mettre le défi en pause">Pause</button>
         <button id="marketExit">Quitter</button>
       </div>
@@ -76,6 +76,14 @@
           <button id="chaseHeadsUp" type="button">Prévenez-moi <span>Annonce de la halte plus tôt</span></button>
         </div>
       </section>
+      <div id="fuelOffer" class="fuel-offer" hidden>
+        <div><strong id="fuelOfferTitle">Chef mécano</strong><span id="fuelOfferText"></span></div>
+        <button id="fuelBuy" type="button"><strong id="fuelBuyPrice"></strong><span id="fuelBuyTruck"></span></button>
+      </div>
+    </section>
+    <section id="fuelDispatch" class="fuel-dispatch" aria-label="Préparer la collecte" hidden>
+      <div><strong id="fuelStop"></strong><p id="fuelForecast" aria-live="polite"></p></div>
+      <button id="fuelSend" type="button">Envoyer</button>
     </section>
     <div id="marketControls" class="market-controls" role="group" aria-label="Choisir le camion du défi" hidden>
       <button id="marketTruck0" type="button" aria-pressed="true"><strong>Camion 1</strong><span id="marketTruckStatus0"></span><small id="marketCapacity0"></small></button>
@@ -440,6 +448,16 @@ const CHALLENGES=[
       {node:367,name:'Convention',wait:10},
       {node:31,name:'Ferdinand Fabre',wait:10},
       {node:36,name:'Alain Chartier',wait:10}
+    ]
+  },
+  {
+    id:'fuel-run', name:'Le plein, s’il vous plaît', pin:36,
+    brief:'Vide trois bacs avec deux camions presque à sec, puis ramène-les au dépôt. Le chef mécano a un bidon en réserve.',
+    fuelRun:{tanks:[6.4,4.6],budget:12,canLitres:2,canPrice:8},
+    streets:[
+      {name:'Rue Eugène Millon',nodes:[60],amounts:[37]},
+      {name:'Rue Blomet',nodes:[185],amounts:[31]},
+      {name:'Rue de Vaugirard',nodes:[310],amounts:[46]}
     ]
   }
 ];
@@ -825,6 +843,13 @@ function arrive(truck) {
     truck.target=null;
     return;
   }
+  if (target.kind==='depot' && marketSession?.fuelRun) {
+    marketSession.fuelRun.home.add(game.trucks.indexOf(truck));
+    truck.load=0;
+    truck.driver=null;
+    truck.target=null;
+    return;
+  }
   if (target.kind==='depot') {
     truck.returnRequested=false;
     if (truck.load>0) log('Camion vidé : '+Math.round(truck.load*10)+' kg.');
@@ -915,12 +940,12 @@ function stopForFuel(truck) {
   notice(name+' à 0 L. Dépanneuse dans Caisse › Achats.');
 }
 
-function advanceTruck(truck, remaining) {
+function advanceTruck(truck, remaining, travelSpeed=TRUCK_SPEED) {
   let metres=0;
   while (remaining>0 && truck.route.length) {
     const next=truck.route[0], position=map.nodes[next];
     const distance=dist(truck,position);
-    const velocity=TRUCK_SPEED*window.Traffic.speedFactor(game.jam,truck.node,next);
+    const velocity=travelSpeed*window.Traffic.speedFactor(game.jam,truck.node,next);
     const range=finance.metresLeft(truck);
     const movement=Math.min(distance,remaining*velocity,range);
     const reached=distance-movement<=.001;
@@ -1989,7 +2014,7 @@ for (const [i,bin] of game.bins.entries()) {
   const assignee=challenge?marketSession.orders.findIndex(queue=>queue.includes(i)):-1;
   const color=challenge?(bin.amount<.001?'#226c54':'#a7451b'):
     bin.amount>80?'#d75b45':bin.amount>45?'#f3b347':'#2b9471';
-  if (assignee>=0 || selectedBin===i || game.binRequests.includes(i)) circle(point,12,'#ffc460','#653619');
+  if (assignee>=0 || (marketSession?.fuelRun?marketSession.fuelRun.bin===i:selectedBin===i) || game.binRequests.includes(i)) circle(point,12,'#ffc460','#653619');
   circle(point,9,color,'#fffdf5');
   label(Math.round(bin.amount),point.x,point.y+3,8,!challenge&&bin.amount>45&&bin.amount<=80?'#40342c':'white');
   if (assignee>=0) label('Camion '+(assignee+1),point.x,point.y-15,9,'#362557');
@@ -2059,7 +2084,8 @@ function dispatchAt(kind,index) {
     else requestDepot(truck);
   }
   else if (marketSession?.running) {
-    orderMarketBin(index);
+    if (marketSession.fuelRun) selectFuelBin(index);
+    else orderMarketBin(index);
   } else showBin(index);
   updateUI();
 }
@@ -2620,7 +2646,8 @@ function readChallengeBestTimes() {
     const saved=JSON.parse(localStorage.getItem(CHALLENGE_RECORDS_KEY)??'{}');
     return new Map(CHALLENGES.flatMap(challenge=>{
       const time=saved?.[challenge.id];
-      return Number.isInteger(time) && time>0 && time<=challenge.seconds*10?[[challenge.id,time]]:[];
+      return Number.isSafeInteger(time) && time>0 && (challenge.seconds===undefined || time<=challenge.seconds*10)?
+        [[challenge.id,time]]:[];
     }));
   } catch {
     return new Map();
@@ -2649,7 +2676,7 @@ function renderChallenges() {
   const scale=Math.min((w-88)/Math.max(maxX-minX,1),(h-88)/Math.max(maxY-minY,1));
   const projectPin=node=>({x:w/2+(node.x-(minX+maxX)/2)*scale,y:h/2+(node.y-(minY+maxY)/2)*scale});
   const pins=CHALLENGES.map((challenge,index)=>base?projectPin(positions[index]):
-    {x:w*(.2+.3*index),y:h/2});
+    {x:w*(index+1)/(CHALLENGES.length+1),y:h/2});
   ctx.clearRect(0,0,w,h);
   if (base) {
     ctx.beginPath();
@@ -2702,9 +2729,9 @@ function showChallengeDetail() {
   const best=challengeBestTimes.get(challenge.id);
   $('challengeRecord').hidden=best===undefined && !completed;
   setText('challengeRecord',best===undefined?'Chrono à établir':'Meilleur chrono · '+challengeTimeText(best));
-  setText('challengeStatus',completed?'Réussi · limite '+challenge.seconds+' s':
-    unlocked?challenge.seconds+' s · '+(challenge.chase?'Interception':challenge.parade?'Coordination':'Collecte'):
-    'Verrouillé · réussis le défi précédent');
+  const type=challenge.fuelRun?'Autonomie · sans limite de temps':challenge.seconds+' s · '+
+    (challenge.chase?'Interception':challenge.parade?'Coordination':'Collecte');
+  setText('challengeStatus',unlocked?(completed?'Réussi · ':'')+type:'Verrouillé · réussis le défi précédent');
   const play=$('playChallenge');
   play.disabled=!unlocked || mode!=='real';
   setText('playChallenge',unlocked?(completed?'Rejouer':'Jouer'):'Verrouillé');
@@ -2747,7 +2774,8 @@ function startMarket(index) {
   const streets=(challenge.streets??[]).map(street=>addMarketStreet(street,bins));
   const parade=challenge.parade?{visited:new Set(),deadline:null}:null;
   const chase=challenge.chase?{stop:0,visited:new Set([0]),leavesAt:challenge.chase[0].wait,leg:null,reply:null}:null;
-  Object.assign(marketSession,{challenge,index,streets,parade,chase,orders:[[],[]],urgent:null,started:false,running:true,won:false});
+  const fuelRun=challenge.fuelRun?{bin:null,home:new Set(),bidonTruck:null}:null;
+  Object.assign(marketSession,{challenge,index,streets,parade,chase,fuelRun,orders:[[],[]],urgent:null,started:false,running:true,won:false});
   setText('challengeHudTitle',challenge.name);
   setText('marketUrgentStreet',challenge.urgent?'Urgence · '+challenge.urgent.name:'');
   if (challenge.urgent) $('marketLocate').setAttribute('aria-label','Localiser le bac urgent · '+challenge.urgent.name);
@@ -2762,6 +2790,7 @@ function startMarket(index) {
     addTruck(false);
     // The short challenge has predictable vehicles and no random breakdowns.
     game.trucks[i].failureThreshold=Infinity;
+    if (fuelRun) game.trucks[i].fuel=challenge.fuelRun.tanks[i];
   }
   crews.prepare(game);
   selected=0;
@@ -2769,8 +2798,10 @@ function startMarket(index) {
   speed=1;
   syncSpeed();
   const stops=challenge.chase??challenge.parade??bins;
-  focusOnMap(centreOf(stops.map(stop=>map.nodes[stop.node])),1.55);
-  setText('hint',chase?'Touche une halte pour y envoyer le camion sélectionné.':parade?'Choisis un camion et touche son repère.':'Un camion peut prendre deux bacs si leur total tient dans sa benne.');
+  focusOnMap(centreOf(stops.map(stop=>map.nodes[stop.node])),fuelRun?1.32:1.55);
+  setText('hint',fuelRun?'Touche un bac pour comparer les réserves au retour.':
+    chase?'Touche une halte pour y envoyer le camion sélectionné.':parade?'Choisis un camion et touche son repère.':'Un camion peut prendre deux bacs si leur total tient dans sa benne.');
+  updateMarket();
 }
 
 function marketRouteNow(truck,goal) {
@@ -2835,6 +2866,7 @@ function canRequestMarketDepot(truck) {
 }
 
 function requestMarketDepot() {
+  if (marketSession?.fuelRun) return returnFuelTruck();
   const truck=game.trucks[selected];
   if (!canRequestMarketDepot(truck)) return;
   truck.returnRequested=true;
@@ -3177,6 +3209,135 @@ function tickChase(step) {
   }
 }
 
+function fuelLitres(litres) {
+  return Math.abs(litres).toFixed(2).replace('.',',')+' L';
+}
+
+function fuelTruckAvailable(index) {
+  const truck=game.trucks[index];
+  return !marketSession.fuelRun.home.has(index) && !truck.target && !truck.route.length && !truck.outOfFuel;
+}
+
+function fuelStopPlan(truck,bin) {
+  const node=game.bins[bin].node;
+  const route=path(truck.node,node), back=path(node,game.depot);
+  if (!route || !back || truck.load+game.bins[bin].amount>100) return null;
+  const metres=routeDistance(truck,route)+routeDistance(map.nodes[node],back);
+  return {route,reserve:truck.fuel-metres*finance.LITRES_PER_METRE};
+}
+
+function fuelReturnReserve(truck) {
+  const route=truck.route;
+  const node=route.at(-1)??truck.node;
+  const back=path(node,game.depot);
+  return back?truck.fuel-(routeDistance(truck,route)+routeDistance(map.nodes[node],back))*finance.LITRES_PER_METRE:null;
+}
+
+function fuelPreview(index,bin) {
+  if (!fuelTruckAvailable(index) || headingToBin(bin)) return null;
+  return fuelStopPlan(game.trucks[index],bin);
+}
+
+function selectFuelBin(bin) {
+  if (game.bins[bin].amount<.001) return;
+  marketSession.fuelRun.bin=bin;
+  updateMarket();
+}
+
+function sendFuelTruck() {
+  const session=marketSession;
+  if (!session?.running || !session.fuelRun || session.fuelRun.bin===null) return;
+  const bin=session.fuelRun.bin;
+  const plan=fuelPreview(selected,bin);
+  if (!plan || plan.reserve<=.001 || game.bins[bin].amount<.001) return;
+  startCollection(game.trucks[selected],bin,plan.route,true);
+  session.fuelRun.bin=null;
+  updateMarket();
+}
+
+function returnFuelTruck() {
+  if (!marketSession.running || !fuelTruckAvailable(selected)) return;
+  const truck=game.trucks[selected];
+  if (truck.node===game.depot || !assign(truck,'depot',0,true)) return;
+  marketSession.fuelRun.bin=null;
+  notice('Camion '+(selected+1)+' · dernier trajet vers le dépôt.');
+  updateMarket();
+}
+
+function buyFuelCan() {
+  const session=marketSession;
+  if (!session?.running || !session.fuelRun || session.fuelRun.bidonTruck!==null ||
+      !fuelTruckAvailable(selected)) return;
+  game.trucks[selected].fuel+=session.challenge.fuelRun.canLitres;
+  session.fuelRun.bidonTruck=selected;
+  updateMarket();
+}
+
+function updateFuelRun() {
+  const {challenge,fuelRun,running}=marketSession;
+  const {bin,bidonTruck}=fuelRun;
+  const {budget,canLitres,canPrice}=challenge.fuelRun;
+  setText('marketCounters',marketProgress()+'/'+game.bins.length+' bacs · '+fuelRun.home.size+'/2 rentrés');
+  $('fuelOffer').hidden=!running;
+  $('fuelBuy').hidden=bidonTruck!==null;
+  $('fuelBuy').disabled=!running || !fuelTruckAvailable(selected);
+  $('fuelBuy').setAttribute('aria-label','Acheter un bidon de '+canLitres+
+    ' litres pour '+canPrice+' euros et l’ajouter au camion '+(selected+1));
+  setText('fuelBuyPrice','Bidon +'+canLitres+' L · '+canPrice+' €');
+  setText('fuelBuyTruck','Pour le camion '+(selected+1));
+  setText('fuelOfferTitle',bidonTruck===null?'Chef mécano · '+budget+' € en caisse':
+    'Bidon versé · Camion '+(bidonTruck+1)+' · '+(budget-canPrice)+' € en caisse');
+  setText('fuelOfferText',bidonTruck===null?'« La jauge est fiable. C’est le plein d’hier qui est fictif. »':
+    '« La jauge vient de reprendre espoir. »');
+  $('marketDepot').disabled=!running || !fuelTruckAvailable(selected) || game.trucks[selected].node===game.depot;
+  const showPreview=running && bin!==null;
+  $('fuelDispatch').hidden=!showPreview;
+  if (showPreview) {
+    const plan=fuelPreview(selected,bin);
+    setText('fuelStop',challenge.streets[bin].name+' · Camion '+(selected+1));
+    setText('fuelForecast',plan?(plan.reserve>.001?fuelLitres(plan.reserve)+' restants au retour':
+      'Il manque '+fuelLitres(Math.max(.01,-plan.reserve))+' pour rentrer'):
+      headingToBin(bin)?'Camion déjà en route vers ce bac.':fuelTruckAvailable(selected)?
+        'Trajet ou place en benne insuffisants.':'Choisis un camion disponible.');
+    $('fuelForecast').dataset.short=String(!plan || plan.reserve<=.001);
+    $('fuelSend').disabled=!plan || plan.reserve<=.001;
+  }
+  for (const [index,truck] of game.trucks.entries()) {
+    $('marketTruck'+index).setAttribute('aria-pressed',String(index===selected));
+    setText('marketTruckStatus'+index,truck.target?.kind==='depot'?'Vers le dépôt':
+      truck.target?'En collecte':fuelRun.home.has(index)?'Rentré':truck.node===game.depot?'Au départ':'Disponible');
+    const plan=showPreview?fuelPreview(index,bin):null;
+    const reserve=plan?plan.reserve:fuelReturnReserve(truck);
+    setText('marketCapacity'+index,reserve===null?fuelLitres(truck.fuel):
+      reserve<0?'Retour · −'+fuelLitres(reserve):fuelLitres(reserve)+(fuelRun.home.has(index)?' à l’arrivée':' au retour'));
+  }
+}
+
+function tickFuelRun(step) {
+  const {fuelRun,challenge}=marketSession;
+  for (const truck of game.trucks) advanceTruck(truck,step,14);
+  if (game.trucks.some(truck=>truck.outOfFuel)) {
+    return finishChallenge(false,'Un camion est à sec. Le chef mécano a sorti sa paire de chaussures de dépannage.');
+  }
+  if (game.trucks.some(truck=>truck.target)) return;
+  const remaining=game.bins.flatMap((bin,index)=>bin.amount>=.001?[index]:[]);
+  if (!remaining.length) {
+    if (game.trucks.every(truck=>truck.node===game.depot)) {
+      finishChallenge(true,fuelRun.bidonTruck===null?'Retour sans bidon. Le chef mécano propose d’encadrer les jauges.':
+        'Retour avec un bidon. Le chef mécano le réclame pour y mettre son café.');
+    }
+    return;
+  }
+  const extra=fuelRun.bidonTruck===null?challenge.fuelRun.canLitres:0;
+  const canContinue=game.trucks.some((truck,index)=>fuelTruckAvailable(index) && remaining.some(bin=>{
+    const plan=fuelStopPlan(truck,bin);
+    return plan && plan.reserve+extra>.001;
+  }));
+  if (!canContinue) {
+    finishChallenge(false,'Aucun camion ne peut vider un bac restant et rentrer. Répartis autrement les collectes au prochain essai.');
+  }
+}
+
 function tickMarket(dt) {
   if (!marketSession.started) {
     // An order may be entered while paused. Count from the first movement out of the depot.
@@ -3184,6 +3345,10 @@ function tickMarket(dt) {
     if (!leaving || dt<=0) return;
     marketSession.started=true;
     updateMarket();
+  }
+  if (marketSession.fuelRun) {
+    game.time+=dt;
+    return tickFuelRun(dt);
   }
   const {challenge,urgent}=marketSession;
   const cutoff=marketSession.parade?.deadline??(urgent && urgent.collectedAt===null?urgent.deadline:challenge.seconds);
@@ -3247,10 +3412,11 @@ function finishChallenge(won,reason) {
   $('marketNext').hidden=!won || !CHALLENGES[marketSession.index+1];
   $('marketReplay').classList.toggle('primary',$('marketNext').hidden);
   setText('marketTitle',won?'Défi réussi !':'Défi perdu');
-  const result=marketSession.parade?marketSession.parade.visited.size+'/4 repères':
+  const result=marketSession.fuelRun?(won?'3 bacs vidés · 2 camions au dépôt':''):
+    marketSession.parade?marketSession.parade.visited.size+'/4 repères':
     marketSession.chase?(won?'Interception':'Fin de la course'):
     marketProgress()+'/'+game.bins.length+' bacs vidés';
-  setText('marketResult',reason+' '+result+' en '+challengeTimeText(elapsed)+'.');
+  setText('marketResult',result?reason+' '+result+' en '+challengeTimeText(elapsed)+'.':reason);
   updateMarket();
   $('marketDialog').showModal();
 }
@@ -3258,7 +3424,8 @@ function finishChallenge(won,reason) {
 function updateMarket() {
   const clean=marketSession.streets.filter(marketStreetClean).length;
   setText('marketCounters',marketProgress()+'/'+game.bins.length+' bacs · '+clean+'/'+marketSession.streets.length+' rues');
-  const remaining=Math.ceil(marketSession.challenge.seconds-game.time);
+  const remaining=marketSession.fuelRun?Math.floor(game.time):Math.ceil(marketSession.challenge.seconds-game.time);
+  setText('marketClockLabel',marketSession.fuelRun?'Chrono':'Manche');
   setText('marketShiftClock',Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'));
   $('marketWaiting').hidden=marketSession.started;
   const urgent=marketSession.urgent;
@@ -3273,8 +3440,13 @@ function updateMarket() {
   $('marketPause').disabled=!marketSession.running;
   $('marketPause').setAttribute('aria-label',speed?'Mettre le défi en pause':'Reprendre le défi');
   $('chaseMessage').hidden=true;
+  if (!marketSession.fuelRun) {
+    $('fuelOffer').hidden=true;
+    $('fuelDispatch').hidden=true;
+  }
   if (marketSession.parade) return updateParade();
   if (marketSession.chase) return updateChase();
+  if (marketSession.fuelRun) return updateFuelRun();
   const chosen=game.trucks[selected];
   $('marketDepot').disabled=!canRequestMarketDepot(chosen);
   game.trucks.forEach((truck,index)=>{
@@ -3342,6 +3514,7 @@ function leaveMarket() {
   $('marketDialog').close();
   $('marketHud').hidden=true;
   $('marketControls').hidden=true;
+  $('fuelDispatch').hidden=true;
   document.body.classList.remove('market-playing','parade-playing');
   game=campaign.game;
   ({selected,speed,pan,angle,zoom,followsTow,truckPan,openedMail,mailPage,purchaseReview,mailQueue}=campaign);
@@ -3358,6 +3531,8 @@ $('marketNext').onclick=()=>{
 $('marketTruck0').onclick=()=>selectTruck(0);
 $('marketTruck1').onclick=()=>selectTruck(1);
 $('marketDepot').onclick=requestMarketDepot;
+$('fuelBuy').onclick=buyFuelCan;
+$('fuelSend').onclick=sendFuelTruck;
 $('chaseHold').onclick=()=>replyToChase(true);
 $('chaseHeadsUp').onclick=()=>replyToChase(false);
 $('marketLocate').onclick=()=>{

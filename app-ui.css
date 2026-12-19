@@ -484,3 +484,18 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 .chase-replies {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .chase-replies button {padding:4px 5px;text-align:left;background:#654094;color:white;font-size:.72rem}
 .chase-replies span {margin-top:2px;color:#f0e2ff}
+
+.fuel-offer,.fuel-dispatch {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;
+  padding:6px 8px;border-radius:11px;background:#efe4ff;color:#43296a
+}
+.fuel-offer button,.fuel-dispatch button {
+  min-height:44px;background:#603998;color:#fff;text-align:center
+}
+.fuel-offer button span {color:#f4e9ff}
+.fuel-offer button:disabled,.fuel-dispatch button:disabled {background:#d9cce9;color:#51396f;opacity:1}
+.fuel-offer button:disabled span {color:inherit}
+.fuel-dispatch {margin:0 2px;background:#e2f5ee;color:#165c4f}
+.fuel-dispatch strong {font-size:.76rem}
+.fuel-dispatch p {margin:2px 0 0;font-size:.81rem;font-weight:800;font-variant-numeric:tabular-nums}
+.fuel-dispatch p[data-short=true] {color:#862c4c}

@@ -400,6 +400,14 @@ Le propriétaire a autorisé la publication du dépôt Git par le lien GitHub fo
 
 Le code et son historique sont publiés sur GitHub. Le push automatique est activé dans le dépôt local sur le PC de développement. Le premier déploiement Cloudflare a réussi depuis la branche `main`. Les 19 fichiers publiés ont été vérifiés à l’[adresse publique du jeu](https://paris-propre.pierrelaf.workers.dev/).
 
+## v0.10.5 — Le plein, s’il vous plaît
+
+La victoire de Poubelle en cavale débloque la cinquième épreuve. Deux camions partent avec 6,4 L et 4,6 L. Il faut vider les bacs des rues Eugène Millon, Blomet et de Vaugirard, puis ramener les camions au dépôt. Toucher un bac compare les litres restants pour chaque camion après la collecte et le retour, en tenant compte des sens uniques. Le joueur confirme l’envoi. Un camion rentré pour la fin de son service conserve sa réserve sur sa fiche.
+
+Le chef mécano propose un seul bidon de 2 L pour 8 € sur les 12 € de la manche. Il peut l’ajouter à un camion à l’arrêt. La victoire est possible en gardant la caisse intacte. La manche est libre de tout compte à rebours. Le meilleur temps, mesuré du premier départ au dernier retour, est conservé sur l’appareil.
+
+Les essais Chrome à 320 et 390 px ont vérifié le déblocage, les commandes visibles, les parcours gagnants avec et sans bidon, la correspondance entre l’estimation et le carburant à l’arrivée, la défaite lorsque les deux camions rentrent trop tôt et la persistance du record. Le test Safari sur iPhone physique reste à faire.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses depuis l’adresse publique. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète.
