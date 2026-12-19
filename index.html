@@ -73,7 +73,7 @@
         <p>Votre bac a pris le passage pour piétons. Il attend le bonhomme vert.</p>
         <div class="chase-replies">
           <button id="chaseHold" type="button">Retenir le bac <span>+12 s à Eugène Millon</span></button>
-          <button id="chaseShortcut" type="button">Direction Dombasle <span>Le bac saute l’arrêt Blomet</span></button>
+          <button id="chaseHeadsUp" type="button">Prévenez-moi <span>Annonce de la halte plus tôt</span></button>
         </div>
       </section>
     </section>
@@ -326,7 +326,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.3</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.10.4</p></div>
       <button class="menu-destination" data-open-page="challenges">
         <span class="menu-symbol" aria-hidden="true">✦</span>
         <span><strong>Défis</strong><small id="menuChallengeProgress"></small></span>
@@ -432,12 +432,14 @@ const CHALLENGES=[
   },
   {
     id:'runaway', name:'Poubelle en cavale', pin:60, seconds:105,
-    brief:'Intercepte le bac à une halte. Il évite les camions déjà en embuscade quand il choisit sa prochaine rue.',
+    brief:'Intercepte le bac sur l’une de ses trois haltes. Il change de cap en roulant et annonce sa destination au dernier virage.',
     chase:[
       {node:60,name:'Eugène Millon',wait:8},
       {node:185,name:'Blomet',wait:9},
-      {node:378,name:'Dombasle',wait:12,terminal:true},
-      {node:367,name:'Convention',wait:10,terminal:true,escape:true}
+      {node:378,name:'Dombasle',wait:12},
+      {node:367,name:'Convention',wait:10},
+      {node:31,name:'Ferdinand Fabre',wait:10},
+      {node:36,name:'Alain Chartier',wait:10}
     ]
   }
 ];
@@ -2744,7 +2746,7 @@ function startMarket(index) {
   const bins=[];
   const streets=(challenge.streets??[]).map(street=>addMarketStreet(street,bins));
   const parade=challenge.parade?{visited:new Set(),deadline:null}:null;
-  const chase=challenge.chase?{stop:0,leavesAt:challenge.chase[0].wait,leg:null,reply:null}:null;
+  const chase=challenge.chase?{stop:0,visited:new Set([0]),leavesAt:challenge.chase[0].wait,leg:null,reply:null}:null;
   Object.assign(marketSession,{challenge,index,streets,parade,chase,orders:[[],[]],urgent:null,started:false,running:true,won:false});
   setText('challengeHudTitle',challenge.name);
   setText('marketUrgentStreet',challenge.urgent?'Urgence · '+challenge.urgent.name:'');
@@ -2980,24 +2982,48 @@ function tickParade(step) {
 
 const CHASE_SPEED=40;
 
-function chaseNextStop() {
+const CHASE_HALT_COUNT=3;
+
+function chooseChaseStop(from,previous=null) {
   const {chase,challenge}=marketSession;
-  if (chase.leg) return chase.leg.to;
-  if (challenge.chase[chase.stop].terminal) return null;
-  if (chase.stop===0 && chase.reply==='shortcut') return 2;
-  for (let index=chase.stop+1;index<challenge.chase.length;index++) {
-    const stop=challenge.chase[index];
+  const options=challenge.chase.flatMap((stop,index)=>{
+    if (chase.visited.has(index) || stop.node===from) return [];
+    const route=path(from,stop.node);
+    if (!route?.length) return [];
     const guarded=game.trucks.some(truck=>truck.node===stop.node && !truck.route.length);
-    if (!guarded || stop.escape) return index;
+    return [{index,route,guarded}];
+  });
+  const unguarded=options.filter(option=>!option.guarded);
+  const candidates=unguarded.length?unguarded:options;
+  const alternatives=candidates.filter(option=>option.index!==previous);
+  const available=alternatives.length?alternatives:candidates;
+  return available[Math.floor(Math.random()*available.length)]??null;
+}
+
+function makeChaseLeg(from,choice,time,provisional) {
+  const {chase}=marketSession;
+  const points=[map.nodes[from],...choice.route.map(node=>map.nodes[node])];
+  const lengths=points.slice(1).map((point,index)=>dist(points[index],point));
+  let span=0,review=null;
+  const headsUp=chase.reply==='heads-up';
+  lengths.forEach((length,index)=>{
+    span+=length;
+    if (provisional && !review && index<lengths.length-1 && (headsUp?span>=5:index>0 && span>=125)) {
+      review={node:choice.route[index],time:time+span/CHASE_SPEED};
+    }
+  });
+  // On a very short leg, make the final decision at its last intersection.
+  if (provisional && !review && lengths.length>1) {
+    review={node:choice.route.at(-2),time:time+(span-lengths.at(-1))/CHASE_SPEED};
   }
-  return null;
+  return {to:choice.index,points,lengths,start:time,until:time+span/CHASE_SPEED,review};
 }
 
 function chaseStopAvailable(index) {
-  const {chase,challenge}=marketSession;
-  const first=chase.leg?.to??chase.stop;
-  if (challenge.chase[first].terminal) return index===first;
-  return index>=first && (index!==1 || chase.reply!=='shortcut');
+  const {chase}=marketSession;
+  if (chase.leg) return !chase.visited.has(index);
+  return chase.visited.size>=CHASE_HALT_COUNT?index===chase.stop:
+    index===chase.stop || !chase.visited.has(index);
 }
 
 function chaseOfferVisible() {
@@ -3009,10 +3035,10 @@ function chaseOfferVisible() {
 function replyToChase(hold) {
   if (!marketSession?.chase || !chaseOfferVisible()) return;
   const {chase}=marketSession;
-  chase.reply=hold?'hold':'shortcut';
+  chase.reply=hold?'hold':'heads-up';
   if (hold) chase.leavesAt+=12;
   notice(hold?'« Douze secondes. J’ai mis mon cabas devant. »':
-    '« Il saute Blomet et roule tout droit vers Dombasle. »');
+    '« Je vous annonce sa rue dès le premier carrefour. »');
   updateMarket();
 }
 
@@ -3048,12 +3074,12 @@ function chasePosition() {
 
 function drawChase() {
   const {chase,challenge}=marketSession;
-  const next=chaseNextStop();
+  const next=chase.leg&&!chase.leg.review?chase.leg.to:null;
   for (const [index,stop] of challenge.chase.entries()) {
     if (!chaseStopAvailable(index)) continue;
     const point=project(map.nodes[stop.node]);
-    circle(point,15,index===next?'#0c7664':'#64428f','#fff');
-    label(stop.escape?'↗':String(index+1),point.x,point.y+5,14,'white');
+    circle(point,15,index===next?'#965023':'#64428f','#fff');
+    circle(point,4,'#fff');
     label(stop.name,point.x,point.y+30,11,'#38295d');
     hit.push({kind:'chase',i:index,x:point.x,y:point.y,r:19});
   }
@@ -3072,26 +3098,25 @@ function drawChase() {
   line({x:x-3,y:y-1},{x:x-2,y:y+5},'#853b9f',1.25);
   line({x:x+3,y:y-1},{x:x+2,y:y+5},'#853b9f',1.25);
   label('Bac en cavale',marker.x,marker.y-23,11,'#452565');
-  hit.push({kind:'chase',i:chase.leg?.to??chase.stop,x:marker.x,y:marker.y,r:18});
+  if (!chase.leg || next!==null) {
+    hit.push({kind:'chase',i:next??chase.stop,x:marker.x,y:marker.y,r:18});
+  }
 }
 
 function updateChase() {
   const {chase,challenge}=marketSession;
-  const stop=challenge.chase[chase.stop],next=challenge.chase[chaseNextStop()];
+  const stop=challenge.chase[chase.stop];
   if (chase.leg) {
-    setText('marketCounters','Vers '+next.name+' · '+Math.max(0,Math.ceil(chase.leg.until-game.time))+' s');
+    const {leg}=chase;
+    setText('marketCounters',leg.review?'Le bac est en mouvement':
+      'Vers '+challenge.chase[leg.to].name+' · '+Math.max(0,Math.ceil(leg.until-game.time))+' s');
+    $('marketUrgencyResult').hidden=false;
+    setText('marketUrgencyResult',leg.review?'Destination à confirmer au prochain carrefour':'Halte annoncée');
   } else {
     setText('marketCounters',stop.name+' · repart dans '+Math.max(0,Math.ceil(chase.leavesAt-game.time))+' s');
-    const nextRoute=next?path(stop.node,next.node):null;
-    if (nextRoute) {
-      const eta=Math.ceil(chase.leavesAt-game.time+routeDistance(map.nodes[stop.node],nextRoute)/CHASE_SPEED);
-      $('marketUrgencyResult').hidden=false;
-      const dodging=chase.reply!=='shortcut' && next!==challenge.chase[chase.stop+1];
-      setText('marketUrgencyResult',(dodging?'Camion repéré · ':'Prochaine halte · ')+next.name+' dans '+eta+' s');
-    } else if (stop.terminal) {
-      $('marketUrgencyResult').hidden=false;
-      setText('marketUrgencyResult','Dernière halte');
-    }
+    $('marketUrgencyResult').hidden=false;
+    setText('marketUrgencyResult',chase.visited.size>=CHASE_HALT_COUNT?'Dernière halte':
+      'Halte '+chase.visited.size+'/'+CHASE_HALT_COUNT+' · prochaine rue encore inconnue');
   }
   $('chaseMessage').hidden=!chaseOfferVisible();
   for (const [index,truck] of game.trucks.entries()) {
@@ -3108,8 +3133,21 @@ function tickChase(step) {
   const {chase,challenge}=marketSession;
   for (const truck of game.trucks) advanceTruck(truck,step);
   if (game.time-step<1 && game.time>=1 && chaseOfferVisible()) notice('Mme Roussel peut intervenir sur la course du bac.');
+  const review=chase.leg?.review;
+  if (review && game.time>=review.time) {
+    const next=chooseChaseStop(review.node,chase.leg.to);
+    if (next) {
+      chase.leg=makeChaseLeg(review.node,next,review.time,false);
+      notice('Le bac a changé d’avis. Il file vers '+challenge.chase[next.index].name+' !');
+    } else {
+      chase.leg.review=null;
+      notice('Halte annoncée · '+challenge.chase[chase.leg.to].name+'.');
+    }
+    updateMarket();
+  }
   if (chase.leg && game.time>=chase.leg.until) {
     chase.stop=chase.leg.to;
+    chase.visited.add(chase.stop);
     chase.leavesAt=chase.leg.until+challenge.chase[chase.stop].wait;
     chase.leg=null;
     notice('Le bac fait une pause rue '+challenge.chase[chase.stop].name+'.');
@@ -3122,23 +3160,20 @@ function tickChase(step) {
       return;
     }
   }
-  if (game.time>=challenge.seconds || (!chase.leg && game.time>=chase.leavesAt && challenge.chase[chase.stop].terminal)) {
+  if (game.time>=challenge.seconds || (!chase.leg && game.time>=chase.leavesAt && chase.visited.size>=CHASE_HALT_COUNT)) {
     finishChallenge(false,'Le bac a quitté sa dernière halte. On l’a inscrit au marathon.');
     return;
   }
   if (!chase.leg && game.time>=chase.leavesAt) {
-    const to=chaseNextStop(),from=challenge.chase[chase.stop].node;
-    const route=path(from,challenge.chase[to].node);
-    if (!route) {
-      finishChallenge(false,'La course a été interrompue.');
+    const from=challenge.chase[chase.stop].node;
+    const tentative=chooseChaseStop(from);
+    if (!tentative) {
+      finishChallenge(false,'Le bac a quitté le parcours.');
       return;
     }
-    const points=[map.nodes[from],...route.map(node=>map.nodes[node])];
-    const lengths=points.slice(1).map((point,index)=>dist(points[index],point));
-    chase.leg={to,points,lengths,start:chase.leavesAt,until:chase.leavesAt+lengths.reduce((sum,n)=>sum+n,0)/CHASE_SPEED};
-    const dodging=chase.reply!=='shortcut' && to!==chase.stop+1;
-    notice(dodging?'Le bac a reconnu le camouflage municipal. Il file vers '+challenge.chase[to].name+' !':
-      'Le bac file vers '+challenge.chase[to].name+'.');
+    chase.leg=makeChaseLeg(from,tentative,chase.leavesAt,true);
+    notice(chase.leg.review?'Le bac file. Il choisira la rue au prochain carrefour.':
+      'Halte annoncée · '+challenge.chase[tentative.index].name+'.');
   }
 }
 
@@ -3324,7 +3359,7 @@ $('marketTruck0').onclick=()=>selectTruck(0);
 $('marketTruck1').onclick=()=>selectTruck(1);
 $('marketDepot').onclick=requestMarketDepot;
 $('chaseHold').onclick=()=>replyToChase(true);
-$('chaseShortcut').onclick=()=>replyToChase(false);
+$('chaseHeadsUp').onclick=()=>replyToChase(false);
 $('marketLocate').onclick=()=>{
   const stop=game.bins[marketSession.urgent.bin];
   focusOnMap(map.nodes[stop.node],Math.max(1.55,zoom));

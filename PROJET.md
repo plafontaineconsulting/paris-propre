@@ -386,6 +386,14 @@ Le déplacement du bac est représenté par un pictogramme violet de poubelle à
 
 Les essais Chrome à 320 et 390 px ont vérifié le pictogramme, l’échec de l’embuscade statique à Blomet, l’interception après réorientation, le cas où deux haltes sont gardées et les deux réponses de Mme Roussel. La progression et le record restent accessibles après rechargement et hors ligne. Le lien Wi-Fi a été vérifié. Safari sur iPhone physique reste à essayer.
 
+## v0.10.4 — Bifurcations aléatoires de la poubelle
+
+Ferdinand Fabre et Alain Chartier s’ajoutent aux quatre haltes possibles. Le plan montre les six arrêts avec le même repère. Il n’affiche ni ordre, ni halte de repli. La course comporte trois haltes, départ compris. À chaque départ, le bac tire une direction provisoire au sort. Sur le trajet, au passage d’un carrefour, il choisit à nouveau parmi les haltes disponibles, privilégie celles qui sont libres et annonce la prochaine destination avec son délai. Le véhicule simulé change de rue en suivant le graphe routier.
+
+Mme Roussel peut encore retenir le bac douze secondes à Eugène Millon. Sa deuxième proposition permet maintenant d’annoncer la halte plus tôt. Les records déjà enregistrés restent disponibles.
+
+Les essais Chrome à 320 et 390 px ont vérifié que les six repères sont visibles et identiques avant l’annonce, que deux tirages produisent des trajets différents et que la bifurcation repositionne le bac sans saut. Ils ont couvert la réussite après une annonce, l’échec après la troisième halte, les deux réponses à Mme Roussel, la persistance du record, le lien Wi-Fi et le mode hors ligne. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète. La publication web et l’éventuel empaquetage iOS font l’objet de décisions séparées.
