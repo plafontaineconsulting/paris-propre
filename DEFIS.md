@@ -2,7 +2,7 @@
 
 Le parcours se joue par chapitres de six défis. Chaque victoire ouvre l'étape suivante. Le plan du chapitre affiche les étapes locales et leurs résultats. Quand un chapitre ouvre un nouveau secteur, le carnet propose son propre plan. Trois défis sont jouables dans la v0.10. Les autres sont des propositions de conception.
 
-Une manche présente un objectif principal et une règle particulière. Le chronomètre sert aux épreuves de coordination et aux urgences. Les épreuves de budget, de distance ou de planification peuvent se jouer à son rythme. Les anecdotes ci-dessous relèvent de la fiction du jeu.
+Une manche présente un objectif principal et introduit au plus une règle nouvelle. Les défis suivants combinent des règles déjà apprises, avec des messages ou un budget quand ils créent un vrai choix. La durée augmente progressivement jusqu’à dix minutes pour les dernières épreuves. Voir les [règles d’or](PROJET.md#règles-dor-des-défis). Le chronomètre sert aux épreuves de coordination et aux urgences. Les épreuves de budget, de distance ou de planification peuvent se jouer à son rythme. Les anecdotes ci-dessous relèvent de la fiction du jeu.
 
 ## 1. Prise de service · Convention
 
