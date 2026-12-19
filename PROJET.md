@@ -438,6 +438,12 @@ Le calcul de l’accès arrière accepte les déplacements latéraux quand la fo
 
 Les essais Chrome à 320 et 390 px ont vérifié l’emboîtement du T et du L dans les deux ordres, le refus lorsque l’accès est réellement obstrué, la tournée complète et la conservation des records. Safari sur iPhone physique reste à essayer.
 
+## v0.10.11 — Placement dans les cases libres
+
+Le placement et le déplacement se valident par la géométrie de la grille. Le contrôle de trajectoire jusqu’à la porte est retiré. Les formes doivent tenir dans les vingt cases sans chevauchement. Le chrono existant reste utilisable.
+
+Les essais Chrome à 320 et 390 px ont vérifié le placement dans un espace libre auparavant refusé, le déplacement d’un meuble, le refus des collisions et des débordements, la tournée complète et la conservation des records. Safari sur iPhone physique reste à essayer.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses depuis l’adresse publique. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète.

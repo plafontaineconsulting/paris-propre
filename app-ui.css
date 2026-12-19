@@ -531,13 +531,12 @@ progress {display:block;width:100%;height:10px;accent-color:#19785c}
 }
 .bulky-grid {
   display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:clamp(44px,8dvh,54px);
-  gap:4px;padding:6px;margin:7px auto 2px;width:min(100%,280px);border-radius:13px 13px 8px 8px;
+  gap:4px;padding:6px;margin:7px auto;width:min(100%,280px);border-radius:13px;
   background:#e9dfef;border:2px solid #b5a0ca
 }
 .bulky-grid button {padding:0;background:#f9f3fb;color:#fff;border-radius:7px;border:1px dashed #b29cc7;font-size:1.22rem}
 .bulky-grid button[data-occupied=true] {background:var(--piece);border-style:solid;border-color:#31214355}
 .bulky-grid button:disabled {opacity:1}
-.bulky-door {margin:2px 0 7px;text-align:center;color:#513975;font-size:.74rem;font-weight:800}
 .bulky-actions {display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
 .bulky-actions button {padding-inline:5px}
 #bulkyReset small {display:block;font-size:.69rem;color:#efe1ff}
