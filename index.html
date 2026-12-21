@@ -79,7 +79,7 @@
         <strong id="chaseSender">Mme Roussel · Gardienne</strong>
         <p>Votre bac a pris le passage pour piétons. Il attend le bonhomme vert.</p>
         <div class="chase-replies">
-          <button id="chaseHold" type="button">Retenir le bac <span>+12 s à Eugène Millon</span></button>
+          <button id="chaseHold" type="button">Retenir le bac <span>3 s d’arrêt · +3 s au chrono</span></button>
           <button id="chaseHeadsUp" type="button">Prévenez-moi <span>Annonce de la halte plus tôt</span></button>
         </div>
       </section>
@@ -356,7 +356,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.11.1</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.11.2</p></div>
       <button class="menu-destination" data-open-page="challenges">
         <span class="menu-symbol" aria-hidden="true">✦</span>
         <span><strong>Défis</strong><small id="menuChallengeProgress"></small></span>
@@ -476,7 +476,7 @@ const CHALLENGES=[
     ]
   },
   {
-    id:'runaway', name:'Poubelle en cavale', pin:60, seconds:105,
+    id:'runaway', recordId:'runaway-3s', name:'Poubelle en cavale', pin:60, seconds:105,
     brief:'Intercepte le bac sur l’une de ses trois haltes. Il change de cap en roulant et annonce sa destination au dernier virage.',
     chase:[
       {node:60,name:'Eugène Millon',wait:8},
@@ -525,6 +525,7 @@ const CHALLENGES=[
 const CHALLENGE_PROGRESS_KEY='paris-propre-challenges-v1';
 const CHALLENGE_RECORDS_KEY='paris-propre-challenge-times-v1';
 const completedChallenges=readChallengeProgress();
+const CHASE_HOLD_SECONDS=3;
 const challengeBestTimes=readChallengeBestTimes();
 let marketSession=null, selectedChallenge=0;
 let openedMail=null, mailPage=0;
@@ -2746,7 +2747,7 @@ function readChallengeBestTimes() {
       const keys=recordId?[id,...previousRecordIds,recordId]:[id];
       return keys.flatMap(key=>{
         const time=saved?.[key];
-        return Number.isSafeInteger(time) && time>0 && (seconds===undefined || time<=seconds*10)?
+        return Number.isSafeInteger(time) && time>0 && (seconds===undefined || time<=(seconds+(key==='runaway-3s'?CHASE_HOLD_SECONDS:0))*10)?
           [[key,time]]:[];
       });
     }));
@@ -2875,7 +2876,7 @@ function startMarket(index) {
   const streetStops=challenge.bulky?.map(piece=>({name:piece.street,nodes:[piece.node],amounts:[1]}))??challenge.streets??[];
   const streets=streetStops.map(street=>addMarketStreet(street,bins));
   const parade=challenge.parade?{visited:new Set(),deadline:null}:null;
-  const chase=challenge.chase?{stop:0,visited:new Set([0]),leavesAt:challenge.chase[0].wait,leg:null,reply:null}:null;
+  const chase=challenge.chase?{stop:0,holdAt:Math.random()<0.5?2:3,visited:new Set([0]),leavesAt:challenge.chase[0].wait,leg:null,reply:null}:null;
   const fuelRun=challenge.fuelRun?{bin:null,home:new Set(),bidonTruck:null}:null;
   const bulky=challenge.bulky?{arrived:new Set(),placements:new Map(),piece:0,turn:0,note:''}:null;
   const weigh=challenge.weigh?{bin:null,raisedBin:null,raisedFrom:null,home:new Set(),radioOpen:false}:null;
@@ -3168,16 +3169,18 @@ function chaseStopAvailable(index) {
 
 function chaseOfferVisible() {
   const {chase,running}=marketSession;
-  return running && !chase.reply && chase.stop===0 && !chase.leg &&
-    game.time>=1 && game.time<chase.leavesAt;
+  return running && !chase.reply && !chase.leg &&
+    game.time>=1 && game.time<chase.leavesAt &&
+    (chase.visited.size<CHASE_HALT_COUNT || chase.visited.size===chase.holdAt);
 }
 
 function replyToChase(hold) {
   if (!marketSession?.chase || !chaseOfferVisible()) return;
   const {chase}=marketSession;
+  if (hold ? chase.visited.size!==chase.holdAt : chase.visited.size===CHASE_HALT_COUNT) return;
   chase.reply=hold?'hold':'heads-up';
-  if (hold) chase.leavesAt+=12;
-  notice(hold?'« Douze secondes. J’ai mis mon cabas devant. »':
+  if (hold) chase.leavesAt+=CHASE_HOLD_SECONDS;
+  notice(hold?'« Trois secondes. J’ai mis mon cabas devant. »':
     '« Je vous annonce sa rue dès le premier carrefour. »');
   updateMarket();
 }
@@ -3259,6 +3262,11 @@ function updateChase() {
       'Halte '+chase.visited.size+'/'+CHASE_HALT_COUNT+' · prochaine rue encore inconnue');
   }
   $('chaseMessage').hidden=!chaseOfferVisible();
+  $('chaseHold').hidden=chase.visited.size!==chase.holdAt;
+  $('chaseHeadsUp').hidden=chase.visited.size===CHASE_HALT_COUNT;
+  $('chaseMessage').querySelector('p').textContent=chase.visited.size!==chase.holdAt
+    ? 'Une seule aide. Je peux annoncer la prochaine rue ou retenir le bac à une halte tirée au sort.'
+    : 'Le bac est à '+stop.name+'. C’est la seule occasion de le retenir !';
   for (const [index,truck] of game.trucks.entries()) {
     $('marketTruck'+index).setAttribute('aria-pressed',String(index===selected));
     const target=truck.target?.kind==='intercept'?challenge.chase[truck.target.idx]:null;
@@ -3845,7 +3853,8 @@ function finishChallenge(won,reason) {
   clearTimeout(toastTimer);
   $('toast').classList.remove('show');
   const {id,recordId=id}=marketSession.challenge;
-  const elapsed=Math.round(game.time*10);
+  const penalty=marketSession.chase?.reply==='hold'?CHASE_HOLD_SECONDS:0;
+  const elapsed=Math.round(game.time*10)+penalty*10;
   const previousBest=challengeBestTimes.get(recordId);
   const record=won && elapsed>0 && (previousBest===undefined || elapsed<previousBest);
   if (won) {
@@ -3872,7 +3881,7 @@ function finishChallenge(won,reason) {
     marketSession.parade?marketSession.parade.visited.size+'/4 repères':
     marketSession.chase?(won?'Interception':'Fin de la course'):
     marketProgress()+'/'+game.bins.length+' bacs vidés';
-  setText('marketResult',result?reason+' '+result+' en '+challengeTimeText(elapsed)+'.':reason);
+  setText('marketResult',result?reason+' '+result+' en '+challengeTimeText(elapsed)+(penalty?' (dont +3 s de retenue).':'.'):reason);
   updateMarket();
   $('marketDialog').showModal();
 }
