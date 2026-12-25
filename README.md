@@ -1,6 +1,6 @@
 # Paris Propre !
 
-Jeu jouable v0.11.2 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
+Jeu jouable v0.12.0 sur un plan en 2D des 15ᵉ et 7ᵉ arrondissements de Paris, avec un dépôt commun.
 
 [Jouer à Paris Propre !](https://paris-propre.pierrelaf.workers.dev/)
 
@@ -15,6 +15,8 @@ Dans **Quartiers**, sélectionne une zone pour voir les bacs urgents, les tourn�
 **Quartiers › Étendre la collecte** regroupe les ouvertures de zones. **Ouvrir le 15ᵉ et le 7ᵉ** ajoute les huit quartiers administratifs en une fois. Le service reçoit 2 400 €, passe aux réservoirs de 80 L et peut acquérir jusqu’à 12 camions. Les quartiers partagent le dépôt, le garage et la caisse. **Vue d’ensemble** cadre les deux arrondissements. **Repères sur le plan** permet de retrouver les monuments.
 
 Ouvre **Menu › Défis** pour jouer au **Marché de Convention**. Une réussite débloque **Dernier passage à Convention**, qui accorde moins de temps et change les rues à desservir. Les étapes se sélectionnent sur le plan de Convention. Le troisième défi, **Le défilé des bennes**, demande de récupérer deux accessoires, puis de placer les camions pour une photo à neuf secondes d’intervalle maximum. Le quatrième défi, **Poubelle en cavale**, consiste à intercepter un bac à l’une de ses haltes. L’icône violette suit la poubelle. Les six points du plan sont des haltes possibles. Le bac tire une direction au sort, revoit son trajet au carrefour et annonce alors sa destination. Il privilégie les haltes libres. Mme Roussel offre une seule aide. Elle peut annoncer la prochaine halte plus tôt ou retenir le bac 3 secondes à une seule halte tirée au sort entre la deuxième et la troisième (+3 secondes au chrono final). Les défis réussis restent rejouables. La progression et le meilleur chrono de chaque défi réussi sont enregistrés sur l’appareil. Le record apparaît sur la fiche du défi et à la fin de la manche.
+
+Le huitième défi, **La grève**, se débloque après **À un pour cent près**. Choisis deux bacs, touche **Au dépôt** après leur collecte et attends quatre secondes pour changer de camion. Vide les deux derniers bacs et rentre avant la fin des 70 secondes.
 
 Le cinquième défi, **Le plein, s’il vous plaît**, demande de vider quatre bacs avec deux camions presque à sec, puis de les ramener au dépôt. Touche un bac et choisis un camion pour comparer le temps de trajet et les litres restants après la collecte et le retour. Le chef mécano peut verser 2 L dans un seul camion. Ce bidon ouvre une tournée plus courte. **Au dépôt** termine le service du camion sélectionné pour cette manche. Le chrono mesure la performance sans limite de temps.
 

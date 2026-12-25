@@ -20,7 +20,7 @@ Une manche présente un objectif principal et introduit au plus une règle nouve
 | Nº | Défi | Ce qu’on doit réussir |
 |---:|---|---|
 | 7 | À un pour cent près | Choisir le premier bac, puis revoir la répartition quand ce bac passe à 42 % et dépasse la capacité du camion 1. Retour avec les deux bennes à 95 % ou plus dans les trois minutes. Les deux chauffeurs cherchent à savoir qui avait dit « à demain ». |
-| 8 | Les feux de la rampe | Passer deux points de contrôle pendant leurs fenêtres de circulation. Le feu rouge a l’air de répéter son monologue. |
+| 8 | La grève | Une seule équipe, deux camions. Vider deux bacs par tournée et rentrer deux fois en 70 secondes, changement de camion de 4 secondes compris. |
 | 9 | Le petit détour de 2 km | Comparer deux itinéraires et rester sous un budget en mètres. Le GPS du dépôt persiste à dire « presque arrivé ». |
 | 10 | Chargé comme un lundi | Trier plusieurs sortes de déchets dans des véhicules compatibles. Le camion à verre refuse les cartons, même très bien élevés. |
 | 11 | La dépanneuse a rendez-vous | Récupérer un camion en panne puis placer les deux véhicules au bon poste du dépôt avant la relève. Le camion déclare une panne « de motivation ». |

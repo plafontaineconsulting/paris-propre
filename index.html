@@ -356,7 +356,7 @@
 
   <section class="workspace manage-workspace" data-page="menu" hidden aria-labelledby="menuTitle">
     <div class="manager">
-      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.11.2</p></div>
+      <div class="page-title"><h2 id="menuTitle">Menu</h2><p>Version 0.12.0</p></div>
       <button class="menu-destination" data-open-page="challenges">
         <span class="menu-symbol" aria-hidden="true">✦</span>
         <span><strong>Défis</strong><small id="menuChallengeProgress"></small></span>
@@ -519,6 +519,16 @@ const CHALLENGES=[
       {name:'Rue Eugène Millon',nodes:[60],amounts:[39],label:'Eugène Millon'},
       {name:'Rue de Vaugirard',nodes:[310],amounts:[24],label:'Vaugirard'},
       {name:'Rue Alain Chartier',nodes:[36],amounts:[2],label:'Alain Chartier'}
+    ]
+  },
+  {
+    id:'strike', name:'La grève', pin:76, seconds:70, transferSeconds:4,
+    brief:'Une seule équipe pour deux camions ! Choisis deux bacs par tournée et rentre au dépôt chaque fois. Le changement de camion prend 4 s.',
+    streets:[
+      {name:'Rue de la Convention',nodes:[367],amounts:[45]},
+      {name:'Rue Blomet',nodes:[185],amounts:[45]},
+      {name:'Rue de Vaugirard',nodes:[310],amounts:[45]},
+      {name:'Rue Alain Chartier',nodes:[36],amounts:[45]}
     ]
   }
 ];
@@ -1163,6 +1173,8 @@ let dispatchGame=null, dispatchSelected=0, previousTruck=null, truckPan=null;
 let followsTow=false;
 
 function selectTruck(index) {
+  const strike=marketSession?.strike;
+  if (strike && (strike.active!==index || strike.until!==null)) return notice('Ce camion est sans équipe.');
   followsTow=false;
   selected=index;
   truckPan=marketSession?null:{index,started:null};
@@ -2832,7 +2844,7 @@ function showChallengeDetail() {
   $('challengeRecord').hidden=best===undefined && !completed;
   setText('challengeRecord',best===undefined?'Chrono à établir':'Meilleur chrono · '+challengeTimeText(best));
   const type=challenge.fuelRun?'Autonomie · sans limite de temps':challenge.seconds+' s · '+
-    (challenge.weigh?'Répartition':challenge.bulky?'Chargement':challenge.chase?'Interception':challenge.parade?'Coordination':'Collecte');
+    (challenge.transferSeconds?'Relève':challenge.weigh?'Répartition':challenge.bulky?'Chargement':challenge.chase?'Interception':challenge.parade?'Coordination':'Collecte');
   setText('challengeStatus',unlocked?(completed?'Réussi · ':'')+type:'Verrouillé · réussis le défi précédent');
   const play=$('playChallenge');
   play.disabled=!unlocked || mode!=='real';
@@ -2880,7 +2892,8 @@ function startMarket(index) {
   const fuelRun=challenge.fuelRun?{bin:null,home:new Set(),bidonTruck:null}:null;
   const bulky=challenge.bulky?{arrived:new Set(),placements:new Map(),piece:0,turn:0,note:''}:null;
   const weigh=challenge.weigh?{bin:null,raisedBin:null,raisedFrom:null,home:new Set(),radioOpen:false}:null;
-  Object.assign(marketSession,{challenge,index,streets,parade,chase,fuelRun,bulky,weigh,orders:[[],[]],urgent:null,started:false,running:true,won:false});
+  const strike=challenge.transferSeconds?{active:0,until:null}:null;
+  Object.assign(marketSession,{challenge,index,strike,streets,parade,chase,fuelRun,bulky,weigh,orders:[[],[]],urgent:null,started:false,running:true,won:false});
   setText('challengeHudTitle',challenge.name);
   setText('marketUrgentStreet',challenge.urgent?'Urgence · '+challenge.urgent.name:'');
   if (challenge.urgent) $('marketLocate').setAttribute('aria-label','Localiser le bac urgent · '+challenge.urgent.name);
@@ -2908,7 +2921,7 @@ function startMarket(index) {
   const stops=challenge.chase??challenge.parade??bins;
   focusOnMap(centreOf(stops.map(stop=>map.nodes[stop.node])),fuelRun||bulky||weigh?1.32:1.55);
   setText('hint',fuelRun?'Touche un bac pour comparer les réserves au retour.':
-    chase?'Touche une halte pour y envoyer le camion sélectionné.':parade?'Choisis un camion et touche son repère.':'Un camion peut prendre deux bacs si leur total tient dans sa benne.');
+    strike?'Touche deux bacs puis rentre au dépôt.':chase?'Touche une halte pour y envoyer le camion sélectionné.':parade?'Choisis un camion et touche son repère.':'Un camion peut prendre deux bacs si leur total tient dans sa benne.');
   updateMarket();
 }
 
@@ -2973,7 +2986,14 @@ function canRequestMarketDepot(truck) {
     (truck.target || truck.node!==game.depot || truck.load>0 || truck.fuel<tankCapacity()-.01);
 }
 
+function strikeReadyToReturn() {
+  const {strike,orders}=marketSession;
+  return strike.until===null && selected===strike.active && !orders[selected].length &&
+    marketProgress()===(selected+1)*2;
+}
+
 function requestMarketDepot() {
+  if (marketSession?.strike && !strikeReadyToReturn()) return notice('Vide deux bacs avant de rentrer.');
   if (marketSession?.weigh) return returnWeighTruck();
   if (marketSession?.fuelRun) return returnFuelTruck();
   const truck=game.trucks[selected];
@@ -2990,6 +3010,11 @@ function marketCapacity(truck,queue) {
 }
 
 function orderMarketBin(bin) {
+  const {strike,orders}=marketSession;
+  if (strike) {
+    if (strike.until!==null || selected!==strike.active) return notice('Changement de camion en cours.');
+    if (marketProgress()+orders[selected].length>=(selected+1)*2) return notice('Deux bacs par tournée. Retour au dépôt ensuite !');
+  }
   if (game.bins[bin].amount<.001) return;
   const truck=game.trucks[selected];
   const queue=marketSession.orders[selected];
@@ -3797,6 +3822,33 @@ function tickWeigh(step) {
   }
 }
 
+function tickStrike(step) {
+  const {strike,challenge,orders}=marketSession;
+  const i=strike.active, truck=game.trucks[i];
+  if (strike.until!==null) {
+    if (game.time>=strike.until) {
+      strike.until=null;
+      strike.active=1;
+      selected=1;
+      notice('Équipe à bord du camion 2. À toi de choisir la suite !');
+      updateMarket();
+    }
+  } else {
+    const returning=truck.target?.kind==='depot';
+    sendMarketOrder(i);
+    advanceTruck(truck,step);
+    const queue=orders[i];
+    if (queue.length && game.bins[queue[0]].amount<.001) queue.shift();
+    if (returning && !truck.target && truck.node===game.depot) {
+      if (i===1 && marketProgress()===game.bins.length)
+        return finishChallenge(true,'Les deux camions sont rentrés. Une seule équipe, deux fois les félicitations !');
+      strike.until=game.time+challenge.transferSeconds;
+      updateMarket();
+    }
+  }
+  if (game.time>=challenge.seconds) finishChallenge(false,'Fin du service avant le retour des deux camions.');
+}
+
 function tickMarket(dt) {
   if (!marketSession.started) {
     // An order may be entered while paused. Count from the first movement out of the depot.
@@ -3814,6 +3866,7 @@ function tickMarket(dt) {
   const nextTime=Math.min(game.time+dt,cutoff);
   const step=nextTime-game.time;
   game.time=nextTime;
+  if (marketSession.strike) return tickStrike(step);
   if (marketSession.parade) return tickParade(step);
   if (marketSession.chase) return tickChase(step);
   if (marketSession.bulky) return tickBulky(step);
@@ -3920,11 +3973,26 @@ function updateMarket() {
   if (marketSession.fuelRun) return updateFuelRun();
   if (marketSession.bulky) return updateBulky();
   if (marketSession.weigh) return updateWeigh();
+  const {strike}=marketSession;
   const chosen=game.trucks[selected];
   $('marketDepot').disabled=!canRequestMarketDepot(chosen);
+  if (strike) {
+    const ready=strikeReadyToReturn();
+    $('marketDepot').disabled ||= !ready;
+    $('marketUrgencyResult').hidden=false;
+    setText('marketUrgencyResult',strike.until!==null?'Changement de camion · '+Math.ceil(strike.until-game.time)+' s':
+      chosen.target?.kind==='depot'?'Retour au dépôt…':ready?'Deux bacs vidés · touche « Au dépôt »':
+      'Équipe à bord du camion '+(selected+1)+' · '+(marketProgress()-2*selected)+'/2 bacs');
+  }
   game.trucks.forEach((truck,index)=>{
     const queue=marketSession.orders[index], bin=queue[0];
     $('marketTruck'+index).setAttribute('aria-pressed',String(index===selected));
+    if (strike && (index!==strike.active || strike.until!==null)) {
+      $('marketTruck'+index).setAttribute('aria-pressed','false');
+      setText('marketTruckStatus'+index,index===0?'Service terminé':'Sans équipe');
+      setText('marketCapacity'+index,'Au dépôt');
+      return;
+    }
     const next=queue[1]===undefined?'':' → '+(queue[1]+1);
     setText('marketTruckStatus'+index,truck.target?.kind==='depot'||truck.returnRequested?
       (bin===undefined?'Retour au dépôt':truck.target?.kind==='depot'?'Dépôt, puis bac '+(bin+1)+next:'Bac '+(bin+1)+', puis dépôt'):

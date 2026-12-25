@@ -464,6 +464,10 @@ Les essais Chrome à 320 et 390 px ont vérifié les deux bacs de départ, le ch
 
 Départ inchangé à Eugène Millon, puis trajet aléatoire. Retenue proposée une seule fois, à la halte 2 ou 3 tirée au sort à chaque tentative, une seule aide par course. Les 3 secondes de retenue sont ajoutées au chrono final. Nouveau classement local runaway-3s pour écarter les anciens temps obtenus au départ. Progression conservée.
 
+## v0.12.0 — La grève
+
+Défi 8 après la pesée. Une seule équipe disponible, deux tournées de deux bacs au choix. Retour manuel obligatoire après chaque paire. Le passage au camion 2 dure quatre secondes au dépôt. Le chrono de 70 secondes démarre au premier départ et inclut le retour final. Record local sous la clé strike.
+
 ## Suite indicative
 
 Vérifier sur l’iPhone physique le déplacement et le zoom dans les rues denses depuis l’adresse publique. Ajuster ensuite l’équilibrage des tournées, des équipes et de la flotte avec la carte complète.
